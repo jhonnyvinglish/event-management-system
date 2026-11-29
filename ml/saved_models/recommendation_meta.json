@@ -1,0 +1,41 @@
+{
+  "departments": [
+    "AI & ML",
+    "CSE",
+    "ECE",
+    "MECH",
+    "CIVIL",
+    "All"
+  ],
+  "categories": [
+    "Technical Workshop",
+    "Hackathon",
+    "Seminar / Guest Lecture",
+    "Cultural Fest",
+    "Coding Contest",
+    "Sports Meet",
+    "Webinar"
+  ],
+  "all_tags": [
+    "Python",
+    "Deep Learning",
+    "Neural Networks",
+    "FastAPI",
+    "Web Dev",
+    "Robotics",
+    "IoT",
+    "Cybersecurity",
+    "Cloud AWS",
+    "Data Science",
+    "Dance",
+    "Music",
+    "Drama",
+    "Photography",
+    "Cricket",
+    "Badminton",
+    "Competitive Coding",
+    "UI/UX Design",
+    "Generative AI",
+    "Blockchain"
+  ]
+}

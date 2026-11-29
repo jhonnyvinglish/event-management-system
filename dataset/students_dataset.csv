@@ -1,0 +1,205 @@
+usn,name,email,department,year,interests,events_attended_count
+2VD24CI059,Student User A,2vd24ci059@klsvdit.edu.in,AI & ML,3,Deep Learning;Neural Networks;Python;Web Dev,5
+2VD24CI012,Student User B,2vd24ci012@klsvdit.edu.in,AI & ML,3,Data Science;Python;Cloud AWS;Competitive Coding,4
+2VD24CI043,Student User C,2vd24ci043@klsvdit.edu.in,CSE,3,UI/UX Design;Generative AI;Web Dev;Robotics,8
+2VD24CI052,Student User D,2vd24ci052@klsvdit.edu.in,ECE,3,Cybersecurity;IoT;Python;Data Science,7
+2VD23CS001,Rashmi Hubballi B,2vd23cs001@klsvdit.edu.in,CSE,2,UI/UX Design;Neural Networks,9
+2VD24ME002,Aarav Sharma C,2vd24me002@klsvdit.edu.in,MECH,1,IoT;Cybersecurity,8
+2VD24CV003,Ritu Nayak D,2vd24cv003@klsvdit.edu.in,CIVIL,1,UI/UX Design;Photography;Cybersecurity,7
+2VD22CV004,Kavya Dharwad E,2vd22cv004@klsvdit.edu.in,CIVIL,3,Robotics;Photography,5
+2VD23EC005,Ananya Bhat F,2vd23ec005@klsvdit.edu.in,ECE,2,FastAPI;Neural Networks;Drama;Blockchain,5
+2VD22EC006,Kavya Dharwad G,2vd22ec006@klsvdit.edu.in,ECE,3,Cricket;UI/UX Design,1
+2VD24ME007,Ritu Nayak H,2vd24me007@klsvdit.edu.in,MECH,1,Blockchain;Music;IoT;Neural Networks,0
+2VD22CS008,Sneha Deshpande I,2vd22cs008@klsvdit.edu.in,CSE,3,FastAPI;Drama;Cloud AWS,7
+2VD23EC009,Darshan Patil J,2vd23ec009@klsvdit.edu.in,ECE,2,IoT;Cloud AWS;Neural Networks;Robotics,8
+2VD23CS010,Nikhil Kamat K,2vd23cs010@klsvdit.edu.in,CSE,2,Cloud AWS;UI/UX Design;Cybersecurity;Dance;Deep Learning,3
+2VD22CI011,Varun Bellary L,2vd22ci011@klsvdit.edu.in,AI & ML,3,Neural Networks;IoT;Dance;Generative AI,10
+2VD21ME012,Ganesh Hukkeri M,2vd21me012@klsvdit.edu.in,MECH,4,Web Dev;Cloud AWS;Blockchain;Cybersecurity;Generative AI,9
+2VD21ME013,Darshan Patil N,2vd21me013@klsvdit.edu.in,MECH,4,Web Dev;Competitive Coding;Badminton,1
+2VD24CI014,Pooja Joshi O,2vd24ci014@klsvdit.edu.in,AI & ML,1,Photography;Neural Networks;Drama,6
+2VD21CV015,Vinay Angadi P,2vd21cv015@klsvdit.edu.in,CIVIL,4,UI/UX Design;Python;FastAPI;Cloud AWS,10
+2VD24EC016,Sohan Rao Q,2vd24ec016@klsvdit.edu.in,ECE,1,Robotics;Cricket;Python;Cloud AWS;Blockchain,8
+2VD22CI017,Sunil Hosmani R,2vd22ci017@klsvdit.edu.in,AI & ML,3,Web Dev;Music;Robotics,8
+2VD24CV018,Aishwarya Mane S,2vd24cv018@klsvdit.edu.in,CIVIL,1,Badminton;Python;FastAPI;Music,4
+2VD24CS019,Karthik Rao T,2vd24cs019@klsvdit.edu.in,CSE,1,Neural Networks;Badminton,1
+2VD23CV020,Pooja Joshi U,2vd23cv020@klsvdit.edu.in,CIVIL,2,UI/UX Design;Robotics;Cloud AWS;Competitive Coding;Photography,3
+2VD23CV021,Manoj Shiraguppi V,2vd23cv021@klsvdit.edu.in,CIVIL,2,Drama;Music;Cricket;Competitive Coding,7
+2VD23CI022,Karthik Rao W,2vd23ci022@klsvdit.edu.in,AI & ML,2,Dance;Python,9
+2VD23CV023,Chetan Biradar X,2vd23cv023@klsvdit.edu.in,CIVIL,2,Python;Neural Networks;Deep Learning,3
+2VD24CI024,Preeti Kittur Y,2vd24ci024@klsvdit.edu.in,AI & ML,1,Neural Networks;Competitive Coding;Cybersecurity;Cloud AWS,10
+2VD23ME025,Ritu Nayak Z,2vd23me025@klsvdit.edu.in,MECH,2,Generative AI;Blockchain;Badminton,3
+2VD21ME026,Ananya Bhat A,2vd21me026@klsvdit.edu.in,MECH,4,FastAPI;Photography,5
+2VD21ME027,Nikhil Kamat B,2vd21me027@klsvdit.edu.in,MECH,4,FastAPI;Deep Learning,6
+2VD24EC028,Karthik Rao C,2vd24ec028@klsvdit.edu.in,ECE,1,IoT;UI/UX Design;Cricket,2
+2VD23ME029,Deepa Hiremath D,2vd23me029@klsvdit.edu.in,MECH,2,Cybersecurity;Neural Networks;Cricket;FastAPI;Deep Learning,10
+2VD24CV030,Sneha Deshpande E,2vd24cv030@klsvdit.edu.in,CIVIL,1,Robotics;Photography;Badminton,7
+2VD21CS031,Aditya Patil F,2vd21cs031@klsvdit.edu.in,CSE,4,Drama;Python;Blockchain,4
+2VD22ME032,Megha Shastry G,2vd22me032@klsvdit.edu.in,MECH,3,Web Dev;IoT;Data Science;Generative AI;Deep Learning,9
+2VD24CV033,Rashmi Hubballi H,2vd24cv033@klsvdit.edu.in,CIVIL,1,Deep Learning;Blockchain;Badminton;Competitive Coding,8
+2VD24CS034,Vinay Angadi I,2vd24cs034@klsvdit.edu.in,CSE,1,Robotics;Neural Networks,9
+2VD23CI035,Varun Bellary J,2vd23ci035@klsvdit.edu.in,AI & ML,2,Generative AI;Cybersecurity,9
+2VD24CV036,Aishwarya Mane K,2vd24cv036@klsvdit.edu.in,CIVIL,1,Photography;Generative AI,9
+2VD22CV037,Deepa Hiremath L,2vd22cv037@klsvdit.edu.in,CIVIL,3,Dance;Cybersecurity;Cloud AWS,6
+2VD22CS038,Nikhil Kamat M,2vd22cs038@klsvdit.edu.in,CSE,3,Neural Networks;Python;Cricket;FastAPI,1
+2VD23CV039,Vinay Angadi N,2vd23cv039@klsvdit.edu.in,CIVIL,2,Web Dev;Music;Neural Networks;Cybersecurity,5
+2VD23EC040,Nikhil Kamat O,2vd23ec040@klsvdit.edu.in,ECE,2,Blockchain;Competitive Coding;Python;Data Science,10
+2VD23CI041,Deepa Hiremath P,2vd23ci041@klsvdit.edu.in,AI & ML,2,FastAPI;UI/UX Design,2
+2VD22EC042,Aishwarya Mane Q,2vd22ec042@klsvdit.edu.in,ECE,3,Dance;IoT;Cloud AWS,8
+2VD22ME043,Preeti Kittur R,2vd22me043@klsvdit.edu.in,MECH,3,Neural Networks;Photography,4
+2VD24CI044,Neha Goudar S,2vd24ci044@klsvdit.edu.in,AI & ML,1,Cloud AWS;Robotics;Cricket,8
+2VD24ME045,Praveen Naik T,2vd24me045@klsvdit.edu.in,MECH,1,Web Dev;UI/UX Design,0
+2VD23EC046,Megha Shastry U,2vd23ec046@klsvdit.edu.in,ECE,2,Deep Learning;Data Science;Music,0
+2VD23EC047,Keerthi Pujar V,2vd23ec047@klsvdit.edu.in,ECE,2,FastAPI;Music;UI/UX Design,6
+2VD23CV048,Karthik Rao W,2vd23cv048@klsvdit.edu.in,CIVIL,2,Robotics;Photography;Python,2
+2VD21EC049,Kavya Dharwad X,2vd21ec049@klsvdit.edu.in,ECE,4,Cloud AWS;Robotics;FastAPI,6
+2VD21CI050,Karthik Rao Y,2vd21ci050@klsvdit.edu.in,AI & ML,4,Cricket;Music;Data Science,3
+2VD24CS051,Keerthi Pujar Z,2vd24cs051@klsvdit.edu.in,CSE,1,Drama;Dance;Cloud AWS,1
+2VD22EC052,Ganesh Hukkeri A,2vd22ec052@klsvdit.edu.in,ECE,3,UI/UX Design;Dance;Python;FastAPI;Cloud AWS,2
+2VD22CV053,Aditya Patil B,2vd22cv053@klsvdit.edu.in,CIVIL,3,Blockchain;Photography,5
+2VD21EC054,Aishwarya Mane C,2vd21ec054@klsvdit.edu.in,ECE,4,Drama;Generative AI,3
+2VD24EC055,Manoj Shiraguppi D,2vd24ec055@klsvdit.edu.in,ECE,1,Python;Competitive Coding;UI/UX Design;IoT;Music,6
+2VD22CI056,Aishwarya Mane E,2vd22ci056@klsvdit.edu.in,AI & ML,3,FastAPI;Data Science;Competitive Coding;Generative AI,10
+2VD22ME057,Varun Bellary F,2vd22me057@klsvdit.edu.in,MECH,3,UI/UX Design;Web Dev;IoT;Photography,10
+2VD23ME058,Aishwarya Mane G,2vd23me058@klsvdit.edu.in,MECH,2,Drama;UI/UX Design;Python;Data Science,4
+2VD21CS059,Kavya Dharwad H,2vd21cs059@klsvdit.edu.in,CSE,4,Cricket;Blockchain;Generative AI;IoT,8
+2VD23ME060,Keerthi Pujar I,2vd23me060@klsvdit.edu.in,MECH,2,Data Science;Competitive Coding,10
+2VD22CV061,Sneha Deshpande J,2vd22cv061@klsvdit.edu.in,CIVIL,3,Data Science;Cybersecurity;IoT,2
+2VD24CI062,Karthik Rao K,2vd24ci062@klsvdit.edu.in,AI & ML,1,Blockchain;Neural Networks;Cricket;Photography;IoT,6
+2VD21ME063,Karthik Rao L,2vd21me063@klsvdit.edu.in,MECH,4,Python;FastAPI;Photography,3
+2VD21CS064,Aditya Patil M,2vd21cs064@klsvdit.edu.in,CSE,4,FastAPI;Cricket;Web Dev,7
+2VD22CV065,Sachin Belagavi N,2vd22cv065@klsvdit.edu.in,CIVIL,3,Blockchain;Competitive Coding;Photography;Cricket;Robotics,7
+2VD22ME066,Sachin Belagavi O,2vd22me066@klsvdit.edu.in,MECH,3,Cloud AWS;Competitive Coding;Badminton,10
+2VD22CS067,Nikhil Kamat P,2vd22cs067@klsvdit.edu.in,CSE,3,Data Science;Cybersecurity,4
+2VD22EC068,Ritu Nayak Q,2vd22ec068@klsvdit.edu.in,ECE,3,Web Dev;Blockchain,3
+2VD23ME069,Manoj Shiraguppi R,2vd23me069@klsvdit.edu.in,MECH,2,Neural Networks;Photography;Generative AI,5
+2VD21CV070,Megha Shastry S,2vd21cv070@klsvdit.edu.in,CIVIL,4,IoT;Photography,6
+2VD24CV071,Preeti Kittur T,2vd24cv071@klsvdit.edu.in,CIVIL,1,Badminton;Python;Music;Data Science;Drama,6
+2VD23CV072,Priyanka Naik U,2vd23cv072@klsvdit.edu.in,CIVIL,2,Cloud AWS;Photography;Badminton,0
+2VD22ME073,Keerthi Pujar V,2vd22me073@klsvdit.edu.in,MECH,3,Robotics;Cricket;Web Dev;Python;Drama,9
+2VD24CV074,Sneha Deshpande W,2vd24cv074@klsvdit.edu.in,CIVIL,1,Web Dev;Cricket;Robotics;Deep Learning;Cloud AWS,6
+2VD23EC075,Nikhil Kamat X,2vd23ec075@klsvdit.edu.in,ECE,2,Dance;Drama;Cloud AWS;Photography,4
+2VD21CI076,Aarav Sharma Y,2vd21ci076@klsvdit.edu.in,AI & ML,4,Music;Cybersecurity,10
+2VD24CI077,Sachin Belagavi Z,2vd24ci077@klsvdit.edu.in,AI & ML,1,Cybersecurity;IoT,0
+2VD23CV078,Karthik Rao A,2vd23cv078@klsvdit.edu.in,CIVIL,2,Badminton;FastAPI;IoT,7
+2VD22EC079,Abhishek Hegde B,2vd22ec079@klsvdit.edu.in,ECE,3,Robotics;Data Science,1
+2VD24CV080,Sohan Rao C,2vd24cv080@klsvdit.edu.in,CIVIL,1,Drama;IoT;Neural Networks;Cybersecurity;FastAPI,4
+2VD24CV081,Kavya Dharwad D,2vd24cv081@klsvdit.edu.in,CIVIL,1,Music;UI/UX Design,6
+2VD24EC082,Vinay Angadi E,2vd24ec082@klsvdit.edu.in,ECE,1,Python;Photography;Badminton;FastAPI,6
+2VD21EC083,Manoj Shiraguppi F,2vd21ec083@klsvdit.edu.in,ECE,4,Photography;Robotics;Competitive Coding,10
+2VD21EC084,Nikhil Kamat G,2vd21ec084@klsvdit.edu.in,ECE,4,Generative AI;Cloud AWS;Dance;Cybersecurity;Neural Networks,4
+2VD23ME085,Sachin Belagavi H,2vd23me085@klsvdit.edu.in,MECH,2,Generative AI;Drama;Dance;Python;Badminton,5
+2VD21CS086,Ananya Bhat I,2vd21cs086@klsvdit.edu.in,CSE,4,Cloud AWS;Dance;Blockchain;UI/UX Design,8
+2VD23CI087,Sneha Deshpande J,2vd23ci087@klsvdit.edu.in,AI & ML,2,Photography;Badminton;UI/UX Design,3
+2VD21ME088,Nikhil Kamat K,2vd21me088@klsvdit.edu.in,MECH,4,Neural Networks;Data Science,3
+2VD23ME089,Sohan Rao L,2vd23me089@klsvdit.edu.in,MECH,2,Badminton;UI/UX Design;Competitive Coding;Music,6
+2VD22CV090,Darshan Patil M,2vd22cv090@klsvdit.edu.in,CIVIL,3,Cloud AWS;Data Science;Blockchain;Cybersecurity;FastAPI,3
+2VD24EC091,Rashmi Hubballi N,2vd24ec091@klsvdit.edu.in,ECE,1,IoT;Blockchain;Badminton,4
+2VD22CV092,Praveen Naik O,2vd22cv092@klsvdit.edu.in,CIVIL,3,Data Science;Cybersecurity;Music,2
+2VD24EC093,Manoj Shiraguppi P,2vd24ec093@klsvdit.edu.in,ECE,1,Cloud AWS;Deep Learning;Generative AI,8
+2VD23EC094,Ganesh Hukkeri Q,2vd23ec094@klsvdit.edu.in,ECE,2,FastAPI;Python;Data Science;Badminton;Competitive Coding,7
+2VD23EC095,Aditya Patil R,2vd23ec095@klsvdit.edu.in,ECE,2,Badminton;FastAPI;Neural Networks;Drama,7
+2VD24CI096,Pooja Joshi S,2vd24ci096@klsvdit.edu.in,AI & ML,1,Generative AI;Data Science;Neural Networks,3
+2VD21CI097,Aishwarya Mane T,2vd21ci097@klsvdit.edu.in,AI & ML,4,Competitive Coding;Drama;Cricket,7
+2VD21EC098,Sohan Rao U,2vd21ec098@klsvdit.edu.in,ECE,4,Blockchain;FastAPI,3
+2VD22CS099,Keerthi Pujar V,2vd22cs099@klsvdit.edu.in,CSE,3,Robotics;Cybersecurity,2
+2VD24CV100,Abhishek Hegde W,2vd24cv100@klsvdit.edu.in,CIVIL,1,Photography;Cricket,9
+2VD22ME101,Aditya Patil X,2vd22me101@klsvdit.edu.in,MECH,3,Data Science;Blockchain;Cricket,1
+2VD22CS102,Kavya Dharwad Y,2vd22cs102@klsvdit.edu.in,CSE,3,Photography;FastAPI;UI/UX Design,3
+2VD22CS103,Sunil Hosmani Z,2vd22cs103@klsvdit.edu.in,CSE,3,Neural Networks;Deep Learning;Robotics,4
+2VD22CV104,Nikhil Kamat A,2vd22cv104@klsvdit.edu.in,CIVIL,3,Cricket;Data Science,6
+2VD21EC105,Nikhil Kamat B,2vd21ec105@klsvdit.edu.in,ECE,4,Blockchain;Deep Learning,6
+2VD22EC106,Aarav Sharma C,2vd22ec106@klsvdit.edu.in,ECE,3,Cybersecurity;Generative AI,9
+2VD22CI107,Chetan Biradar D,2vd22ci107@klsvdit.edu.in,AI & ML,3,Robotics;Badminton,8
+2VD22ME108,Abhishek Hegde E,2vd22me108@klsvdit.edu.in,MECH,3,Badminton;Neural Networks;Blockchain;Music;Photography,5
+2VD24EC109,Preeti Kittur F,2vd24ec109@klsvdit.edu.in,ECE,1,Dance;Photography;Badminton,4
+2VD24ME110,Nikhil Kamat G,2vd24me110@klsvdit.edu.in,MECH,1,Dance;Cloud AWS,5
+2VD21CI111,Preeti Kittur H,2vd21ci111@klsvdit.edu.in,AI & ML,4,UI/UX Design;Cricket,6
+2VD23CI112,Vinay Angadi I,2vd23ci112@klsvdit.edu.in,AI & ML,2,Blockchain;Badminton;Cricket;Deep Learning,3
+2VD23EC113,Sohan Rao J,2vd23ec113@klsvdit.edu.in,ECE,2,Badminton;FastAPI;Python;Cybersecurity;Robotics,4
+2VD24CV114,Ritu Nayak K,2vd24cv114@klsvdit.edu.in,CIVIL,1,Neural Networks;Cybersecurity;FastAPI;Cricket;UI/UX Design,10
+2VD21CS115,Manoj Shiraguppi L,2vd21cs115@klsvdit.edu.in,CSE,4,Competitive Coding;Cloud AWS;Photography;Badminton,7
+2VD21CS116,Ritu Nayak M,2vd21cs116@klsvdit.edu.in,CSE,4,Drama;IoT;Competitive Coding,2
+2VD22CI117,Sachin Belagavi N,2vd22ci117@klsvdit.edu.in,AI & ML,3,Dance;Competitive Coding;Cloud AWS;Python;Data Science,4
+2VD21CV118,Preeti Kittur O,2vd21cv118@klsvdit.edu.in,CIVIL,4,Cricket;UI/UX Design;Badminton,5
+2VD21EC119,Nikhil Kamat P,2vd21ec119@klsvdit.edu.in,ECE,4,IoT;Cybersecurity;Drama;Generative AI,6
+2VD22CI120,Rashmi Hubballi Q,2vd22ci120@klsvdit.edu.in,AI & ML,3,Drama;Blockchain;Web Dev;Badminton;Deep Learning,2
+2VD22CV121,Preeti Kittur R,2vd22cv121@klsvdit.edu.in,CIVIL,3,Cricket;FastAPI,8
+2VD24ME122,Rashmi Hubballi S,2vd24me122@klsvdit.edu.in,MECH,1,Photography;Web Dev;Neural Networks,7
+2VD22EC123,Aishwarya Mane T,2vd22ec123@klsvdit.edu.in,ECE,3,Neural Networks;Dance;UI/UX Design;Drama;Generative AI,10
+2VD24ME124,Aishwarya Mane U,2vd24me124@klsvdit.edu.in,MECH,1,Cybersecurity;Data Science,3
+2VD21CI125,Praveen Naik V,2vd21ci125@klsvdit.edu.in,AI & ML,4,Cricket;Robotics,4
+2VD24CI126,Neha Goudar W,2vd24ci126@klsvdit.edu.in,AI & ML,1,Data Science;Music,5
+2VD23ME127,Karthik Rao X,2vd23me127@klsvdit.edu.in,MECH,2,Generative AI;Robotics;Blockchain;UI/UX Design;Neural Networks,9
+2VD23ME128,Priyanka Naik Y,2vd23me128@klsvdit.edu.in,MECH,2,Cybersecurity;Cricket;Cloud AWS,7
+2VD24EC129,Kavya Dharwad Z,2vd24ec129@klsvdit.edu.in,ECE,1,Data Science;UI/UX Design;Robotics;Neural Networks;Cricket,5
+2VD22CV130,Ganesh Hukkeri A,2vd22cv130@klsvdit.edu.in,CIVIL,3,Cloud AWS;Cricket;Data Science;IoT;Drama,7
+2VD23CI131,Varun Bellary B,2vd23ci131@klsvdit.edu.in,AI & ML,2,Generative AI;Data Science;Blockchain;Python,10
+2VD22ME132,Aarav Sharma C,2vd22me132@klsvdit.edu.in,MECH,3,Blockchain;Badminton,4
+2VD22CS133,Karthik Rao D,2vd22cs133@klsvdit.edu.in,CSE,3,Blockchain;Cloud AWS;Web Dev,10
+2VD24CI134,Sohan Rao E,2vd24ci134@klsvdit.edu.in,AI & ML,1,Deep Learning;Generative AI;Music;Web Dev;Neural Networks,4
+2VD21EC135,Abhishek Hegde F,2vd21ec135@klsvdit.edu.in,ECE,4,Web Dev;UI/UX Design;Music,8
+2VD22CV136,Sunil Hosmani G,2vd22cv136@klsvdit.edu.in,CIVIL,3,Cloud AWS;Badminton;Data Science,5
+2VD21CI137,Sneha Deshpande H,2vd21ci137@klsvdit.edu.in,AI & ML,4,Cybersecurity;Drama;UI/UX Design,5
+2VD21CI138,Aarav Sharma I,2vd21ci138@klsvdit.edu.in,AI & ML,4,UI/UX Design;FastAPI;Cricket;Music,10
+2VD21EC139,Sunil Hosmani J,2vd21ec139@klsvdit.edu.in,ECE,4,FastAPI;Cybersecurity;Badminton;Python,9
+2VD22CV140,Aishwarya Mane K,2vd22cv140@klsvdit.edu.in,CIVIL,3,Neural Networks;Cricket;Data Science,10
+2VD24ME141,Pooja Joshi L,2vd24me141@klsvdit.edu.in,MECH,1,Deep Learning;Data Science,7
+2VD24CI142,Karthik Rao M,2vd24ci142@klsvdit.edu.in,AI & ML,1,Drama;Cricket;Music,10
+2VD21CV143,Chetan Biradar N,2vd21cv143@klsvdit.edu.in,CIVIL,4,Photography;FastAPI;Badminton,9
+2VD22ME144,Aditya Patil O,2vd22me144@klsvdit.edu.in,MECH,3,IoT;Cricket;Generative AI;Cybersecurity,5
+2VD22CI145,Ritu Nayak P,2vd22ci145@klsvdit.edu.in,AI & ML,3,Deep Learning;Drama;Cloud AWS;IoT,1
+2VD24ME146,Keerthi Pujar Q,2vd24me146@klsvdit.edu.in,MECH,1,Blockchain;Python;Deep Learning,5
+2VD23CS147,Kavya Dharwad R,2vd23cs147@klsvdit.edu.in,CSE,2,Neural Networks;UI/UX Design;IoT,9
+2VD23CS148,Neha Goudar S,2vd23cs148@klsvdit.edu.in,CSE,2,Blockchain;Python;Cloud AWS,2
+2VD22CS149,Kavya Dharwad T,2vd22cs149@klsvdit.edu.in,CSE,3,FastAPI;Python;Web Dev,0
+2VD23EC150,Chetan Biradar U,2vd23ec150@klsvdit.edu.in,ECE,2,Python;Robotics;Cloud AWS;Deep Learning,2
+2VD24ME151,Rashmi Hubballi V,2vd24me151@klsvdit.edu.in,MECH,1,Badminton;Cricket,5
+2VD24CV152,Nikhil Kamat W,2vd24cv152@klsvdit.edu.in,CIVIL,1,Blockchain;Deep Learning;Competitive Coding,4
+2VD24ME153,Aditya Patil X,2vd24me153@klsvdit.edu.in,MECH,1,Drama;Photography;FastAPI;Badminton;Cricket,1
+2VD22CI154,Aishwarya Mane Y,2vd22ci154@klsvdit.edu.in,AI & ML,3,Neural Networks;Web Dev;Cloud AWS,9
+2VD22CV155,Varun Bellary Z,2vd22cv155@klsvdit.edu.in,CIVIL,3,Cricket;Competitive Coding;Photography;FastAPI,1
+2VD23CV156,Megha Shastry A,2vd23cv156@klsvdit.edu.in,CIVIL,2,Cybersecurity;Photography;Dance;Cricket;Drama,6
+2VD22CI157,Megha Shastry B,2vd22ci157@klsvdit.edu.in,AI & ML,3,Cloud AWS;Music;Web Dev;Badminton,1
+2VD24CI158,Sneha Deshpande C,2vd24ci158@klsvdit.edu.in,AI & ML,1,FastAPI;Music;Web Dev;Deep Learning;Dance,10
+2VD21CI159,Darshan Patil D,2vd21ci159@klsvdit.edu.in,AI & ML,4,Deep Learning;Data Science;Generative AI;Music;FastAPI,9
+2VD23CV160,Pooja Joshi E,2vd23cv160@klsvdit.edu.in,CIVIL,2,Cybersecurity;FastAPI;Music;UI/UX Design;Generative AI,4
+2VD23CV161,Kavya Dharwad F,2vd23cv161@klsvdit.edu.in,CIVIL,2,UI/UX Design;Blockchain;Python;Cloud AWS;Generative AI,2
+2VD22EC162,Neha Goudar G,2vd22ec162@klsvdit.edu.in,ECE,3,Python;Robotics;Web Dev;Drama,1
+2VD24CS163,Sneha Deshpande H,2vd24cs163@klsvdit.edu.in,CSE,1,Drama;Photography;Cricket,5
+2VD22CS164,Sohan Rao I,2vd22cs164@klsvdit.edu.in,CSE,3,Generative AI;Neural Networks;Deep Learning;Web Dev,2
+2VD24CV165,Keerthi Pujar J,2vd24cv165@klsvdit.edu.in,CIVIL,1,Cloud AWS;Cricket,10
+2VD21ME166,Aishwarya Mane K,2vd21me166@klsvdit.edu.in,MECH,4,Photography;Cloud AWS;IoT;Competitive Coding;FastAPI,5
+2VD24ME167,Sohan Rao L,2vd24me167@klsvdit.edu.in,MECH,1,Competitive Coding;Data Science;Deep Learning;Cybersecurity;Drama,9
+2VD24CI168,Ananya Bhat M,2vd24ci168@klsvdit.edu.in,AI & ML,1,IoT;Web Dev;Cloud AWS;Data Science,5
+2VD24CI169,Priyanka Naik N,2vd24ci169@klsvdit.edu.in,AI & ML,1,Robotics;Web Dev;Drama;Cybersecurity;Music,1
+2VD24ME170,Megha Shastry O,2vd24me170@klsvdit.edu.in,MECH,1,Cricket;Neural Networks,5
+2VD21CV171,Chetan Biradar P,2vd21cv171@klsvdit.edu.in,CIVIL,4,Photography;Data Science;FastAPI;Drama;Python,5
+2VD21CS172,Sunil Hosmani Q,2vd21cs172@klsvdit.edu.in,CSE,4,Neural Networks;Photography;FastAPI;Cybersecurity,6
+2VD21CV173,Vinay Angadi R,2vd21cv173@klsvdit.edu.in,CIVIL,4,Drama;Data Science,5
+2VD22CS174,Sachin Belagavi S,2vd22cs174@klsvdit.edu.in,CSE,3,Neural Networks;Competitive Coding;FastAPI,8
+2VD23CV175,Sachin Belagavi T,2vd23cv175@klsvdit.edu.in,CIVIL,2,Music;Web Dev;Cybersecurity;FastAPI,2
+2VD23EC176,Abhishek Hegde U,2vd23ec176@klsvdit.edu.in,ECE,2,Neural Networks;Robotics;Badminton,7
+2VD21CV177,Keerthi Pujar V,2vd21cv177@klsvdit.edu.in,CIVIL,4,Dance;Web Dev;Cricket;Neural Networks,7
+2VD22ME178,Kavya Dharwad W,2vd22me178@klsvdit.edu.in,MECH,3,Generative AI;Deep Learning;Music;Competitive Coding,1
+2VD21EC179,Nikhil Kamat X,2vd21ec179@klsvdit.edu.in,ECE,4,Deep Learning;Music,4
+2VD24CI180,Aishwarya Mane Y,2vd24ci180@klsvdit.edu.in,AI & ML,1,Cricket;Generative AI;UI/UX Design;Deep Learning;Blockchain,9
+2VD22CS181,Aishwarya Mane Z,2vd22cs181@klsvdit.edu.in,CSE,3,Competitive Coding;Web Dev;Deep Learning;Cricket;FastAPI,5
+2VD23CI182,Aditya Patil A,2vd23ci182@klsvdit.edu.in,AI & ML,2,Cricket;Blockchain;Competitive Coding,8
+2VD23CV183,Darshan Patil B,2vd23cv183@klsvdit.edu.in,CIVIL,2,Data Science;Drama;Photography;Dance,10
+2VD24CV184,Kavya Dharwad C,2vd24cv184@klsvdit.edu.in,CIVIL,1,Neural Networks;Dance;FastAPI;Drama,4
+2VD23EC185,Neha Goudar D,2vd23ec185@klsvdit.edu.in,ECE,2,Generative AI;Web Dev,5
+2VD21EC186,Pooja Joshi E,2vd21ec186@klsvdit.edu.in,ECE,4,Data Science;UI/UX Design,6
+2VD23EC187,Keerthi Pujar F,2vd23ec187@klsvdit.edu.in,ECE,2,Photography;Competitive Coding,5
+2VD22CI188,Sohan Rao G,2vd22ci188@klsvdit.edu.in,AI & ML,3,IoT;Dance;Badminton,3
+2VD23CS189,Pooja Joshi H,2vd23cs189@klsvdit.edu.in,CSE,2,Data Science;FastAPI,8
+2VD24CV190,Keerthi Pujar I,2vd24cv190@klsvdit.edu.in,CIVIL,1,Blockchain;Web Dev;Drama;Generative AI,2
+2VD23CS191,Rashmi Hubballi J,2vd23cs191@klsvdit.edu.in,CSE,2,Deep Learning;Photography;Music;Cybersecurity;Cricket,9
+2VD21EC192,Karthik Rao K,2vd21ec192@klsvdit.edu.in,ECE,4,Data Science;Badminton;IoT,5
+2VD21CV193,Nikhil Kamat L,2vd21cv193@klsvdit.edu.in,CIVIL,4,Drama;Competitive Coding;Generative AI;Photography,2
+2VD23CS194,Preeti Kittur M,2vd23cs194@klsvdit.edu.in,CSE,2,Deep Learning;Badminton;Music;FastAPI,8
+2VD22CI195,Sneha Deshpande N,2vd22ci195@klsvdit.edu.in,AI & ML,3,Cloud AWS;Cricket;Competitive Coding,2
+2VD24ME196,Karthik Rao O,2vd24me196@klsvdit.edu.in,MECH,1,Music;Python;Photography;Deep Learning;Drama,8
+2VD23EC197,Varun Bellary P,2vd23ec197@klsvdit.edu.in,ECE,2,Music;Cybersecurity,0
+2VD24EC198,Sunil Hosmani Q,2vd24ec198@klsvdit.edu.in,ECE,1,Web Dev;Blockchain;Deep Learning;Data Science,7
+2VD21CS199,Nikhil Kamat R,2vd21cs199@klsvdit.edu.in,CSE,4,Neural Networks;Python,4
+2VD23CS200,Ritu Nayak S,2vd23cs200@klsvdit.edu.in,CSE,2,FastAPI;Data Science;Cybersecurity;Generative AI;Blockchain,0

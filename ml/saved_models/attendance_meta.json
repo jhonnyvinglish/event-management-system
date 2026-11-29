@@ -1,0 +1,31 @@
+{
+  "model_type": "Deep Neural Regressor (MSE Loss, Adam Optimizer)",
+  "mae": 0.0539,
+  "error_percentage": 5.39,
+  "architecture": "24 -> 48 -> 24 -> 1",
+  "categories": [
+    "Technical Workshop",
+    "Hackathon",
+    "Seminar / Guest Lecture",
+    "Cultural Fest",
+    "Coding Contest",
+    "Sports Meet",
+    "Webinar"
+  ],
+  "days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ],
+  "speakers": [
+    "Industry Expert (MNC)",
+    "Startup Founder",
+    "Academic Professor (IIT/NIT/VTU)",
+    "Alumni Mentor",
+    "Student Tech Lead"
+  ]
+}

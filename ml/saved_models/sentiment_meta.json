@@ -1,0 +1,11 @@
+{
+  "model_type": "Deep Multi-Layer Perceptron (Dense -> ReLU -> Dense -> ReLU -> Dense -> Softmax)",
+  "test_accuracy": 1.0,
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "features": 300,
+  "architecture": "300 -> 96 -> 48 -> 3"
+}

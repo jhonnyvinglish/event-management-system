@@ -1,0 +1,1201 @@
+feedback_id,event_id,review_text,sentiment,rating,aspect
+FB-0001,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0002,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-0003,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0004,EVT-007,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0005,EVT-009,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0006,EVT-005,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0007,EVT-005,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Content Quality
+FB-0008,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0009,EVT-004,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Event Organization
+FB-0010,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-0011,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0012,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0013,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0014,EVT-008,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0015,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0016,EVT-003,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0017,EVT-001,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0018,EVT-010,Too much theoretical slides without sufficient live practical examples on Robotics and Microcontrollers.,Negative,2,Content Quality
+FB-0019,EVT-006,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0020,EVT-001,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Content Quality
+FB-0021,EVT-002,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-0022,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0023,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0024,EVT-002,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0025,EVT-001,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0026,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0027,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0028,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0029,EVT-008,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0030,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0031,EVT-010,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0032,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0033,EVT-002,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0034,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0035,EVT-008,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0036,EVT-002,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0037,EVT-008,Too much theoretical slides without sufficient live practical examples on Cloud Deployment on AWS.,Negative,1,Event Organization
+FB-0038,EVT-006,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0039,EVT-010,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0040,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0041,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0042,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Venue & Facilities
+FB-0043,EVT-003,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Venue & Facilities
+FB-0044,EVT-003,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Venue & Facilities
+FB-0045,EVT-005,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0046,EVT-003,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0047,EVT-005,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0048,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0049,EVT-003,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0050,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0051,EVT-003,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0052,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0053,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0054,EVT-006,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,1,Event Organization
+FB-0055,EVT-004,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Content Quality
+FB-0056,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0057,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0058,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0059,EVT-006,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0060,EVT-006,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0061,EVT-007,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0062,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0063,EVT-009,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0064,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0065,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0066,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0067,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0068,EVT-005,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0069,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0070,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0071,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0072,EVT-001,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0073,EVT-009,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0074,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0075,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0076,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-0077,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0078,EVT-003,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0079,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0080,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0081,EVT-010,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0082,EVT-010,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0083,EVT-006,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0084,EVT-003,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0085,EVT-008,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0086,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0087,EVT-006,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0088,EVT-008,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0089,EVT-002,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-0090,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0091,EVT-007,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Venue & Facilities
+FB-0092,EVT-006,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0093,EVT-008,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0094,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0095,EVT-002,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-0096,EVT-004,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0097,EVT-010,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0098,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0099,EVT-006,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0100,EVT-009,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0101,EVT-004,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-0102,EVT-005,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0103,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0104,EVT-010,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0105,EVT-002,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Event Organization
+FB-0106,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0107,EVT-009,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0108,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0109,EVT-007,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0110,EVT-003,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0111,EVT-008,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0112,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0113,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0114,EVT-010,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0115,EVT-006,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0116,EVT-010,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0117,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0118,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0119,EVT-006,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0120,EVT-008,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0121,EVT-006,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-0122,EVT-008,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0123,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-0124,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0125,EVT-009,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0126,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0127,EVT-010,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0128,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0129,EVT-002,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Event Organization
+FB-0130,EVT-009,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0131,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0132,EVT-002,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0133,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0134,EVT-008,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0135,EVT-007,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0136,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0137,EVT-004,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Content Quality
+FB-0138,EVT-008,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0139,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0140,EVT-002,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0141,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0142,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0143,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-0144,EVT-006,"Decent presentation on Competitive Algorithms. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0145,EVT-004,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0146,EVT-005,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Venue & Facilities
+FB-0147,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0148,EVT-001,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0149,EVT-005,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0150,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0151,EVT-004,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0152,EVT-004,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0153,EVT-001,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0154,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0155,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0156,EVT-002,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0157,EVT-005,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0158,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0159,EVT-002,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0160,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0161,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0162,EVT-005,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0163,EVT-007,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-0164,EVT-009,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0165,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0166,EVT-002,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0167,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0168,EVT-008,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0169,EVT-010,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0170,EVT-010,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0171,EVT-001,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0172,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0173,EVT-010,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-0174,EVT-003,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-0175,EVT-006,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0176,EVT-004,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-0177,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0178,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Event Organization
+FB-0179,EVT-008,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0180,EVT-003,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0181,EVT-004,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0182,EVT-007,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0183,EVT-009,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0184,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0185,EVT-005,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-0186,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0187,EVT-003,Too much theoretical slides without sufficient live practical examples on Cloud Deployment on AWS.,Negative,1,Venue & Facilities
+FB-0188,EVT-008,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0189,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0190,EVT-003,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0191,EVT-004,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0192,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0193,EVT-003,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0194,EVT-001,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0195,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0196,EVT-008,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0197,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0198,EVT-004,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0199,EVT-005,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0200,EVT-005,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0201,EVT-007,Too much theoretical slides without sufficient live practical examples on Robotics and Microcontrollers.,Negative,2,Event Organization
+FB-0202,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0203,EVT-001,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Content Quality
+FB-0204,EVT-008,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0205,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0206,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0207,EVT-008,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Event Organization
+FB-0208,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0209,EVT-004,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0210,EVT-005,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0211,EVT-009,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0212,EVT-006,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0213,EVT-009,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0214,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-0215,EVT-003,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Speaker/Instructor
+FB-0216,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0217,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0218,EVT-009,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-0219,EVT-003,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0220,EVT-007,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0221,EVT-005,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0222,EVT-003,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0223,EVT-009,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0224,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0225,EVT-006,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0226,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0227,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0228,EVT-008,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,2,Content Quality
+FB-0229,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Content Quality
+FB-0230,EVT-009,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Content Quality
+FB-0231,EVT-002,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0232,EVT-010,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0233,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0234,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-0235,EVT-004,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0236,EVT-007,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0237,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0238,EVT-001,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0239,EVT-007,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0240,EVT-006,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0241,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0242,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0243,EVT-009,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Content Quality
+FB-0244,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0245,EVT-004,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0246,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0247,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0248,EVT-002,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0249,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0250,EVT-005,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0251,EVT-001,Too much theoretical slides without sufficient live practical examples on Fullstack Web Development.,Negative,2,Event Organization
+FB-0252,EVT-004,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0253,EVT-004,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Event Organization
+FB-0254,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0255,EVT-009,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0256,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0257,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0258,EVT-004,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Content Quality
+FB-0259,EVT-006,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0260,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0261,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0262,EVT-008,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0263,EVT-005,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0264,EVT-008,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0265,EVT-004,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0266,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0267,EVT-010,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-0268,EVT-010,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-0269,EVT-003,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0270,EVT-008,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0271,EVT-007,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0272,EVT-003,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0273,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0274,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0275,EVT-001,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0276,EVT-002,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-0277,EVT-007,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-0278,EVT-002,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0279,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0280,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0281,EVT-008,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Venue & Facilities
+FB-0282,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0283,EVT-004,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0284,EVT-009,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Content Quality
+FB-0285,EVT-006,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0286,EVT-001,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0287,EVT-010,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Content Quality
+FB-0288,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0289,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0290,EVT-002,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0291,EVT-005,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0292,EVT-004,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0293,EVT-001,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-0294,EVT-006,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0295,EVT-009,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Content Quality
+FB-0296,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0297,EVT-008,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0298,EVT-007,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0299,EVT-006,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0300,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-0301,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0302,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0303,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0304,EVT-003,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0305,EVT-008,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0306,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0307,EVT-007,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0308,EVT-009,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,2,Venue & Facilities
+FB-0309,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0310,EVT-007,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0311,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0312,EVT-006,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0313,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0314,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0315,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0316,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0317,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-0318,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0319,EVT-001,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0320,EVT-004,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0321,EVT-008,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0322,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0323,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-0324,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0325,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0326,EVT-008,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0327,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0328,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0329,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0330,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0331,EVT-007,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Content Quality
+FB-0332,EVT-002,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0333,EVT-004,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0334,EVT-003,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Event Organization
+FB-0335,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0336,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0337,EVT-006,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0338,EVT-002,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0339,EVT-006,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0340,EVT-002,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-0341,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0342,EVT-007,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0343,EVT-009,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,2,Content Quality
+FB-0344,EVT-002,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0345,EVT-007,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0346,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0347,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0348,EVT-003,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Venue & Facilities
+FB-0349,EVT-004,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0350,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0351,EVT-005,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,2,Event Organization
+FB-0352,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0353,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0354,EVT-009,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0355,EVT-001,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0356,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0357,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0358,EVT-005,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0359,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0360,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0361,EVT-004,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0362,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-0363,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0364,EVT-002,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0365,EVT-007,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0366,EVT-006,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0367,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0368,EVT-008,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0369,EVT-003,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0370,EVT-004,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-0371,EVT-007,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0372,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0373,EVT-005,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0374,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0375,EVT-002,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0376,EVT-010,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Content Quality
+FB-0377,EVT-008,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Content Quality
+FB-0378,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0379,EVT-008,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0380,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0381,EVT-007,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0382,EVT-003,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0383,EVT-007,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0384,EVT-007,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0385,EVT-008,Too much theoretical slides without sufficient live practical examples on FastAPI and Backend Architecture.,Negative,2,Venue & Facilities
+FB-0386,EVT-001,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0387,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0388,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0389,EVT-010,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0390,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0391,EVT-002,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Event Organization
+FB-0392,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0393,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0394,EVT-003,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-0395,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0396,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Venue & Facilities
+FB-0397,EVT-008,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0398,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0399,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0400,EVT-006,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0401,EVT-004,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Speaker/Instructor
+FB-0402,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0403,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0404,EVT-007,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0405,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0406,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0407,EVT-003,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0408,EVT-006,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0409,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0410,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0411,EVT-009,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Content Quality
+FB-0412,EVT-002,"Decent presentation on PyTorch Neural Networks. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0413,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0414,EVT-007,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0415,EVT-002,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0416,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0417,EVT-004,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0418,EVT-009,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0419,EVT-005,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0420,EVT-009,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0421,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0422,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0423,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0424,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0425,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0426,EVT-003,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0427,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0428,EVT-008,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0429,EVT-004,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0430,EVT-004,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0431,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0432,EVT-005,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-0433,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-0434,EVT-001,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0435,EVT-006,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0436,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0437,EVT-003,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0438,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-0439,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0440,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0441,EVT-008,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0442,EVT-002,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0443,EVT-004,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0444,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0445,EVT-009,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Event Organization
+FB-0446,EVT-005,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0447,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0448,EVT-006,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Content Quality
+FB-0449,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0450,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0451,EVT-006,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-0452,EVT-009,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0453,EVT-003,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0454,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Event Organization
+FB-0455,EVT-009,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0456,EVT-008,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0457,EVT-009,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-0458,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0459,EVT-001,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0460,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0461,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0462,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0463,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0464,EVT-010,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Content Quality
+FB-0465,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0466,EVT-008,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0467,EVT-008,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0468,EVT-010,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0469,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Event Organization
+FB-0470,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0471,EVT-001,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0472,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0473,EVT-009,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0474,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0475,EVT-010,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0476,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0477,EVT-003,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0478,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0479,EVT-001,"Decent presentation on Competitive Algorithms. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0480,EVT-008,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0481,EVT-003,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0482,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-0483,EVT-008,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0484,EVT-002,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0485,EVT-002,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0486,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0487,EVT-007,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0488,EVT-003,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0489,EVT-001,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0490,EVT-005,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0491,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0492,EVT-007,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0493,EVT-003,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0494,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0495,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0496,EVT-007,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0497,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-0498,EVT-010,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0499,EVT-009,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Content Quality
+FB-0500,EVT-007,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0501,EVT-005,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0502,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0503,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Event Organization
+FB-0504,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0505,EVT-005,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Content Quality
+FB-0506,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0507,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0508,EVT-003,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0509,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0510,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0511,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-0512,EVT-006,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0513,EVT-007,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Content Quality
+FB-0514,EVT-005,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0515,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-0516,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0517,EVT-002,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0518,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0519,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0520,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0521,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0522,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-0523,EVT-010,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0524,EVT-002,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-0525,EVT-004,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0526,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0527,EVT-007,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0528,EVT-009,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0529,EVT-006,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0530,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0531,EVT-003,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0532,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0533,EVT-008,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0534,EVT-002,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0535,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0536,EVT-007,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0537,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0538,EVT-006,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-0539,EVT-009,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0540,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0541,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0542,EVT-003,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0543,EVT-001,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0544,EVT-002,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0545,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0546,EVT-003,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-0547,EVT-003,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0548,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0549,EVT-002,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0550,EVT-003,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0551,EVT-009,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0552,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Content Quality
+FB-0553,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0554,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0555,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Event Organization
+FB-0556,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0557,EVT-010,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0558,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0559,EVT-008,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0560,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0561,EVT-001,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Event Organization
+FB-0562,EVT-005,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Content Quality
+FB-0563,EVT-006,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0564,EVT-003,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0565,EVT-004,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0566,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0567,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0568,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0569,EVT-003,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0570,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Content Quality
+FB-0571,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0572,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0573,EVT-009,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0574,EVT-003,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0575,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0576,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0577,EVT-009,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-0578,EVT-010,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0579,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0580,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0581,EVT-009,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0582,EVT-002,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0583,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0584,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0585,EVT-007,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-0586,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0587,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0588,EVT-003,Too much theoretical slides without sufficient live practical examples on Cybersecurity Tools.,Negative,2,Content Quality
+FB-0589,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0590,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0591,EVT-006,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0592,EVT-002,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Content Quality
+FB-0593,EVT-010,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Venue & Facilities
+FB-0594,EVT-007,"Decent presentation on PyTorch Neural Networks. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0595,EVT-005,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0596,EVT-009,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0597,EVT-001,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0598,EVT-008,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0599,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0600,EVT-003,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0601,EVT-008,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0602,EVT-006,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0603,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0604,EVT-008,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Venue & Facilities
+FB-0605,EVT-002,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0606,EVT-008,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-0607,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-0608,EVT-003,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0609,EVT-003,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0610,EVT-003,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0611,EVT-006,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0612,EVT-009,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0613,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0614,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0615,EVT-006,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0616,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0617,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0618,EVT-005,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0619,EVT-008,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0620,EVT-009,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0621,EVT-005,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-0622,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0623,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0624,EVT-007,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0625,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0626,EVT-005,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-0627,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-0628,EVT-002,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0629,EVT-002,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0630,EVT-010,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0631,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-0632,EVT-002,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0633,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0634,EVT-007,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Content Quality
+FB-0635,EVT-004,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0636,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Event Organization
+FB-0637,EVT-004,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0638,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0639,EVT-003,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0640,EVT-001,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0641,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0642,EVT-005,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0643,EVT-002,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Event Organization
+FB-0644,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0645,EVT-010,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0646,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0647,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0648,EVT-009,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0649,EVT-007,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0650,EVT-002,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0651,EVT-006,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0652,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0653,EVT-001,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0654,EVT-009,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0655,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0656,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0657,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0658,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-0659,EVT-003,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0660,EVT-001,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0661,EVT-007,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0662,EVT-004,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0663,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0664,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0665,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0666,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0667,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Event Organization
+FB-0668,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0669,EVT-005,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0670,EVT-010,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0671,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0672,EVT-004,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,2,Event Organization
+FB-0673,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0674,EVT-005,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0675,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0676,EVT-010,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0677,EVT-009,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,2,Content Quality
+FB-0678,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0679,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0680,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0681,EVT-002,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0682,EVT-001,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-0683,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0684,EVT-003,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0685,EVT-009,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-0686,EVT-004,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0687,EVT-007,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0688,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0689,EVT-010,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0690,EVT-008,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0691,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0692,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0693,EVT-003,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-0694,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0695,EVT-004,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0696,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0697,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0698,EVT-007,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0699,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0700,EVT-007,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0701,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0702,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0703,EVT-001,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0704,EVT-002,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0705,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0706,EVT-009,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0707,EVT-009,Too much theoretical slides without sufficient live practical examples on FastAPI and Backend Architecture.,Negative,1,Venue & Facilities
+FB-0708,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-0709,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0710,EVT-004,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-0711,EVT-010,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0712,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0713,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Venue & Facilities
+FB-0714,EVT-001,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0715,EVT-004,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0716,EVT-010,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0717,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0718,EVT-003,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0719,EVT-005,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0720,EVT-005,Too much theoretical slides without sufficient live practical examples on Cybersecurity Tools.,Negative,1,Venue & Facilities
+FB-0721,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-0722,EVT-001,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0723,EVT-006,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0724,EVT-007,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0725,EVT-009,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0726,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0727,EVT-008,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0728,EVT-006,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0729,EVT-003,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-0730,EVT-005,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0731,EVT-005,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0732,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0733,EVT-007,"Decent presentation on FastAPI and Backend Architecture. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0734,EVT-007,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0735,EVT-005,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0736,EVT-009,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0737,EVT-001,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0738,EVT-006,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0739,EVT-004,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Event Organization
+FB-0740,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0741,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0742,EVT-002,Too much theoretical slides without sufficient live practical examples on Fullstack Web Development.,Negative,1,Content Quality
+FB-0743,EVT-003,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0744,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0745,EVT-004,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0746,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0747,EVT-004,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-0748,EVT-010,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-0749,EVT-004,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0750,EVT-003,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0751,EVT-001,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0752,EVT-002,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Event Organization
+FB-0753,EVT-004,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0754,EVT-006,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Venue & Facilities
+FB-0755,EVT-007,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0756,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0757,EVT-004,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0758,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0759,EVT-002,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0760,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0761,EVT-003,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0762,EVT-004,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0763,EVT-005,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0764,EVT-003,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0765,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0766,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0767,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0768,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0769,EVT-003,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-0770,EVT-004,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0771,EVT-010,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0772,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0773,EVT-005,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0774,EVT-008,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0775,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0776,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0777,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0778,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-0779,EVT-010,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0780,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0781,EVT-002,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-0782,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0783,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Content Quality
+FB-0784,EVT-004,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0785,EVT-007,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0786,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-0787,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0788,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0789,EVT-003,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0790,EVT-006,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Content Quality
+FB-0791,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0792,EVT-005,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0793,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0794,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0795,EVT-002,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0796,EVT-004,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0797,EVT-001,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Venue & Facilities
+FB-0798,EVT-009,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0799,EVT-002,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0800,EVT-004,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0801,EVT-007,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0802,EVT-005,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Content Quality
+FB-0803,EVT-007,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0804,EVT-007,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Event Organization
+FB-0805,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-0806,EVT-005,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Content Quality
+FB-0807,EVT-007,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0808,EVT-006,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Speaker/Instructor
+FB-0809,EVT-008,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0810,EVT-007,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0811,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0812,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0813,EVT-009,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Event Organization
+FB-0814,EVT-010,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0815,EVT-009,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0816,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0817,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-0818,EVT-007,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Venue & Facilities
+FB-0819,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0820,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0821,EVT-009,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Event Organization
+FB-0822,EVT-010,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0823,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0824,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0825,EVT-003,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-0826,EVT-004,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Event Organization
+FB-0827,EVT-010,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-0828,EVT-008,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0829,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0830,EVT-007,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0831,EVT-006,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0832,EVT-006,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0833,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Content Quality
+FB-0834,EVT-003,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0835,EVT-010,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0836,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0837,EVT-010,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Venue & Facilities
+FB-0838,EVT-005,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0839,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0840,EVT-008,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0841,EVT-008,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Event Organization
+FB-0842,EVT-008,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0843,EVT-008,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0844,EVT-010,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0845,EVT-009,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0846,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0847,EVT-006,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-0848,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0849,EVT-002,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-0850,EVT-006,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-0851,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0852,EVT-004,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0853,EVT-007,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Event Organization
+FB-0854,EVT-002,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-0855,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-0856,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0857,EVT-004,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-0858,EVT-009,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0859,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0860,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0861,EVT-004,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0862,EVT-008,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0863,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0864,EVT-005,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-0865,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0866,EVT-007,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0867,EVT-008,Too much theoretical slides without sufficient live practical examples on Cybersecurity Tools.,Negative,1,Event Organization
+FB-0868,EVT-002,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0869,EVT-007,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0870,EVT-009,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-0871,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0872,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0873,EVT-001,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0874,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0875,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0876,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0877,EVT-007,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-0878,EVT-003,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0879,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0880,EVT-002,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Event Organization
+FB-0881,EVT-004,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-0882,EVT-005,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0883,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-0884,EVT-008,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0885,EVT-003,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-0886,EVT-004,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Event Organization
+FB-0887,EVT-003,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0888,EVT-005,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0889,EVT-004,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0890,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0891,EVT-008,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-0892,EVT-005,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0893,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-0894,EVT-002,Too much theoretical slides without sufficient live practical examples on FastAPI and Backend Architecture.,Negative,2,Content Quality
+FB-0895,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0896,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0897,EVT-004,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-0898,EVT-003,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0899,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-0900,EVT-005,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0901,EVT-006,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0902,EVT-006,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Speaker/Instructor
+FB-0903,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0904,EVT-005,Too much theoretical slides without sufficient live practical examples on Cloud Deployment on AWS.,Negative,1,Event Organization
+FB-0905,EVT-008,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0906,EVT-010,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0907,EVT-002,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0908,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0909,EVT-010,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0910,EVT-002,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-0911,EVT-001,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-0912,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-0913,EVT-004,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Content Quality
+FB-0914,EVT-003,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-0915,EVT-001,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0916,EVT-010,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0917,EVT-010,Loved every minute of the Robotics and Microcontrollers Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0918,EVT-010,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0919,EVT-004,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Event Organization
+FB-0920,EVT-001,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-0921,EVT-004,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-0922,EVT-001,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-0923,EVT-003,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-0924,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0925,EVT-002,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0926,EVT-002,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0927,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-0928,EVT-004,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-0929,EVT-004,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0930,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0931,EVT-002,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-0932,EVT-001,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-0933,EVT-005,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0934,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0935,EVT-004,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0936,EVT-010,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-0937,EVT-002,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-0938,EVT-006,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-0939,EVT-001,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-0940,EVT-008,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0941,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-0942,EVT-002,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-0943,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-0944,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0945,EVT-005,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Content Quality
+FB-0946,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0947,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0948,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-0949,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-0950,EVT-009,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0951,EVT-001,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-0952,EVT-009,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-0953,EVT-003,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0954,EVT-006,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0955,EVT-001,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0956,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0957,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-0958,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0959,EVT-010,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-0960,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0961,EVT-001,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-0962,EVT-003,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Event Organization
+FB-0963,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-0964,EVT-008,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-0965,EVT-007,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-0966,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0967,EVT-001,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-0968,EVT-009,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Speaker/Instructor
+FB-0969,EVT-004,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-0970,EVT-010,The hands-on session on Cloud Deployment on AWS was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-0971,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-0972,EVT-004,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0973,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-0974,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0975,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-0976,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-0977,EVT-010,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0978,EVT-005,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Venue & Facilities
+FB-0979,EVT-008,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Venue & Facilities
+FB-0980,EVT-007,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-0981,EVT-005,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-0982,EVT-010,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,1,Event Organization
+FB-0983,EVT-002,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-0984,EVT-009,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-0985,EVT-009,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Event Organization
+FB-0986,EVT-009,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-0987,EVT-008,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Event Organization
+FB-0988,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-0989,EVT-007,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-0990,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-0991,EVT-007,Too much theoretical slides without sufficient live practical examples on FastAPI and Backend Architecture.,Negative,2,Content Quality
+FB-0992,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-0993,EVT-002,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-0994,EVT-008,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-0995,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-0996,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-0997,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-0998,EVT-005,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Content Quality
+FB-0999,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-1000,EVT-008,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-1001,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-1002,EVT-005,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-1003,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-1004,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-1005,EVT-001,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-1006,EVT-010,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-1007,EVT-007,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Event Organization
+FB-1008,EVT-003,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Speaker/Instructor
+FB-1009,EVT-002,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-1010,EVT-003,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-1011,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-1012,EVT-005,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-1013,EVT-002,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-1014,EVT-005,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-1015,EVT-008,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-1016,EVT-005,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-1017,EVT-010,Too much theoretical slides without sufficient live practical examples on Cybersecurity Tools.,Negative,1,Event Organization
+FB-1018,EVT-010,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-1019,EVT-010,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-1020,EVT-002,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-1021,EVT-002,The hands-on session on Robotics and Microcontrollers was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-1022,EVT-001,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-1023,EVT-007,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-1024,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-1025,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Speaker/Instructor
+FB-1026,EVT-010,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-1027,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-1028,EVT-009,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-1029,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-1030,EVT-007,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Event Organization
+FB-1031,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-1032,EVT-006,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-1033,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-1034,EVT-003,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Venue & Facilities
+FB-1035,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-1036,EVT-007,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-1037,EVT-001,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-1038,EVT-002,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,2,Venue & Facilities
+FB-1039,EVT-008,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-1040,EVT-001,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-1041,EVT-009,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-1042,EVT-009,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-1043,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Event Organization
+FB-1044,EVT-010,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-1045,EVT-003,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Event Organization
+FB-1046,EVT-002,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities
+FB-1047,EVT-009,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-1048,EVT-004,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Event Organization
+FB-1049,EVT-009,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-1050,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-1051,EVT-006,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-1052,EVT-006,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-1053,EVT-002,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-1054,EVT-010,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Event Organization
+FB-1055,EVT-008,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-1056,EVT-003,"Decent presentation on Cybersecurity Tools. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-1057,EVT-008,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-1058,EVT-007,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-1059,EVT-010,The hands-on session on FastAPI and Backend Architecture was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-1060,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-1061,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-1062,EVT-008,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Venue & Facilities
+FB-1063,EVT-003,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Speaker/Instructor
+FB-1064,EVT-007,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,5,Speaker/Instructor
+FB-1065,EVT-010,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-1066,EVT-006,The hands-on session on Fullstack Web Development was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-1067,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-1068,EVT-010,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-1069,EVT-006,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-1070,EVT-005,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-1071,EVT-004,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-1072,EVT-003,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,2,Event Organization
+FB-1073,EVT-003,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Event Organization
+FB-1074,EVT-009,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-1075,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Content Quality
+FB-1076,EVT-002,Too much theoretical slides without sufficient live practical examples on Competitive Algorithms.,Negative,1,Venue & Facilities
+FB-1077,EVT-001,Loved every minute of the PyTorch Neural Networks Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Content Quality
+FB-1078,EVT-002,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-1079,EVT-001,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-1080,EVT-007,"Decent presentation on Fullstack Web Development. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-1081,EVT-004,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-1082,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-1083,EVT-005,"Decent presentation on Competitive Algorithms. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-1084,EVT-004,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Content Quality
+FB-1085,EVT-006,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Content Quality
+FB-1086,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-1087,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Speaker/Instructor
+FB-1088,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-1089,EVT-001,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-1090,EVT-010,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Event Organization
+FB-1091,EVT-004,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-1092,EVT-009,Loved every minute of the Cybersecurity Tools Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-1093,EVT-010,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Speaker/Instructor
+FB-1094,EVT-009,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-1095,EVT-006,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-1096,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-1097,EVT-010,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-1098,EVT-006,Loved every minute of the FastAPI and Backend Architecture Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Speaker/Instructor
+FB-1099,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-1100,EVT-008,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,2,Venue & Facilities
+FB-1101,EVT-008,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-1102,EVT-007,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Speaker/Instructor
+FB-1103,EVT-005,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-1104,EVT-007,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Speaker/Instructor
+FB-1105,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-1106,EVT-003,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-1107,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Speaker/Instructor
+FB-1108,EVT-010,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-1109,EVT-010,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-1110,EVT-006,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-1111,EVT-003,Too much theoretical slides without sufficient live practical examples on Cybersecurity Tools.,Negative,2,Venue & Facilities
+FB-1112,EVT-006,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-1113,EVT-009,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Event Organization
+FB-1114,EVT-004,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-1115,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-1116,EVT-002,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Content Quality
+FB-1117,EVT-002,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Venue & Facilities
+FB-1118,EVT-008,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-1119,EVT-002,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-1120,EVT-005,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-1121,EVT-005,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Event Organization
+FB-1122,EVT-009,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Event Organization
+FB-1123,EVT-010,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Venue & Facilities
+FB-1124,EVT-002,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-1125,EVT-005,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,4,Content Quality
+FB-1126,EVT-006,The hands-on session on Competitive Algorithms was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Speaker/Instructor
+FB-1127,EVT-003,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Event Organization
+FB-1128,EVT-008,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Event Organization
+FB-1129,EVT-003,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Event Organization
+FB-1130,EVT-007,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,5,Content Quality
+FB-1131,EVT-009,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Speaker/Instructor
+FB-1132,EVT-007,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Content Quality
+FB-1133,EVT-009,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,2,Venue & Facilities
+FB-1134,EVT-001,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-1135,EVT-006,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,5,Content Quality
+FB-1136,EVT-001,The hands-on session on Cybersecurity Tools was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-1137,EVT-008,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Venue & Facilities
+FB-1138,EVT-002,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-1139,EVT-001,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,5,Event Organization
+FB-1140,EVT-007,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Venue & Facilities
+FB-1141,EVT-007,"Decent presentation on PyTorch Neural Networks. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-1142,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-1143,EVT-003,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Venue & Facilities
+FB-1144,EVT-001,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-1145,EVT-002,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-1146,EVT-010,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,1,Content Quality
+FB-1147,EVT-001,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Event Organization
+FB-1148,EVT-004,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Speaker/Instructor
+FB-1149,EVT-010,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Event Organization
+FB-1150,EVT-001,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-1151,EVT-001,Great initiative by VDIT CSE(AI&ML) faculty. Looking forward to more deep dive workshops like this.,Positive,4,Event Organization
+FB-1152,EVT-006,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-1153,EVT-010,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,2,Content Quality
+FB-1154,EVT-006,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,5,Content Quality
+FB-1155,EVT-006,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Venue & Facilities
+FB-1156,EVT-002,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-1157,EVT-001,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,5,Event Organization
+FB-1158,EVT-007,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Event Organization
+FB-1159,EVT-009,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,4,Speaker/Instructor
+FB-1160,EVT-004,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Speaker/Instructor
+FB-1161,EVT-001,"Very well coordinated event. Venue, audio setup, and digital materials provided were top-notch.",Positive,5,Content Quality
+FB-1162,EVT-001,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-1163,EVT-008,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Content Quality
+FB-1164,EVT-005,Highly informative and interactive session. Gained immense clarity on career pathways and toolchains.,Positive,4,Content Quality
+FB-1165,EVT-003,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-1166,EVT-004,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Speaker/Instructor
+FB-1167,EVT-001,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Content Quality
+FB-1168,EVT-006,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-1169,EVT-009,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Venue & Facilities
+FB-1170,EVT-007,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-1171,EVT-005,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-1172,EVT-009,The event started almost 45 minutes late. Time management was poorly handled by organizers.,Negative,2,Content Quality
+FB-1173,EVT-010,Outstanding event organized by the Department of ECE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-1174,EVT-007,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Speaker/Instructor
+FB-1175,EVT-003,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Content Quality
+FB-1176,EVT-006,"Prerequisites were not communicated in advance, making it hard for junior students to follow along.",Negative,1,Event Organization
+FB-1177,EVT-010,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Content Quality
+FB-1178,EVT-003,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-1179,EVT-004,"The content was okay, but the session felt slightly rushed due to tight schedule constraints.",Neutral,3,Speaker/Instructor
+FB-1180,EVT-003,Rushed pace and speaker skipped crucial architectural explanations. Not worth the registration fee.,Negative,1,Content Quality
+FB-1181,EVT-008,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,1,Content Quality
+FB-1182,EVT-007,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Content Quality
+FB-1183,EVT-009,Excellent real-world code demonstrations. The instructor answered all doubts with immense patience.,Positive,4,Speaker/Instructor
+FB-1184,EVT-008,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Venue & Facilities
+FB-1185,EVT-001,"Good concepts discussed, but duration was somewhat long for a single day seminar.",Neutral,3,Content Quality
+FB-1186,EVT-010,Projector kept flickering throughout the live coding demonstration. Needs better lab maintenance.,Negative,2,Content Quality
+FB-1187,EVT-010,Loved every minute of the Competitive Algorithms Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,5,Event Organization
+FB-1188,EVT-005,The workshop was average. Wi-Fi connectivity in the lab had intermittent dropouts.,Neutral,3,Event Organization
+FB-1189,EVT-003,"Event management was satisfactory, but seating arrangements could be improved slightly.",Neutral,3,Speaker/Instructor
+FB-1190,EVT-004,Loved every minute of the Cloud Deployment on AWS Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-1191,EVT-003,Loved every minute of the Fullstack Web Development Workshop! Mentors were extremely supportive during debugging and problem-solving.,Positive,4,Event Organization
+FB-1192,EVT-004,"Superb hackathon experience! Great competition, fantastic judging panel, and smooth QR check-in process.",Positive,5,Speaker/Instructor
+FB-1193,EVT-006,Disappointed with the audio acoustics in the hall; back benches could barely hear the speaker.,Negative,1,Event Organization
+FB-1194,EVT-003,Fair session overall. Slides were informative though practical time was a bit limited.,Neutral,3,Content Quality
+FB-1195,EVT-004,"Decent presentation on Cloud Deployment on AWS. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Content Quality
+FB-1196,EVT-003,Too much theoretical slides without sufficient live practical examples on PyTorch Neural Networks.,Negative,1,Venue & Facilities
+FB-1197,EVT-006,Outstanding event organized by the Department of CSE. The guest speaker explained everything with crystal clarity.,Positive,4,Content Quality
+FB-1198,EVT-006,Outstanding event organized by the Department of AI & ML. The guest speaker explained everything with crystal clarity.,Positive,4,Speaker/Instructor
+FB-1199,EVT-001,The hands-on session on PyTorch Neural Networks was exceptional! The practical exercises really helped solidify the core concepts.,Positive,4,Event Organization
+FB-1200,EVT-008,"Decent presentation on Robotics and Microcontrollers. Basic fundamentals were covered well, but needed more advanced topics.",Neutral,3,Venue & Facilities

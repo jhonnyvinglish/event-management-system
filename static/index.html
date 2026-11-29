@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLS VDIT Campus Events — Department of CSE</title>
+
+  <!-- Tailwind CSS Engine -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js & QR Scanner -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Schibsted Grotesk"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            limestone: '#F5F2EB',
+            folio: '#FCFBF7',
+            stonewell: '#EAE4D7',
+            carbon: '#16181D',
+            cobalt: '#1D4ED8',
+            vermilion: '#C2410C',
+            chalkgreen: '#15803D',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Architectural Hall Folio Stylesheet (Self-Hosted Schibsted Grotesk & JetBrains Mono) -->
+  <link rel="stylesheet" href="/static/css/style.css?v=20261129a">
+</head>
+<body class="bg-[#F5F2EB] text-[#16181D] font-sans min-h-screen antialiased selection:bg-[#1D4ED8]/15 selection:text-[#16181D]">
+
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#16181D] focus:text-[#FCFBF7] focus:rounded-[8px] focus:font-medium">
+    Skip to main content
+  </a>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col space-y-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 h-16 bg-[#F5F2EB]/95 backdrop-blur-sm border-b border-[rgba(22,24,29,0.12)] px-6 lg:px-8 flex items-center" role="banner">
+    <div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+
+      <!-- Flat Geometric Folio Seal + Wordmark -->
+      <div class="flex items-center gap-3 min-w-0">
+        <svg class="w-5 h-5 shrink-0 text-[#16181D]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M5.5 7H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M5.5 10.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="12" y="11" width="3" height="3" rx="0.5" fill="#1D4ED8"/>
+        </svg>
+        <div class="flex items-baseline gap-2.5 min-w-0">
+          <span class="text-base font-semibold tracking-[-0.015em] text-[#16181D] leading-none whitespace-nowrap">KLS VDIT</span>
+          <span class="hidden sm:inline text-sm font-normal text-[#5D626E] leading-none truncate">Campus Events</span>
+        </div>
+      </div>
+
+      <!-- Right: Authenticated Tools & Quiet Landing Auth Links -->
+      <div class="flex items-center gap-3 shrink-0">
+
+        <div id="header-authed-tools" class="hidden flex items-center gap-2.5">
+          <!-- SUS Usability Survey Button -->
+          <button type="button" onclick="openSUSModal()" class="h-8 px-3 text-xs font-medium bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#484D58] hover:text-[#16181D] border border-[rgba(22,24,29,0.14)] rounded-[8px] transition-colors flex items-center gap-1.5" title="System Usability Scale Survey">
+            <svg class="w-3.5 h-3.5 text-[#A16207] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="hidden md:inline">Usability Survey</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button type="button" onclick="toggleNotifications()" class="relative h-8 w-8 flex items-center justify-center text-[#484D58] hover:text-[#16181D] bg-[#FCFBF7] hover:bg-[#EAE4D7] rounded-[8px] transition-colors border border-[rgba(22,24,29,0.14)]" aria-label="View notifications">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-[#C2410C] rounded-full ring-2 ring-[#FCFBF7]"></span>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#FCFBF7] border border-[rgba(22,24,29,0.16)] rounded-[12px] shadow-lg z-50 overflow-hidden">
+              <div class="px-4 py-3 bg-[#EAE4D7] border-b border-[rgba(22,24,29,0.12)] flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#16181D]">Campus Notifications</span>
+                <span id="notif-count" class="text-xs bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] font-mono px-2 py-0.5 rounded-[4px] tabular-nums">0</span>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-[rgba(22,24,29,0.08)] text-sm">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Authentication Section (Logged In) -->
+        <div id="auth-header-logged-in" class="hidden flex items-center gap-3 pl-3 border-l border-[rgba(22,24,29,0.14)]">
+          <div class="hidden sm:flex flex-col text-right">
+            <span id="user-display-name" class="text-xs font-semibold text-[#16181D] leading-tight">User</span>
+            <span id="user-role-badge" class="text-xs text-[#5D626E]">Member</span>
+          </div>
+          <button type="button" onclick="handleLogout()" id="header-logout-btn" class="h-8 px-3 text-xs font-medium bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#484D58] hover:text-[#16181D] border border-[rgba(22,24,29,0.14)] rounded-[8px] transition-colors flex items-center gap-1.5" title="Logout & Destroy Session" aria-label="Logout and clear session">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+
+        <!-- Quiet Logged-Out Header Actions -->
+        <div id="auth-header-logged-out" class="flex items-center gap-5">
+          <button type="button" onclick="openAuthModal('faculty', 'login')" class="hidden sm:inline-flex items-center text-sm font-normal text-[#484D58] hover:text-[#16181D] transition-colors duration-150">
+            Faculty desk
+          </button>
+          <button type="button" onclick="openAuthModal('student', 'login')" class="inline-flex items-center h-9 px-3.5 text-sm font-medium text-[#16181D] bg-[#FCFBF7] hover:bg-[#EAE4D7] border border-[rgba(22,24,29,0.14)] rounded-[8px] transition-colors duration-150">
+            Sign in
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs (Revealed only after Sign In) -->
+  <div id="main-nav-bar" class="hidden bg-[#F5F2EB]/95 border-b border-[rgba(22,24,29,0.12)] sticky top-16 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav class="flex space-x-1.5 py-2 overflow-x-auto" aria-label="Workspace navigation">
+        <button type="button" onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" onclick="switchTab('explore')" id="tab-btn-explore" class="nav-tab active px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Events</span>
+        </button>
+        <button type="button" onclick="switchTab('tickets')" id="tab-btn-tickets" class="nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+          <span>Tickets</span>
+        </button>
+        <button type="button" onclick="switchTab('admin')" id="tab-btn-admin" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+          <span>Admin</span>
+        </button>
+        <button type="button" onclick="switchTab('registrations')" id="tab-btn-registrations" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
+          <span>Registrations &amp; Attendance</span>
+        </button>
+        <button type="button" onclick="switchTab('analytics')" id="tab-btn-analytics" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          <span>Analytics</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- PRE-AUTH LANDING GATE (Architectural Hall Schedule & Perforated Pass Board) -->
+  <section id="preauth-gate" class="min-h-[calc(100vh-64px)] flex items-center py-10 lg:py-14 px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+      <!-- Left Architectural Ledger Column (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6 landing-enter">
+        <h1 class="text-[38px] sm:text-[46px] lg:text-[52px] font-medium tracking-[-0.03em] leading-[1.05] text-[#16181D]">
+          Event passes and hall <span class="whitespace-nowrap">check-in</span> for <span class="whitespace-nowrap">KLS VDIT</span>
+        </h1>
+
+        <p class="text-base sm:text-lg leading-7 text-[#484D58] font-normal max-w-[34rem]">
+          Built for Computer Science &amp; Engineering at KLS VDIT Haliyal: browse workshops, hackathons, and campus sessions, upload attendee ID proofs, and check in with verifiable QR passes.
+        </p>
+
+        <!-- Primary & Secondary Actions (Strict 44px height) -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" onclick="openAuthModal('student', 'login')" class="h-11 px-5 rounded-[8px] bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] text-sm font-medium inline-flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.98]">
+            Sign in
+          </button>
+          <button type="button" onclick="openAuthModal('student', 'signup')" class="h-11 px-5 rounded-[8px] bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#16181D] text-sm font-medium border border-[rgba(22,24,29,0.18)] inline-flex items-center justify-center transition-[background-color,border-color,transform] duration-150 active:scale-[0.98]">
+            Create account
+          </button>
+        </div>
+
+        <!-- Role Portals Links -->
+        <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#5D626E]">
+          <span>Portals</span>
+          <button type="button" onclick="openAuthModal('student', 'login')" class="text-[#1D4ED8] hover:text-[#1E40AF] font-medium hover:underline transition-colors duration-150">
+            Student
+          </button>
+          <span aria-hidden="true" class="text-[rgba(22,24,29,0.28)]">·</span>
+          <button type="button" onclick="openAuthModal('faculty', 'login')" class="text-[#484D58] hover:text-[#16181D] hover:underline transition-colors duration-150">
+            Faculty
+          </button>
+          <span aria-hidden="true" class="text-[rgba(22,24,29,0.28)]">·</span>
+          <button type="button" onclick="openAuthModal('participant', 'login')" class="text-[#484D58] hover:text-[#16181D] hover:underline transition-colors duration-150">
+            External guest
+          </button>
+        </div>
+
+        <!-- Hairline Institute Specification Strip -->
+        <div class="pt-5 border-t border-[rgba(22,24,29,0.12)] grid grid-cols-3 gap-4 text-xs">
+          <div>
+            <span class="block text-[#5D626E]">Campus</span>
+            <span class="font-medium text-[#16181D] mt-0.5 block">Haliyal · VTU 2022</span>
+          </div>
+          <div>
+            <span class="block text-[#5D626E]">Venues</span>
+            <span class="font-medium text-[#16181D] mt-0.5 block">Sir MV &amp; Main Hall</span>
+          </div>
+          <div>
+            <span class="block text-[#5D626E]">Verification</span>
+            <span class="font-medium text-[#15803D] mt-0.5 block">QR Pass + ID Proof</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Dominant Folio Stage (7 Cols): Perforated Admit Pass Stub + Live Hall Timetable -->
+      <div class="lg:col-span-7 landing-enter-delayed">
+        <div class="landing-preview-frame rounded-[16px] p-6">
+
+          <!-- Board Top Rule -->
+          <div class="flex items-center justify-between gap-4 pb-3 border-b border-[rgba(22,24,29,0.12)]">
+            <span class="text-sm font-semibold text-[#16181D]">Admit Slip &amp; Hall Timetable</span>
+            <span class="mono-font text-xs text-[#5D626E]" id="landing-term-label">KLS VDIT · Term 2026</span>
+          </div>
+
+          <!-- Signature Artifact: Perforated Admit Pass Stub -->
+          <div id="landing-featured-pass" class="folio-pass-stub py-5">
+            <div class="flex items-start justify-between gap-5">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-xs font-medium text-[#1D4ED8] mono-font">
+                  <span id="landing-pass-dept">AI &amp; ML</span>
+                  <span aria-hidden="true" class="text-[rgba(22,24,29,0.28)]">/</span>
+                  <span id="landing-pass-regno">NO. REG-0014</span>
+                </div>
+                <h2 id="landing-pass-title" class="text-lg sm:text-xl font-semibold text-[#16181D] leading-snug mt-2">
+                  Generative AI &amp; LLM Applications Masterclass
+                </h2>
+                <p id="landing-pass-meta" class="text-sm text-[#484D58] mt-1">
+                  Sir MV Seminar Hall · Wed, 10:00 AM
+                </p>
+              </div>
+
+              <!-- Crisp Carbon-on-Paper QR Matrix Seal -->
+              <div class="shrink-0 flex flex-col items-center gap-1.5">
+                <svg viewBox="0 0 21 21" class="w-16 h-16 rounded-[8px] bg-[#FCFBF7] border border-[rgba(22,24,29,0.16)] p-1.5 text-[#16181D]" shape-rendering="crispEdges" role="img" aria-label="Sample admit slip QR seal">
+                  <rect x="0" y="0" width="7" height="7" fill="currentColor"/>
+                  <rect x="1" y="1" width="5" height="5" fill="#FCFBF7"/>
+                  <rect x="2" y="2" width="3" height="3" fill="currentColor"/>
+                  <rect x="14" y="0" width="7" height="7" fill="currentColor"/>
+                  <rect x="15" y="1" width="5" height="5" fill="#FCFBF7"/>
+                  <rect x="16" y="2" width="3" height="3" fill="currentColor"/>
+                  <rect x="0" y="14" width="7" height="7" fill="currentColor"/>
+                  <rect x="1" y="15" width="5" height="5" fill="#FCFBF7"/>
+                  <rect x="2" y="16" width="3" height="3" fill="currentColor"/>
+                  <rect x="9" y="1" width="1" height="2" fill="currentColor"/>
+                  <rect x="11" y="0" width="2" height="1" fill="currentColor"/>
+                  <rect x="11" y="2" width="1" height="3" fill="currentColor"/>
+                  <rect x="8" y="4" width="2" height="1" fill="currentColor"/>
+                  <rect x="1" y="9" width="2" height="1" fill="currentColor"/>
+                  <rect x="4" y="8" width="1" height="3" fill="currentColor"/>
+                  <rect x="6" y="10" width="2" height="2" fill="currentColor"/>
+                  <rect x="9" y="7" width="3" height="1" fill="currentColor"/>
+                  <rect x="9" y="9" width="1" height="3" fill="currentColor"/>
+                  <rect x="11" y="10" width="2" height="1" fill="currentColor"/>
+                  <rect x="13" y="8" width="2" height="2" fill="currentColor"/>
+                  <rect x="16" y="9" width="3" height="1" fill="currentColor"/>
+                  <rect x="19" y="10" width="2" height="2" fill="currentColor"/>
+                  <rect x="9" y="13" width="2" height="2" fill="currentColor"/>
+                  <rect x="12" y="12" width="1" height="4" fill="currentColor"/>
+                  <rect x="14" y="14" width="3" height="2" fill="currentColor"/>
+                  <rect x="18" y="13" width="2" height="2" fill="currentColor"/>
+                  <rect x="9" y="17" width="1" height="3" fill="currentColor"/>
+                  <rect x="11" y="18" width="3" height="1" fill="currentColor"/>
+                  <rect x="15" y="17" width="2" height="3" fill="currentColor"/>
+                  <rect x="18" y="17" width="3" height="2" fill="currentColor"/>
+                  <rect x="19" y="20" width="2" height="1" fill="currentColor"/>
+                </svg>
+                <span class="mono-font text-xs text-[#5D626E]" id="landing-pass-qr-code">ADMIT · PASS</span>
+              </div>
+            </div>
+
+            <!-- Perforated Tear Seam with Radial Cutout Notches -->
+            <div class="perforated-seam mt-5 pt-4 grid grid-cols-3 gap-4">
+              <div>
+                <div class="text-xs text-[#5D626E]">Candidate USN</div>
+                <div class="mono-font text-sm font-medium text-[#16181D] mt-0.5 tabular-nums">2VD24CI012</div>
+              </div>
+              <div>
+                <div class="text-xs text-[#5D626E]">Event ID</div>
+                <div id="landing-pass-event-id" class="mono-font text-sm font-medium text-[#16181D] mt-0.5 tabular-nums">EVT-010</div>
+              </div>
+              <div>
+                <div class="text-xs text-[#5D626E]">Registered</div>
+                <div id="landing-pass-capacity" class="mono-font text-sm font-medium text-[#15803D] mt-0.5 tabular-nums">75 / 180 seats</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Hall Timetable (Hydrated from GET /api/events/public-schedule) -->
+          <div class="pt-4 border-t border-[rgba(22,24,29,0.12)]">
+            <div class="flex items-center justify-between mb-2 text-xs text-[#5D626E]">
+              <span class="font-medium text-[#16181D]">Live hall schedule</span>
+              <span id="landing-schedule-count" class="mono-font tabular-nums">3 sessions</span>
+            </div>
+            <div id="landing-schedule-list" class="-mx-2 divide-y divide-[rgba(22,24,29,0.08)]">
+
+              <button type="button" onclick="openAuthModal('student', 'login')" class="w-full text-left px-2 py-3 rounded-[8px] flex items-center justify-between gap-4 hover:bg-[#EAE4D7] transition-colors duration-150">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg class="w-4 h-4 shrink-0 text-[#5D626E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                  </svg>
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-[#16181D] truncate">Cloud Architecture on AWS &amp; Microservices</div>
+                    <div class="text-xs text-[#5D626E] truncate">CSE · Sir MV Seminar Hall</div>
+                  </div>
+                </div>
+                <span class="mono-font text-xs text-[#484D58] shrink-0 tabular-nums">61 / 180 seats</span>
+              </button>
+
+              <button type="button" onclick="openAuthModal('student', 'login')" class="w-full text-left px-2 py-3 rounded-[8px] flex items-center justify-between gap-4 hover:bg-[#EAE4D7] transition-colors duration-150">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg class="w-4 h-4 shrink-0 text-[#5D626E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                  </svg>
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-[#16181D] truncate">Data Science with Python &amp; Scikit-Learn</div>
+                    <div class="text-xs text-[#5D626E] truncate">AI &amp; ML · Main Auditorium</div>
+                  </div>
+                </div>
+                <span class="mono-font text-xs text-[#484D58] shrink-0 tabular-nums">180 / 500 seats</span>
+              </button>
+
+              <button type="button" onclick="openAuthModal('student', 'login')" class="w-full text-left px-2 py-3 rounded-[8px] flex items-center justify-between gap-4 hover:bg-[#EAE4D7] transition-colors duration-150">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg class="w-4 h-4 shrink-0 text-[#5D626E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                  </svg>
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-[#16181D] truncate">KLS VDIT Innovation &amp; Project Expo 2026</div>
+                    <div class="text-xs text-[#5D626E] truncate">All branches · Sports Complex Ground</div>
+                  </div>
+                </div>
+                <span class="mono-font text-xs text-[#484D58] shrink-0 tabular-nums">79 / 600 seats</span>
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MAIN APP CONTAINER (Hidden until authenticated) -->
+  <main id="main-content" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" role="main">
+
+    <!-- RBAC Unauthorized Alert Banner -->
+    <div id="unauthorized-banner" class="hidden mb-6 p-4 rounded-[12px] bg-[#FFF4EE] border border-[#C2410C]/35 text-[#9A3412] flex items-start justify-between">
+      <div class="flex items-start space-x-3">
+        <div class="p-2 rounded-[8px] bg-[#C2410C]/10 text-[#C2410C] shrink-0 mt-0.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h2 class="text-sm font-semibold text-[#16181D]">Access Restricted</h2>
+            <span class="text-xs font-mono px-2 py-0.5 rounded-[4px] bg-[#C2410C]/12 text-[#9A3412]">403 Forbidden</span>
+          </div>
+          <p id="unauthorized-banner-text" class="text-xs text-[#7C2D12] mt-1 leading-relaxed">
+            The Dashboard, Admin Console, and Analytics are restricted to verified faculty and administrators.
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="dismissUnauthorizedBanner()" class="text-[#9A3412] hover:text-[#16181D] p-1.5 text-sm rounded-[8px] transition-colors" title="Dismiss Alert" aria-label="Dismiss Alert">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- TAB 0: OPERATIONS DASHBOARD                                   -->
+    <!-- ============================================================= -->
+    <section id="tab-dashboard" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-5 auto-rows-[minmax(140px,auto)]">
+
+        <!-- KPI 1: Total Events (Span 3) -->
+        <section class="bento-card rounded-[12px] p-5 md:col-span-3 lg:col-span-3 flex flex-col justify-between" aria-labelledby="tile-3-heading">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-medium text-[#5D626E]" id="tile-3-heading">Total Events</h3>
+            <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+          </div>
+          <div class="my-2">
+            <p class="text-3xl font-semibold text-[#16181D] tracking-tight mono-font tabular-nums" id="kpi-events">--</p>
+            <p class="text-xs text-[#5D626E] mt-1">Workshops, Hackathons, Fests</p>
+          </div>
+          <div class="text-xs text-[#484D58] flex items-center space-x-1.5 pt-2.5 border-t border-[rgba(22,24,29,0.08)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
+            <span>Active Scheme 2022 schedule</span>
+          </div>
+        </section>
+
+        <!-- KPI 2: Registrations (Span 3) -->
+        <section class="bento-card rounded-[12px] p-5 md:col-span-3 lg:col-span-3 flex flex-col justify-between" aria-labelledby="tile-4-heading">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-medium text-[#5D626E]" id="tile-4-heading">Registrations</h3>
+            <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="my-2">
+            <p class="text-3xl font-semibold text-[#16181D] tracking-tight mono-font tabular-nums" id="kpi-regs">--</p>
+            <p class="text-xs text-[#15803D] mt-1 mono-font font-medium" id="kpi-regs-sub">Synced with database</p>
+          </div>
+          <div class="text-xs text-[#484D58] flex items-center space-x-1 pt-2.5 border-t border-[rgba(22,24,29,0.08)]">
+            <span>Turnout: <strong id="kpi-turnout" class="text-[#16181D] font-semibold mono-font tabular-nums">--%</strong></span>
+          </div>
+        </section>
+
+        <!-- KPI 3: Positive Feedback (Span 3) -->
+        <section class="bento-card rounded-[12px] p-5 md:col-span-3 lg:col-span-3 flex flex-col justify-between" aria-labelledby="tile-5-heading">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-medium text-[#5D626E]" id="tile-5-heading">Positive Feedback</h3>
+            <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="my-2">
+            <p class="text-3xl font-semibold text-[#16181D] tracking-tight mono-font tabular-nums"><span id="kpi-sentiment">--</span><span class="text-base text-[#5D626E] font-sans">%</span></p>
+            <p class="text-xs text-[#5D626E] mt-1">Attendee sentiment share</p>
+          </div>
+          <div class="text-xs text-[#15803D] flex items-center space-x-1.5 pt-2.5 border-t border-[rgba(22,24,29,0.08)] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]" aria-hidden="true"></span>
+            <span id="kpi-sentiment-sub">Across recorded reviews</span>
+          </div>
+        </section>
+
+        <!-- KPI 4: Usability Score & Revenue (Span 3) -->
+        <section class="bento-card rounded-[12px] p-5 md:col-span-3 lg:col-span-3 flex flex-col justify-between" aria-labelledby="tile-6-heading">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-medium text-[#5D626E]" id="tile-6-heading">Usability Score</h3>
+            <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="my-2">
+            <div class="flex items-baseline space-x-2">
+              <p class="text-3xl font-semibold text-[#16181D] tracking-tight mono-font tabular-nums" id="kpi-sus">--</p>
+              <span class="text-xs font-medium px-1.5 py-0.5 rounded-[4px] bg-[#EAE4D7] text-[#484D58]" id="kpi-sus-grade">SUS</span>
+            </div>
+            <p class="text-xs text-[#5D626E] mt-1">System Usability Scale</p>
+          </div>
+          <div class="text-xs text-[#484D58] flex items-center space-x-1 pt-2.5 border-t border-[rgba(22,24,29,0.08)]">
+            <span>Revenue: <strong id="kpi-revenue" class="text-[#16181D] font-semibold mono-font tabular-nums">₹0</strong></span>
+          </div>
+        </section>
+
+        <!-- Turnout Forecast Model (Span 5, Row 2) -->
+        <section class="bento-card rounded-[12px] p-6 md:col-span-6 lg:col-span-5 flex flex-col justify-between" aria-labelledby="tile-2-heading">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 id="tile-2-heading" class="text-sm font-semibold text-[#16181D]">Turnout Forecast</h2>
+              <span class="text-xs mono-font text-[#5D626E]">MLP Regressor</span>
+            </div>
+            <p class="text-xs text-[#5D626E]">Attendance probability estimation</p>
+
+            <div class="my-5 flex items-baseline space-x-3">
+              <span class="text-4xl font-semibold text-[#16181D] tracking-tight mono-font tabular-nums">93.6<span class="text-xl text-[#5D626E]">%</span></span>
+              <div class="text-xs">
+                <span class="inline-block px-2 py-0.5 rounded-[4px] font-medium bg-[#15803D]/10 text-[#15803D]">High Turnout</span>
+                <p class="text-[#5D626E] text-xs mt-1">±5.39% tolerance</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-[rgba(22,24,29,0.08)]">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#484D58]">Expected Attendance</span>
+              <span class="font-medium text-[#16181D] mono-font tabular-nums">150 / 160 students</span>
+            </div>
+            <div class="w-full bg-[#EAE4D7] rounded-full h-1.5 overflow-hidden" role="progressbar" aria-label="Predicted attendance utilization" aria-valuenow="93.6" aria-valuemin="0" aria-valuemax="100">
+              <div class="bg-[#1D4ED8] h-1.5 rounded-full" style="width: 93.6%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[#5D626E] pt-1">
+              <span>Catering Buffer (+8%): <strong class="text-[#16181D] font-semibold tabular-nums">162 Units</strong></span>
+              <span>Utilization: <strong class="text-[#15803D] font-semibold tabular-nums">83.3%</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fast Action & Command Dock (Span 7, Row 2) -->
+        <section class="bento-card rounded-[12px] p-6 md:col-span-6 lg:col-span-7 flex flex-col justify-between" aria-labelledby="tile-8-heading">
+          <div>
+            <div class="flex items-center space-x-2 mb-1.5">
+              <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <h2 id="tile-8-heading" class="text-sm font-semibold text-[#16181D]">Fast Operations</h2>
+            </div>
+
+            <p class="text-xs text-[#5D626E] mb-4">Direct coordinator tools and analytics actions</p>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="openBroadcastModal()" type="button" class="p-3.5 rounded-[8px] bg-[#EAE4D7]/70 hover:bg-[#EAE4D7] text-left transition-colors group">
+                <span class="block text-xs font-semibold text-[#16181D] group-hover:text-[#1D4ED8] transition-colors">Broadcast Alert</span>
+                <span class="block text-xs text-[#5D626E] mt-0.5">Email registered attendees</span>
+              </button>
+              <button onclick="switchTab('admin'); startCameraScanner();" type="button" class="p-3.5 rounded-[8px] bg-[#EAE4D7]/70 hover:bg-[#EAE4D7] text-left transition-colors group">
+                <span class="block text-xs font-semibold text-[#16181D] group-hover:text-[#1D4ED8] transition-colors">QR Camera</span>
+                <span class="block text-xs text-[#5D626E] mt-0.5">Launch door scanner</span>
+              </button>
+              <button onclick="switchTab('admin')" type="button" class="p-3.5 rounded-[8px] bg-[#EAE4D7]/70 hover:bg-[#EAE4D7] text-left transition-colors group">
+                <span class="block text-xs font-semibold text-[#16181D] group-hover:text-[#1D4ED8] transition-colors">Manage Events</span>
+                <span class="block text-xs text-[#5D626E] mt-0.5">Edit events &amp; limits</span>
+              </button>
+              <button onclick="switchTab('analytics')" type="button" class="p-3.5 rounded-[8px] bg-[#EAE4D7]/70 hover:bg-[#EAE4D7] text-left transition-colors group">
+                <span class="block text-xs font-semibold text-[#16181D] group-hover:text-[#1D4ED8] transition-colors">Visual Charts</span>
+                <span class="block text-xs text-[#5D626E] mt-0.5">Explore branch turnout</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[rgba(22,24,29,0.08)] flex items-center justify-between text-xs text-[#5D626E] mono-font">
+            <span>Status: Ready</span>
+            <span class="text-[#15803D] font-medium">Operational</span>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TAB 1: EXPLORE EVENTS                                         -->
+    <!-- ============================================================= -->
+    <section id="tab-explore" class="hidden space-y-6">
+
+      <!-- Directory Header -->
+      <div class="bento-card rounded-[12px] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="max-w-2xl">
+          <h2 class="text-xl sm:text-2xl font-semibold text-[#16181D] mb-1">Campus Events &amp; Technical Sessions</h2>
+          <p class="text-[#484D58] text-xs sm:text-sm leading-relaxed">
+            Browse workshops, hackathons, and guest lectures prioritized by live schedule: ongoing and upcoming sessions appear first, completed events move to the bottom.
+          </p>
+        </div>
+        <div id="explore-realtime-clock" class="shrink-0 px-3.5 py-2.5 rounded-[8px] bg-[#EAE4D7] text-right">
+          <div class="text-xs mono-font text-[#16181D] font-medium flex items-center md:justify-end gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]" aria-hidden="true"></span>
+            <span id="explore-clock-date">Real-Time Calendar</span>
+          </div>
+          <div id="explore-clock-summary" class="text-xs mono-font text-[#5D626E] mt-0.5">Syncing live status</div>
+        </div>
+      </div>
+
+      <!-- Filters & Search Bar (Flat toolbar divider, zero nested card border) -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 py-2 border-b border-[rgba(22,24,29,0.12)] pb-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="filterCategory('All')" data-category="All" class="cat-pill active whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-[8px] bg-[#16181D] text-[#FCFBF7] transition-colors">All Events</button>
+          <button type="button" onclick="filterCategory('Technical Workshop')" data-category="Technical Workshop" class="cat-pill whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] hover:text-[#16181D] hover:bg-[#EAE4D7] transition-colors">Workshops</button>
+          <button type="button" onclick="filterCategory('Hackathon')" data-category="Hackathon" class="cat-pill whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] hover:text-[#16181D] hover:bg-[#EAE4D7] transition-colors">Hackathons</button>
+          <button type="button" onclick="filterCategory('Seminar / Guest Lecture')" data-category="Seminar / Guest Lecture" class="cat-pill whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] hover:text-[#16181D] hover:bg-[#EAE4D7] transition-colors">Seminars</button>
+          <button type="button" onclick="filterCategory('Cultural Fest')" data-category="Cultural Fest" class="cat-pill whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] hover:text-[#16181D] hover:bg-[#EAE4D7] transition-colors">Cultural</button>
+          <button type="button" onclick="filterCategory('Coding Contest')" data-category="Coding Contest" class="cat-pill whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] hover:text-[#16181D] hover:bg-[#EAE4D7] transition-colors">Coding Contests</button>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="relative w-full md:w-64">
+            <label for="event-search" class="sr-only">Search events, tags, and venues</label>
+            <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="event-search" oninput="searchEvents(this.value)" placeholder="Search events, tags, venues" class="w-full h-9 text-xs pl-8 pr-3 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+          </div>
+        </div>
+      </div>
+
+      <!-- Events Dynamic Grid -->
+      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Event cards rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TAB 2: MY TICKETS & PASSES                                    -->
+    <!-- ============================================================= -->
+    <section id="tab-tickets" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[rgba(22,24,29,0.12)] pb-4">
+        <div>
+          <h2 class="text-xl font-semibold text-[#16181D]">Registered Events &amp; Passes</h2>
+          <p class="text-xs text-[#484D58] mt-0.5">Present your entrance pass at venue doors for automated check-in.</p>
+        </div>
+        <span class="text-xs mono-font text-[#5D626E]">
+          Verifiable Entrance Passes
+        </span>
+      </div>
+
+      <div id="tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Tickets rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TAB 3: ADMIN & QR SCANNER                                     -->
+    <!-- ============================================================= -->
+    <section id="tab-admin" class="hidden space-y-6">
+
+      <!-- Top Action Bar -->
+      <div class="bento-card p-6 rounded-[12px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold text-[#16181D]">Event Administration &amp; Attendance Terminal</h2>
+          <p class="text-xs text-[#484D58] mt-1">Manage departmental events, provision or delete accounts, and verify door QR passes.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="openCreateEventModal()" class="h-9 px-3.5 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors flex items-center space-x-2">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Create New Event</span>
+          </button>
+          <button type="button" id="admin-open-create-account-btn" onclick="openCreateAccountModal()" class="h-9 px-3.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors flex items-center space-x-2">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+            <span>Create Account</span>
+          </button>
+          <button type="button" onclick="openBroadcastModal()" class="h-9 px-3.5 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors flex items-center space-x-2">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span>Broadcast Alert</span>
+          </button>
+          <button type="button" onclick="handleLogout()" id="admin-logout-btn" class="h-9 px-3.5 bg-[#C2410C]/10 hover:bg-[#C2410C]/18 text-[#9A3412] text-xs font-medium rounded-[8px] border border-[#C2410C]/30 transition-colors flex items-center space-x-2" title="Destroy Admin Session & Logout" aria-label="Logout admin session">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            <span>Logout Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- QR Attendance Scanner Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Scanner Terminal -->
+        <div class="lg:col-span-5 bento-card p-6 rounded-[12px] space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-[#16181D] flex items-center space-x-2">
+              <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>
+              <span>QR Code Attendance Check-In</span>
+            </h3>
+            <span class="text-xs font-medium text-[#15803D] flex items-center space-x-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
+              <span>Terminal Ready</span>
+            </span>
+          </div>
+          <p class="text-xs text-[#484D58]">Scan digital passes via camera or enter the ticket token below to mark attendance immediately.</p>
+
+          <!-- Camera Scanner Stage (Dark Optical Viewport on Limestone Card) -->
+          <div id="reader-container" class="relative rounded-[10px] overflow-hidden bg-[#16181D] aspect-square flex flex-col items-center justify-center p-4">
+            <div id="qr-reader" class="w-full h-full"></div>
+            <div id="scanner-placeholder" class="text-center p-6 space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-full bg-[#FCFBF7]/10 flex items-center justify-center text-[#EAE4D7]">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <p class="text-xs text-[#EAE4D7]">Start the webcam scanner or enter a pass token manually below.</p>
+              <button type="button" onclick="startCameraScanner()" id="start-cam-btn" class="h-9 px-4 bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#16181D] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+                <span>Start Camera Scanner</span>
+              </button>
+              <button type="button" onclick="stopCameraScanner()" id="stop-cam-btn" class="hidden h-9 px-4 bg-[#C2410C] hover:bg-[#9A3412] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.34l1 1L22 8v8"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/></svg>
+                <span>Stop Camera</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Manual Verification Input -->
+          <div class="pt-3 border-t border-[rgba(22,24,29,0.12)]">
+            <label for="manual-qr-input" class="block text-xs font-medium text-[#484D58] mb-1.5">Manual Pass Verification / Paste Token</label>
+            <div class="flex space-x-2">
+              <input type="text" id="manual-qr-input" placeholder="e.g. REG-0001 or TICKET:EVT-001" class="flex-1 h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none mono-font">
+              <button type="button" onclick="handleManualCheckIn()" class="h-9 px-3.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors">
+                Verify
+              </button>
+            </div>
+          </div>
+
+          <!-- Scan Status Output -->
+          <div id="scan-result-box" class="hidden pt-3 border-t border-[rgba(22,24,29,0.12)] text-xs space-y-1">
+            <!-- Dynamic Result -->
+          </div>
+        </div>
+
+        <!-- Real-Time Attendance Verification Log -->
+        <div class="lg:col-span-7 bento-card p-6 rounded-[12px] space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-[#16181D] flex items-center space-x-2">
+              <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
+              <span>Live Attendance Verification Log</span>
+            </h3>
+            <span class="text-xs text-[#5D626E]">Auto-Refreshes</span>
+          </div>
+
+          <div class="overflow-x-auto border-y border-[rgba(22,24,29,0.12)]">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#EAE4D7] text-[#484D58] font-medium text-xs border-b border-[rgba(22,24,29,0.12)]">
+                <tr>
+                  <th class="py-2.5 px-3">Event Title</th>
+                  <th class="py-2.5 px-3">Capacity</th>
+                  <th class="py-2.5 px-3">Registered</th>
+                  <th class="py-2.5 px-3">Turnout Status</th>
+                  <th class="py-2.5 px-3">Sync</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-log-table" class="divide-y divide-[rgba(22,24,29,0.08)]">
+                <!-- Log rows rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Manage Campus Events (Edit & Delete Event Catalog) -->
+      <div class="bento-card p-6 rounded-[12px] space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[rgba(22,24,29,0.12)] pb-4">
+          <div>
+            <h3 class="text-lg font-semibold text-[#16181D] flex items-center space-x-2">
+              <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span>Manage Campus Events</span>
+            </h3>
+            <p class="text-xs text-[#5D626E] mt-0.5">Edit event schedules, ticket limits, fees, capacities, or remove outdated listings.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="admin-events-count" class="text-xs mono-font text-[#484D58] tabular-nums">0 events</span>
+            <button type="button" onclick="openCreateEventModal()" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+              Add Event
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border-y border-[rgba(22,24,29,0.12)]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#EAE4D7] text-[#484D58] font-medium text-xs border-b border-[rgba(22,24,29,0.12)]">
+              <tr>
+                <th class="py-2.5 px-3">Event</th>
+                <th class="py-2.5 px-3">Schedule &amp; Venue</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Seats / Fee</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-events-table" class="divide-y divide-[rgba(22,24,29,0.08)]">
+              <tr><td colspan="5" class="text-center py-4 text-[#5D626E]">Loading events catalog...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage Admin, Faculty, Staff, Student & Participant Accounts -->
+      <div id="admin-accounts-section" class="bento-card p-6 rounded-[12px] space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[rgba(22,24,29,0.12)] pb-4">
+          <div>
+            <h3 class="text-lg font-semibold text-[#16181D] flex items-center space-x-2">
+              <svg class="w-4 h-4 text-[#5D626E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Account Provisioning &amp; Directory</span>
+            </h3>
+            <p class="text-xs text-[#5D626E] mt-0.5">Create, search, filter, or delete administrator, coordinator, staff, student, and participant accounts inside Admin.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input type="text" id="admin-accounts-search" oninput="debouncedLoadAdminAccounts()" placeholder="Search ID, name, or email" aria-label="Search accounts" class="h-8 w-44 sm:w-52 text-xs px-2.5 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+            <select id="admin-accounts-role-filter" onchange="loadAdminAccounts()" aria-label="Filter accounts by role" class="h-8 py-0 leading-tight text-xs px-2.5 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+              <option value="all">All Roles</option>
+              <option value="admin">Admins</option>
+              <option value="faculty">Faculty</option>
+              <option value="staff">Staff</option>
+              <option value="student">Students</option>
+              <option value="participant">Participants</option>
+            </select>
+            <span id="admin-accounts-count" class="text-xs mono-font text-[#484D58] tabular-nums">0 accounts</span>
+            <button type="button" onclick="openCreateAccountModal()" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+              Create Account
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-y-auto overflow-x-auto max-h-[380px] border-y border-[rgba(22,24,29,0.12)]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#EAE4D7] text-[#484D58] font-medium text-xs border-b border-[rgba(22,24,29,0.12)] sticky top-0 z-10">
+              <tr>
+                <th class="py-2.5 px-2.5">Account ID</th>
+                <th class="py-2.5 px-2.5">Name &amp; Email</th>
+                <th class="py-2.5 px-2.5">Role</th>
+                <th class="py-2.5 px-2.5">Post &amp; Dept</th>
+                <th class="py-2.5 px-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-accounts-table" class="divide-y divide-[rgba(22,24,29,0.08)]">
+              <tr><td colspan="5" class="text-center py-4 text-[#5D626E]">Loading accounts directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TAB 4: DATA VISUALIZATIONS & ANALYTICS                        -->
+    <!-- ============================================================= -->
+    <section id="tab-analytics" class="hidden space-y-6">
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[rgba(22,24,29,0.12)] pb-4">
+        <div>
+          <h2 class="text-xl font-semibold text-[#16181D]">Participation Analytics</h2>
+          <p class="text-xs text-[#484D58] mt-0.5">Attended student departments, category distribution, turnout, and feedback polarity.</p>
+        </div>
+        <button type="button" onclick="loadAnalytics()" class="h-8 px-3 bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#484D58] hover:text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors flex items-center space-x-1.5">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Refresh Charts</span>
+        </button>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Chart 1: Attended Students by Department -->
+        <div class="bento-card p-6 rounded-[12px] space-y-4">
+          <h3 class="text-sm font-semibold text-[#16181D] flex items-center justify-between">
+            <span>Attended Students by Department</span>
+            <span class="text-xs text-[#5D626E] font-normal">All Attending Branches</span>
+          </h3>
+          <div class="h-64">
+            <canvas id="chart-dept" role="img" aria-label="Bar chart showing attended students across departments"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Event Category Share -->
+        <div class="bento-card p-6 rounded-[12px] space-y-4">
+          <h3 class="text-sm font-semibold text-[#16181D] flex items-center justify-between">
+            <span>Event Categories Portfolio</span>
+            <span class="text-xs text-[#5D626E] font-normal">Category Comparison</span>
+          </h3>
+          <div class="h-64">
+            <canvas id="chart-category" role="img" aria-label="Horizontal bar chart showing event counts by category"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Turnout Comparison -->
+        <div class="bento-card p-6 rounded-[12px] space-y-4">
+          <h3 class="text-sm font-semibold text-[#16181D] flex items-center justify-between">
+            <span>Registered vs. Verified Turnout</span>
+            <span class="text-xs text-[#5D626E] font-normal">Attendance Ratio</span>
+          </h3>
+          <div class="h-64">
+            <canvas id="chart-turnout-comp" role="img" aria-label="Grouped bar chart comparing registered count versus verified turnout"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Feedback Sentiment -->
+        <div class="bento-card p-6 rounded-[12px] space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-[#16181D]">Feedback Sentiment Distribution</h3>
+            <span class="text-xs mono-font text-[#5D626E]">Polarity Breakdown</span>
+          </div>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chart-sentiment" role="img" aria-label="Doughnut chart showing positive, neutral, and negative feedback distribution"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- TAB 5: EVENT REGISTRATIONS & LIVE ATTENDANCE ROSTER (Faculty) -->
+    <!-- ============================================================= -->
+    <section id="tab-registrations" class="hidden space-y-6">
+      <div class="bento-card p-6 rounded-[12px] space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[rgba(22,24,29,0.12)] pb-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-xl font-semibold text-[#16181D]">Registrations &amp; Attendance Roster</h2>
+              <span id="roster-live-indicator" class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#15803D]/10 text-[#15803D]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
+                <span>Live Auto-Sync</span>
+              </span>
+            </div>
+            <p class="text-xs text-[#5D626E] mt-1">Real-time attendee roster by event with Name, Email, College, Members Count, and instant Attendance status. <span id="roster-last-updated" class="mono-font text-[#484D58]"></span></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="roster-download-pdf-btn" onclick="downloadRegistrationRoster('pdf')" class="h-9 px-3.5 bg-[#C2410C]/10 hover:bg-[#C2410C]/18 text-[#9A3412] border border-[#C2410C]/30 text-xs font-medium rounded-[8px] transition-colors inline-flex items-center gap-1.5">
+              <span>Download PDF</span>
+            </button>
+            <button type="button" id="roster-download-docx-btn" onclick="downloadRegistrationRoster('docx')" class="h-9 px-3.5 bg-[#1D4ED8]/10 hover:bg-[#1D4ED8]/18 text-[#1D4ED8] border border-[#1D4ED8]/30 text-xs font-medium rounded-[8px] transition-colors inline-flex items-center gap-1.5">
+              <span>Download Word (.docx)</span>
+            </button>
+            <button type="button" id="roster-refresh-btn" onclick="loadRegistrationRoster(true)" class="h-9 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] border border-[rgba(22,24,29,0.14)] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center gap-1.5">
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5">
+            <label for="reg-roster-event-select" class="block text-xs font-medium text-[#484D58] mb-1">Select Event</label>
+            <select id="reg-roster-event-select" onchange="onRosterFilterChanged()" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+              <option value="all">All Campus Events</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="reg-roster-status-filter" class="block text-xs font-medium text-[#484D58] mb-1">Attendance Filter</label>
+            <select id="reg-roster-status-filter" onchange="onRosterFilterChanged()" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+              <option value="all">All Registrants</option>
+              <option value="attended">Attended</option>
+              <option value="pending">Pending Check-In</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label for="reg-roster-search" class="block text-xs font-medium text-[#484D58] mb-1">Search Attendee</label>
+            <input type="text" id="reg-roster-search" oninput="debouncedLoadRegistrationRoster()" placeholder="Search name, email, college, or USN" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Flat Summary Metrics Strip (Tonal Stone Wells — Zero Nested Card Borders) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#EAE4D7]/55 rounded-[10px] p-3">
+          <div class="px-3 py-2">
+            <span class="block text-xs text-[#5D626E]">Registrants</span>
+            <span id="roster-kpi-registrants" class="text-xl mono-font font-semibold text-[#16181D] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Total Members</span>
+            <span id="roster-kpi-members" class="text-xl mono-font font-semibold text-[#1D4ED8] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Attended Members</span>
+            <span id="roster-kpi-attended" class="text-xl mono-font font-semibold text-[#15803D] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Pending Check-In</span>
+            <span id="roster-kpi-pending" class="text-xl mono-font font-semibold text-[#A16207] tabular-nums">0</span>
+          </div>
+        </div>
+
+        <!-- Roster Data Table -->
+        <div class="overflow-x-auto border-y border-[rgba(22,24,29,0.12)]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#EAE4D7] text-[#484D58] font-medium text-xs border-b border-[rgba(22,24,29,0.12)]">
+              <tr>
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Name</th>
+                <th class="py-2.5 px-3">Email</th>
+                <th class="py-2.5 px-3">College</th>
+                <th class="py-2.5 px-3">No. of Members</th>
+                <th class="py-2.5 px-3">Attendance</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="reg-roster-table-body" class="divide-y divide-[rgba(22,24,29,0.08)]">
+              <tr><td colspan="7" class="text-center py-6 text-[#5D626E]">Select an event to inspect registration and attendance records.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: DIGITAL TICKET PASS                                    -->
+  <!-- ============================================================= -->
+  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 text-center relative border-b border-[rgba(22,24,29,0.12)]">
+        <button type="button" onclick="closeTicketModal()" class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close ticket modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <h3 id="ticket-modal-title" class="text-lg font-semibold text-[#16181D] leading-tight pr-6">Campus Event</h3>
+        <p id="ticket-modal-date" class="text-xs text-[#484D58] mt-1">Verified Entrance Pass</p>
+      </div>
+
+      <div class="p-6 text-center space-y-4">
+        <img id="ticket-modal-qr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ticket QR Code" class="w-48 h-48 mx-auto object-contain bg-[#FCFBF7] p-2 rounded-[10px] border border-[rgba(22,24,29,0.14)] inline-block">
+
+        <div class="space-y-1">
+          <p id="ticket-modal-student" class="text-sm font-semibold text-[#16181D]">Student User</p>
+          <p id="ticket-modal-usn" class="text-xs text-[#5D626E] mono-font">Registered Attendee</p>
+          <p id="ticket-modal-venue" class="text-xs text-[#1D4ED8] font-medium mt-1">Main Auditorium</p>
+        </div>
+
+        <div class="pt-3 border-t border-dashed border-[rgba(22,24,29,0.18)] text-xs mono-font text-[#484D58] break-all" id="ticket-modal-token">
+          TICKET:PASS:VERIFIED
+        </div>
+
+        <div class="flex space-x-2">
+          <button type="button" onclick="window.print()" class="flex-1 h-9 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Print / Save Pass</span>
+          </button>
+          <button type="button" onclick="closeTicketModal()" class="h-9 px-4 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: EVENT BOOKING & PASS RESERVATION                       -->
+  <!-- ============================================================= -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[92vh]">
+      <!-- Header -->
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 sm:p-6 relative border-b border-[rgba(22,24,29,0.12)] shrink-0">
+        <button type="button" onclick="closeBookingModal()" class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close booking modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <h3 id="booking-modal-title" class="text-lg font-semibold text-[#16181D] leading-snug pr-8">Event Pass Reservation</h3>
+        <div class="flex items-center justify-between gap-2 mt-1.5">
+          <div class="flex items-center space-x-2 min-w-0">
+            <span id="booking-modal-category" class="text-xs font-semibold text-[#1D4ED8]">Workshop</span>
+            <span class="text-[#5D626E]" aria-hidden="true">·</span>
+            <p id="booking-modal-datetime" class="text-xs text-[#484D58] truncate">Date &amp; Time</p>
+          </div>
+          <span id="booking-timer-badge" class="text-xs mono-font text-[#854D0E] bg-[#A16207]/10 border border-[#A16207]/25 px-2 py-0.5 rounded-[6px] shrink-0 tabular-nums">
+            Time left: <strong id="booking-timer">05:00</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 sm:p-6 space-y-5 overflow-y-auto">
+        <!-- Anti-Surge Registration Queue Banner -->
+        <div id="booking-queue-banner" class="hidden p-3.5 rounded-[8px] bg-[#EAE4D7]/80 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="booking-queue-title" class="font-semibold text-[#1D4ED8]">Anti-Surge Registration Queue</span>
+            <span id="booking-queue-countdown" class="mono-font text-[#854D0E] font-medium tabular-nums">Wait 4s</span>
+          </div>
+          <p id="booking-queue-desc" class="text-xs text-[#484D58]">
+            Adding a brief registration delay for students &amp; participants to keep the portal responsive without crashing.
+          </p>
+          <div class="w-full h-1.5 bg-[#FCFBF7] rounded-full overflow-hidden">
+            <div id="booking-queue-progress" class="h-full bg-[#1D4ED8] transition-[width] duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Quantity Stepper -->
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="block text-xs font-semibold text-[#16181D]">Attendee Quantity</span>
+            <span class="text-xs text-[#5D626E]" id="booking-group-hint">Reserve 1 to 20 passes at the standard entry fee</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button type="button" onclick="changeBookingQuantity(-1)" aria-label="Decrease ticket quantity" class="w-8 h-8 rounded-[8px] bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] font-medium text-sm border border-[rgba(22,24,29,0.14)] flex items-center justify-center transition-colors">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <span id="booking-quantity-display" class="w-8 text-center font-semibold mono-font text-sm text-[#16181D] tabular-nums">1</span>
+            <button type="button" onclick="changeBookingQuantity(1)" aria-label="Increase ticket quantity" class="w-8 h-8 rounded-[8px] bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] font-medium text-sm border border-[rgba(22,24,29,0.14)] flex items-center justify-center transition-colors">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="booking-college-input" class="block text-xs font-medium text-[#484D58] mb-1">College / Institution</label>
+          <input type="text" id="booking-college-input" placeholder="e.g. KLS VDIT, Haliyal" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+        </div>
+
+        <!-- ID Proof Upload (Primary Registrant + Additional Member IDs when quantity > 1) -->
+        <div id="booking-id-upload-section" class="hidden pt-4 border-t border-[rgba(22,24,29,0.12)] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#16181D]">Identity Proof Upload</span>
+            <span id="booking-id-role-badge" class="text-xs font-medium px-2 py-0.5 rounded-[4px] bg-[#1D4ED8]/10 text-[#1D4ED8]">Required</span>
+          </div>
+
+          <div id="booking-id-admin-primary-note" class="hidden px-3 py-2 rounded-[8px] bg-[#EAE4D7]/70 text-xs text-[#484D58]">
+            Admin / Faculty primary pass uses your institutional account. Upload ID proof images for all additional attendees below.
+          </div>
+
+          <div id="booking-id-primary-wrap" class="space-y-2.5">
+            <div id="booking-id-student-locked" class="hidden px-3 py-2 rounded-[8px] bg-[#EAE4D7]/60 flex items-center justify-between text-xs">
+              <span class="text-[#5D626E]">Person #1 Document Type</span>
+              <span class="font-medium text-[#16181D]">College ID Card (Students)</span>
+            </div>
+
+            <div id="booking-id-participant-select-wrap" class="hidden">
+              <label for="booking-id-doc-type" class="block text-xs font-medium text-[#484D58] mb-1">Person #1 ID Document Type</label>
+              <select id="booking-id-doc-type" onchange="onBookingIdDocTypeChange()" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                <option value="aadhaar">Aadhaar Card</option>
+                <option value="pan">PAN Card</option>
+                <option value="govt_id">Government ID (Passport / Voter ID / DL)</option>
+                <option value="college_id">College ID Card</option>
+              </select>
+            </div>
+
+            <input type="file" id="booking-id-file-input" accept="image/png,image/jpeg,image/webp" onchange="handleBookingIdFileChange(event)" class="hidden">
+            <button type="button" id="booking-id-upload-btn" onclick="triggerBookingIdFilePicker()" class="w-full py-2.5 px-3 rounded-[8px] border border-dashed border-[rgba(22,24,29,0.28)] bg-[#EAE4D7]/45 hover:bg-[#EAE4D7] text-xs text-[#484D58] transition-colors flex items-center justify-center gap-2">
+              <span>Upload Person #1 ID Image (PNG / JPG / WEBP, max 5 MB)</span>
+            </button>
+
+            <div id="booking-id-preview-wrap" class="hidden py-2 px-3 border-l-2 border-[#15803D] bg-[#F0FDF4] flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img id="booking-id-preview-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Uploaded ID Preview" class="w-12 h-12 rounded-[6px] object-cover border border-[rgba(22,24,29,0.12)] shrink-0 bg-[#FCFBF7]">
+                <div class="min-w-0">
+                  <p id="booking-id-filename" class="text-xs font-medium text-[#16181D] truncate">id_card.png</p>
+                  <p id="booking-id-status" class="text-xs text-[#15803D] mono-font">Verified Upload Ready</p>
+                </div>
+              </div>
+              <button type="button" onclick="triggerBookingIdFilePicker()" class="text-xs text-[#1D4ED8] hover:underline shrink-0">Change</button>
+            </div>
+          </div>
+
+          <div id="booking-other-members-id-wrap" class="hidden pt-3 border-t border-[rgba(22,24,29,0.12)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#16181D]">Other Attendees ID Proofs</span>
+              <span class="text-xs mono-font text-[#854D0E] font-medium">Required for 2+ people</span>
+            </div>
+            <p class="text-xs text-[#5D626E]">Submit College ID, Aadhaar, PAN, or Government ID image for each additional attendee.</p>
+            <div id="booking-other-members-id-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Authoritative Price Breakdown (Calculated by Server) -->
+        <div class="pt-4 border-t border-[rgba(22,24,29,0.12)] space-y-2">
+          <div class="flex items-center justify-between text-xs text-[#484D58]">
+            <span>Standard Entry Fee</span>
+            <span id="calc-unit-price" class="font-medium text-[#16181D] tabular-nums">₹0.00</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[#484D58]">
+            <span>Subtotal (<span id="calc-qty-multiplier">1 ticket</span>)</span>
+            <span id="calc-subtotal" class="font-medium text-[#16181D] tabular-nums">₹0.00</span>
+          </div>
+          <div class="border-t border-[rgba(22,24,29,0.12)] pt-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold text-[#484D58] block">Total Payable</span>
+              <span class="text-xs text-[#5D626E]">Verified by server</span>
+            </div>
+            <div class="text-right">
+              <span id="calc-total-amount" class="text-2xl font-semibold text-[#16181D] mono-font tabular-nums">₹0.00</span>
+              <span id="calc-pricing-indicator" class="block text-xs text-[#15803D] font-medium">Standard Fee</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="calc-breakdown-note" class="text-xs text-[#5D626E] leading-relaxed">
+          Select pass quantity to view standard event pricing.
+        </p>
+
+        <button type="button" id="booking-submit-btn" onclick="proceedToUPIPayment()" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center space-x-2">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="booking-btn-text">Proceed to UPI Payment</span>
+          <span id="booking-btn-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: LOCKED UPI PAYMENT HANDSHAKE                           -->
+  <!-- ============================================================= -->
+  <div id="upi-payment-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 text-center relative border-b border-[rgba(22,24,29,0.12)]">
+        <button type="button" onclick="closeUPIModal()" class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close UPI payment modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <h3 class="text-base font-semibold text-[#16181D]">Scan with Any UPI App</h3>
+        <p class="text-xs text-[#5D626E] mt-0.5">PhonePe · Google Pay · Paytm · BHIM</p>
+      </div>
+
+      <div class="p-6 text-center space-y-4">
+        <div class="pb-3 border-b border-[rgba(22,24,29,0.12)] flex items-center justify-between">
+          <div class="text-left">
+            <span class="text-xs text-[#5D626E] block">Payable Amount</span>
+            <span id="upi-locked-amount" class="text-2xl font-semibold text-[#16181D] mono-font tabular-nums">₹0.00</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs mono-font text-[#5D626E] block">Pay within 5:00</span>
+            <span id="upi-timer" class="text-xs mono-font font-semibold text-[#C2410C] tabular-nums">05:00</span>
+          </div>
+        </div>
+
+        <img id="upi-qr-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="UPI QR Code" class="w-48 h-48 mx-auto object-contain bg-[#FCFBF7] p-2.5 rounded-[10px] border border-[rgba(22,24,29,0.14)] inline-block">
+
+        <div class="space-y-1 text-xs">
+          <p class="text-[#484D58]"><span class="text-[#5D626E]">Payee VPA:</span> <span id="upi-payee-vpa" class="mono-font text-[#1D4ED8] font-medium">klsvdit.events@upi</span></p>
+          <p class="text-[#5D626E] text-xs">Merchant: <span class="text-[#484D58]">KLS VDIT Campus Events</span> · MCC: 8220</p>
+          <p class="text-xs mono-font text-[#5D626E]">Order ID: <span id="upi-order-id-display" class="text-[#16181D]">ORD-...</span></p>
+        </div>
+
+        <div class="space-y-2 pt-2">
+          <a id="upi-app-link" href="#" class="w-full h-9 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] font-medium text-xs rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors flex items-center justify-center space-x-2">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            <span>Open in UPI App</span>
+          </a>
+
+          <button type="button" onclick="confirmSimulatedUPIPayment()" id="upi-confirm-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center space-x-2">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Simulate Gateway Confirmation</span>
+            <span id="upi-verify-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+          </button>
+        </div>
+
+        <button type="button" onclick="cancelUPIPayment()" class="w-full text-xs text-[#5D626E] hover:text-[#9A3412] transition-colors">
+          Cancel transaction and return
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: TIME LIMIT EXCEEDED POPUP (5-Min Window Guard)         -->
+  <!-- ============================================================= -->
+  <div id="timeout-popup-modal" class="hidden fixed inset-0 z-[60] bg-[#16181D]/55 backdrop-blur-[2px] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="timeout-popup-title">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[#C2410C]/40 shadow-2xl">
+      <div class="bg-[#FFF4EE] text-[#16181D] p-5 flex items-center justify-between border-b border-[#C2410C]/20">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-[8px] bg-[#C2410C]/15 text-[#9A3412] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <h3 id="timeout-popup-title" class="text-base font-semibold text-[#16181D]">Time Limit Exceeded</h3>
+        </div>
+        <button type="button" onclick="closeTimeoutPopupModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close time limit popup">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="timeout-popup-message" class="text-xs text-[#484D58] leading-relaxed">
+          Time Limit Exceeded. Your 5-minute payment or registration window has expired. Please start a new booking if seats remain.
+        </p>
+        <div class="flex items-center justify-end pt-2">
+          <button type="button" id="timeout-popup-ok-btn" onclick="closeTimeoutPopupModal()" class="h-9 px-4 bg-[#C2410C] hover:bg-[#9A3412] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors">
+            Close &amp; Return
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: PARTICIPANT FEEDBACK                                  -->
+  <!-- ============================================================= -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
+        <h3 id="feedback-modal-title" class="text-base font-semibold text-[#16181D]">Submit Event Feedback</h3>
+        <button type="button" onclick="closeFeedbackModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close feedback modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="feedback-event-id">
+
+        <div>
+          <span class="block text-xs font-medium text-[#484D58] mb-1">Rating</span>
+          <div class="flex space-x-1 text-xl text-[#B45309]" id="star-rating-container">
+            <button type="button" onclick="setStarRating(1)" aria-label="Rate 1 out of 5 stars" class="p-1 rounded-[6px] hover:bg-[#EAE4D7]"><svg class="w-5 h-5 star-btn text-[#B45309]" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" onclick="setStarRating(2)" aria-label="Rate 2 out of 5 stars" class="p-1 rounded-[6px] hover:bg-[#EAE4D7]"><svg class="w-5 h-5 star-btn text-[#B45309]" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" onclick="setStarRating(3)" aria-label="Rate 3 out of 5 stars" class="p-1 rounded-[6px] hover:bg-[#EAE4D7]"><svg class="w-5 h-5 star-btn text-[#B45309]" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" onclick="setStarRating(4)" aria-label="Rate 4 out of 5 stars" class="p-1 rounded-[6px] hover:bg-[#EAE4D7]"><svg class="w-5 h-5 star-btn text-[#B45309]" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" onclick="setStarRating(5)" aria-label="Rate 5 out of 5 stars" class="p-1 rounded-[6px] hover:bg-[#EAE4D7]"><svg class="w-5 h-5 star-btn text-[#B45309]" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          </div>
+          <input type="hidden" id="feedback-rating-val" value="5">
+        </div>
+
+        <div>
+          <label for="feedback-text-input" class="block text-xs font-medium text-[#484D58] mb-1">Review</label>
+          <textarea id="feedback-text-input" oninput="onFeedbackTyping(this.value)" rows="3" placeholder="Share your experience regarding session content, speaker delivery, and venue arrangements." class="w-full text-xs p-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none"></textarea>
+        </div>
+
+        <div id="live-neural-box" class="pt-3 border-t border-[rgba(22,24,29,0.12)] space-y-2">
+          <div class="flex items-center justify-between text-xs font-medium">
+            <span class="text-[#484D58]">Sentiment Preview</span>
+            <span id="live-sentiment-badge" class="px-2 py-0.5 rounded-[4px] text-xs bg-[#EAE4D7] text-[#484D58]">Awaiting input</span>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-[#5D626E]">
+            <span>Aspect: <strong id="live-aspect-val" class="text-[#16181D] font-medium">General Experience</strong></span>
+            <span>Confidence: <strong id="live-confidence-val" class="text-[#16181D] font-medium tabular-nums">--%</strong></span>
+          </div>
+
+          <div class="w-full bg-[#EAE4D7] h-1.5 rounded-full overflow-hidden">
+            <div id="live-polarity-bar" class="h-full bg-[#1D4ED8] transition-[width] duration-300" style="width: 50%;"></div>
+          </div>
+        </div>
+
+        <button type="button" onclick="submitFeedbackForm()" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+          Submit Feedback
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: CREATE / EDIT EVENT (Admin)                            -->
+  <!-- ============================================================= -->
+  <div id="create-event-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-xl w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)] shrink-0">
+        <h3 id="ce-modal-title" class="text-base font-semibold text-[#16181D]">Create Campus Event</h3>
+        <button type="button" onclick="closeCreateEventModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close event editor modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="create-event-form" onsubmit="handleCreateEvent(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="ce-event-id" value="">
+        <div>
+          <label for="ce-title" class="block text-xs font-medium text-[#484D58] mb-1">Event Title</label>
+          <input type="text" id="ce-title" required placeholder="e.g. Generative AI & LLM Workshop" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="ce-category" class="block text-xs font-medium text-[#484D58] mb-1">Category</label>
+            <select id="ce-category" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+              <option value="Technical Workshop">Technical Workshop</option>
+              <option value="Hackathon">Hackathon</option>
+              <option value="Seminar / Guest Lecture">Seminar / Guest Lecture</option>
+              <option value="Cultural Fest">Cultural Fest</option>
+              <option value="Coding Contest">Coding Contest</option>
+              <option value="Sports Meet">Sports Meet</option>
+              <option value="Webinar">Webinar</option>
+            </select>
+          </div>
+          <div>
+            <label for="ce-dept" class="block text-xs font-medium text-[#484D58] mb-1">Department</label>
+            <select id="ce-dept" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+              <option value="AI & ML">AI &amp; ML</option>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+              <option value="All">All Departments</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="ce-venue" class="block text-xs font-medium text-[#484D58] mb-1">Venue</label>
+            <input type="text" id="ce-venue" required value="Sir MV Seminar Hall" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ce-capacity" class="block text-xs font-medium text-[#484D58] mb-1">Venue Capacity</label>
+            <input type="number" id="ce-capacity" required value="180" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="ce-date" class="block text-xs font-medium text-[#484D58] mb-1">Start Date</label>
+            <input type="date" id="ce-date" required oninput="updateCreateModalRealtimeStatus()" onchange="updateCreateModalRealtimeStatus()" class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ce-time" class="block text-xs font-medium text-[#484D58] mb-1">Start Time</label>
+            <input type="text" id="ce-time" required value="10:00 AM" oninput="updateCreateModalRealtimeStatus()" onchange="updateCreateModalRealtimeStatus()" class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ce-duration" class="block text-xs font-medium text-[#484D58] mb-1">Duration (hrs)</label>
+            <input type="number" id="ce-duration" min="1" max="720" required value="4" oninput="updateCreateModalRealtimeStatus()" onchange="updateCreateModalRealtimeStatus()" class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ce-fee" class="block text-xs font-medium text-[#484D58] mb-1">Fee (₹)</label>
+            <input type="number" id="ce-fee" required value="0" class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ce-min-tickets" class="block text-xs font-medium text-[#484D58] mb-1">Min Tickets Per Person</label>
+            <input type="number" id="ce-min-tickets" min="1" max="500" required value="1" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ce-max-tickets" class="block text-xs font-medium text-[#484D58] mb-1">Max Tickets Per Person</label>
+            <input type="number" id="ce-max-tickets" min="1" max="500" required value="20" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="ce-tags" class="block text-xs font-medium text-[#484D58] mb-1">Interest Tags (semicolon separated)</label>
+            <input type="text" id="ce-tags" value="Python;Generative AI;Deep Learning" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ce-status" class="block text-xs font-medium text-[#484D58] mb-1">Live Status (Auto)</label>
+            <select id="ce-status" disabled class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7] border border-[rgba(22,24,29,0.14)] text-[#484D58] rounded-[8px] cursor-not-allowed">
+              <option value="Upcoming">Upcoming</option>
+              <option value="Ongoing">Ongoing</option>
+              <option value="Completed">Completed</option>
+            </select>
+            <span id="ce-realtime-status-hint" class="block text-xs mono-font text-[#5D626E] mt-1">Computed from real-time clock</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="ce-desc" class="block text-xs font-medium text-[#484D58] mb-1">Description</label>
+          <textarea id="ce-desc" rows="2" placeholder="Describe the event schedule and requirements." class="w-full text-xs p-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]"></textarea>
+        </div>
+
+        <button type="submit" id="ce-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+          Publish Event &amp; Broadcast Notification
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: CONFIRM DELETE EVENT (Admin)                           -->
+  <!-- ============================================================= -->
+  <div id="delete-event-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
+        <h3 class="text-base font-semibold text-[#16181D]">Delete Event</h3>
+        <button type="button" onclick="closeDeleteEventModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close delete confirmation modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="de-event-id" value="">
+        <p class="text-xs text-[#484D58] leading-relaxed">
+          Permanently delete <strong id="de-event-title" class="text-[#16181D]">this event</strong>? This also removes associated registrations and feedback records.
+        </p>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeDeleteEventModal()" class="h-9 px-4 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+            Cancel
+          </button>
+          <button type="button" id="de-confirm-btn" onclick="confirmDeleteEventAction()" class="h-9 px-4 bg-[#C2410C] hover:bg-[#9A3412] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors">
+            Delete Event
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: BROADCAST ALERT                                        -->
+  <!-- ============================================================= -->
+  <div id="broadcast-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
+        <h3 class="text-base font-semibold text-[#16181D]">Broadcast Notification</h3>
+        <button type="button" onclick="closeBroadcastModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close broadcast modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleBroadcast(event)" class="p-6 space-y-4">
+        <div>
+          <label for="bc-title" class="block text-xs font-medium text-[#484D58] mb-1">Notification Title</label>
+          <input type="text" id="bc-title" required placeholder="e.g. Schedule Update for Workshop" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+        </div>
+
+        <div>
+          <label for="bc-event" class="block text-xs font-medium text-[#484D58] mb-1">Target Event (Registered Students &amp; Participants)</label>
+          <select id="bc-event" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+            <option value="all">All Registered Events</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="bc-dept" class="block text-xs font-medium text-[#484D58] mb-1">Target Department</label>
+          <select id="bc-dept" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+            <option value="All">All Registered Departments</option>
+            <option value="AI & ML">AI &amp; ML Department</option>
+            <option value="CSE">CSE Department</option>
+            <option value="ECE">ECE Department</option>
+            <option value="MECH">MECH Department</option>
+            <option value="CIVIL">CIVIL Department</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="bc-msg" class="block text-xs font-medium text-[#484D58] mb-1">Message Content</label>
+          <textarea id="bc-msg" required rows="3" placeholder="Enter broadcast announcement" class="w-full text-xs p-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]"></textarea>
+          <p class="text-xs text-[#5D626E] mt-1.5">Dispatched to registered students &amp; participants via their registered Gmail / email address and in-app inbox.</p>
+        </div>
+
+        <button type="submit" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+          Send Email &amp; Broadcast Alert
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: SYSTEM USABILITY SCALE (SUS) EVALUATION                -->
+  <!-- ============================================================= -->
+  <div id="sus-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 sticky top-0 z-10 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
+        <h3 class="text-base font-semibold text-[#16181D]">System Usability Scale (SUS) Evaluation</h3>
+        <button type="button" onclick="closeSUSModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close SUS modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <p class="text-xs text-[#484D58] leading-relaxed">
+          Rate each usability statement from <strong class="text-[#16181D]">1 (Strongly Disagree)</strong> to <strong class="text-[#16181D]">5 (Strongly Agree)</strong> to evaluate the platform interface and user experience.
+        </p>
+
+        <form id="sus-form" onsubmit="submitSUSForm(event)" class="space-y-4 text-xs">
+          <div id="sus-questions-container" class="divide-y divide-[rgba(22,24,29,0.1)]">
+            <!-- 10 SUS questions injected dynamically -->
+          </div>
+
+          <button type="submit" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+            Calculate Official SUS Usability Score
+          </button>
+        </form>
+
+        <div id="sus-result-card" class="hidden pt-4 border-t border-[rgba(22,24,29,0.12)] text-center space-y-1">
+          <span class="text-xs text-[#A16207] font-medium">Computed SUS Score</span>
+          <p id="sus-score-display" class="text-3xl font-semibold text-[#16181D] mono-font tabular-nums">-- / 100</p>
+          <p id="sus-grade-display" class="text-xs font-medium text-[#15803D]">Grade: Excellent</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: CREATE ACCOUNT INSIDE ADMIN PANEL                      -->
+  <!-- ============================================================= -->
+  <div id="create-account-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)] shrink-0">
+        <div>
+          <h3 class="text-base font-semibold text-[#16181D]">Create Account inside Admin</h3>
+          <p class="text-xs text-[#5D626E] mt-0.5">Provision new Admin, Faculty, Staff, or Student credentials</p>
+        </div>
+        <button type="button" onclick="closeCreateAccountModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close create account modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="admin-create-account-form" onsubmit="handleAdminCreateAccount(event)" class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ca-role" class="block text-xs font-medium text-[#484D58] mb-1">Account Role</label>
+            <select id="ca-role" onchange="onCreateAccountRoleChange()" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+              <option value="admin">Administrator (admin)</option>
+              <option value="faculty">Faculty Coordinator (faculty)</option>
+              <option value="staff">Staff Member (staff)</option>
+              <option value="student">Campus Student (student)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ca-dept" class="block text-xs font-medium text-[#484D58] mb-1">Department</label>
+            <select id="ca-dept" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+              <option value="CSE">CSE</option>
+              <option value="AI & ML">AI &amp; ML</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+              <option value="Administration">Administration</option>
+              <option value="All">All Departments</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ca-name" class="block text-xs font-medium text-[#484D58] mb-1">Full Name</label>
+            <input type="text" id="ca-name" required placeholder="e.g. Dr. Kavita Rao" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ca-usn" id="ca-usn-label" class="block text-xs font-medium text-[#484D58] mb-1">Admin / Staff ID (Optional)</label>
+            <input type="text" id="ca-usn" placeholder="Auto-generated if blank" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] uppercase">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ca-email" class="block text-xs font-medium text-[#484D58] mb-1">Institutional Email</label>
+            <input type="email" id="ca-email" required placeholder="e.g. lead@klsvdit.edu.in" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+          </div>
+          <div>
+            <label for="ca-password" class="block text-xs font-medium text-[#484D58] mb-1">Password (min 6 chars)</label>
+            <input type="password" id="ca-password" required minlength="6" placeholder="Set temporary password" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div id="ca-post-wrap">
+            <label for="ca-post" class="block text-xs font-medium text-[#484D58] mb-1">Post / Designation</label>
+            <input type="text" id="ca-post" placeholder="e.g. System Administrator" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+          </div>
+          <div id="ca-year-wrap" class="hidden">
+            <label for="ca-year" class="block text-xs font-medium text-[#484D58] mb-1">Year of Study</label>
+            <select id="ca-year" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+            </select>
+          </div>
+          <div id="ca-dob-wrap" class="hidden">
+            <label for="ca-dob" class="block text-xs font-medium text-[#484D58] mb-1">Date of Birth</label>
+            <input type="date" id="ca-dob" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px]">
+          </div>
+        </div>
+
+        <div id="ca-address-wrap">
+          <label for="ca-address" class="block text-xs font-medium text-[#484D58] mb-1">Campus / Residential Address (Optional)</label>
+          <input type="text" id="ca-address" placeholder="e.g. KLS VDIT Campus, Haliyal" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
+        </div>
+
+        <button type="submit" id="ca-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+          Provision Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: DELETE ACCOUNT CONFIRMATION                            -->
+  <!-- ============================================================= -->
+  <div id="delete-account-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
+        <h3 class="text-base font-semibold text-[#16181D]">Delete Account</h3>
+        <button type="button" onclick="closeDeleteAccountModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close delete account modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="da-account-id" value="">
+        <p class="text-xs text-[#484D58] leading-relaxed">
+          Permanently delete <strong id="da-account-label" class="text-[#16181D]">this account</strong>? Active sessions, registrations, feedback, and payment records for this account will be removed, and any created events will be reassigned to an active administrator.
+        </p>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeDeleteAccountModal()" class="h-9 px-4 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+            Cancel
+          </button>
+          <button type="button" id="da-confirm-btn" onclick="confirmDeleteAccountAction()" class="h-9 px-4 bg-[#C2410C] hover:bg-[#9A3412] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors">
+            Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: AUTHENTICATION & RBAC (STUDENT / FACULTY / PARTICIPANTS) -->
+  <!-- ============================================================= -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[92vh]">
+
+      <!-- Modal Header -->
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 relative border-b border-[rgba(22,24,29,0.12)] shrink-0">
+        <button id="auth-close-btn" type="button" onclick="closeAuthModal()" class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] hover:bg-[#E2DACB] rounded-[8px] transition-colors" aria-label="Close authentication modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-3 mb-4 pr-8">
+          <div id="portal-icon-box" class="w-8 h-8 rounded-[8px] bg-[#FCFBF7] border border-[rgba(22,24,29,0.12)] flex items-center justify-center text-[#484D58]">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2.7 3 6 3s6-1 6-3v-5"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="portal-badge" class="text-xs font-medium text-[#1D4ED8] bg-[#FCFBF7] border border-[#1D4ED8]/25 px-2 py-0.5 rounded-[4px]">Student Portal</span>
+              <span id="portal-domain-hint" class="text-xs mono-font text-[#5D626E] hidden sm:inline">@klsvdit.edu.in</span>
+            </div>
+            <h3 class="text-base font-semibold leading-tight text-[#16181D] mt-1" id="auth-modal-title">Student Authentication &amp; Passes</h3>
+          </div>
+        </div>
+
+        <!-- 3 DEDICATED USER PORTAL TABS -->
+        <div class="grid grid-cols-3 gap-1 p-1 bg-[#F5F2EB] rounded-[10px] text-xs font-medium">
+          <button id="portal-tab-student" type="button" onclick="setAuthPortal('student')" class="h-8 rounded-[6px] bg-[#FCFBF7] text-[#16181D] border border-[rgba(22,24,29,0.14)] transition-colors flex items-center justify-center gap-1.5">
+            <span>Student</span>
+          </button>
+          <button id="portal-tab-faculty" type="button" onclick="setAuthPortal('faculty')" class="h-8 rounded-[6px] text-[#484D58] hover:text-[#16181D] transition-colors flex items-center justify-center gap-1.5">
+            <span>Faculty</span>
+          </button>
+          <button id="portal-tab-participant" type="button" onclick="setAuthPortal('participant')" class="h-8 rounded-[6px] text-[#484D58] hover:text-[#16181D] transition-colors flex items-center justify-center gap-1.5">
+            <span>Participant</span>
+          </button>
+        </div>
+
+        <!-- Mode Switcher: Sign In vs Sign Up -->
+        <div id="auth-mode-switcher" class="grid grid-cols-2 gap-1 mt-3 bg-[#F5F2EB] p-1 rounded-[10px] text-xs font-medium">
+          <button id="auth-tab-btn-login" type="button" onclick="switchAuthMode('login')" class="h-8 rounded-[6px] bg-[#FCFBF7] text-[#16181D] border border-[rgba(22,24,29,0.12)] transition-colors">
+            Sign in
+          </button>
+          <button id="auth-tab-btn-signup" type="button" onclick="switchAuthMode('signup')" class="h-8 rounded-[6px] text-[#5D626E] hover:text-[#16181D] transition-colors">
+            Create account
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Form Container -->
+      <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+
+        <!-- Alert Notification Box -->
+        <div id="auth-alert" class="hidden p-3 border-l-2 text-xs font-medium flex items-center justify-between gap-2">
+          <span id="auth-alert-text" class="flex-1"></span>
+          <button id="auth-alert-action" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-[6px] text-xs font-medium bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#16181D] border border-[rgba(22,24,29,0.16)] transition-colors"></button>
+        </div>
+
+        <!-- GOOGLE IDENTITY VERIFICATION PANEL (Participants only) -->
+        <div id="google-verify-panel" class="hidden space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[rgba(22,24,29,0.12)]">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <div>
+                <h4 class="text-xs font-semibold text-[#16181D]">Verify Your Google Account</h4>
+                <p id="goog-mode-subtitle" class="text-xs text-[#5D626E]">Identity verification required before signing in</p>
+              </div>
+            </div>
+            <button type="button" id="goog-back-btn" onclick="cancelGoogleVerifyFlow()" class="h-7 px-2.5 text-xs font-medium text-[#484D58] hover:text-[#16181D] bg-[#EAE4D7] hover:bg-[#E2DACB] rounded-[6px] transition-colors">
+              Back
+            </button>
+          </div>
+
+          <div id="goog-oauth-slot" class="hidden space-y-3">
+            <p class="text-xs text-[#484D58]">Choose and authenticate your Google account with Google Sign-In below.</p>
+            <div id="google-gsi-button-render" class="flex justify-center min-h-[40px]"></div>
+          </div>
+
+          <!-- Step 1: Enter Google Email -->
+          <form id="goog-step-email" onsubmit="inspectGoogleEmail(event)" class="space-y-3">
+            <div>
+              <label for="goog-input-email" class="block text-xs font-medium text-[#484D58] mb-1.5">Google Email Address</label>
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <input type="email" id="goog-input-email" required placeholder="Enter your Google email to verify" class="w-full h-9 text-xs pl-8 pr-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+              </div>
+              <p id="goog-portal-policy-hint" class="text-xs text-[#5D626E] mt-1.5">We check your email domain and account status before verifying access.</p>
+            </div>
+            <button type="submit" id="goog-inspect-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
+              <span id="goog-inspect-label">Continue with Email Verification</span>
+              <span id="goog-inspect-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+          </form>
+
+          <!-- Step 2A: Password Verification -->
+          <form id="goog-step-password" onsubmit="completeGoogleVerifyPassword(event)" class="hidden space-y-3">
+            <div class="flex items-center justify-between py-2 px-3 rounded-[8px] bg-[#EAE4D7]/70">
+              <div class="min-w-0">
+                <p id="goog-pwd-user-name" class="text-xs font-medium text-[#16181D] truncate">Account Name</p>
+                <p id="goog-pwd-user-email" class="text-xs mono-font text-[#1D4ED8] truncate">user@gmail.com</p>
+              </div>
+              <button type="button" onclick="resetGoogleToEmailStep()" class="text-xs text-[#484D58] hover:text-[#16181D] ml-2 shrink-0">Change</button>
+            </div>
+            <div>
+              <label for="goog-input-password" class="block text-xs font-medium text-[#484D58] mb-1.5">Confirm Account Password</label>
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="goog-input-password" required placeholder="Enter password to verify ownership" class="w-full h-9 text-xs pl-8 pr-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+              </div>
+            </div>
+            <button type="submit" id="goog-pwd-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
+              <span id="goog-pwd-submit-label">Verify Ownership &amp; Sign In</span>
+              <span id="goog-pwd-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+          </form>
+
+          <!-- Step 2B: 6-Digit Verification Challenge -->
+          <form id="goog-step-challenge" onsubmit="submitGoogleVerifiedChallenge(event)" class="hidden space-y-3">
+            <div class="flex items-center justify-between py-2 px-3 rounded-[8px] bg-[#EAE4D7]/70">
+              <div class="min-w-0">
+                <p id="goog-chal-heading" class="text-xs font-medium text-[#16181D]">Verify Identity</p>
+                <p id="goog-chal-email" class="text-xs mono-font text-[#1D4ED8] truncate">user@gmail.com</p>
+              </div>
+              <button type="button" onclick="resetGoogleToEmailStep()" class="text-xs text-[#484D58] hover:text-[#16181D] ml-2 shrink-0">Change</button>
+            </div>
+
+            <div id="goog-otp-section" class="space-y-2.5">
+              <div id="goog-dev-code-banner" class="hidden py-2 px-3 rounded-[8px] bg-[#EAE4D7] text-xs text-[#16181D] flex items-center justify-between">
+                <span>Local Verification Code: <strong id="goog-dev-code-value" class="mono-font text-[#15803D] tracking-wider">------</strong></span>
+                <span class="text-xs text-[#5D626E]">Expires in 5m</span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="goog-input-otp" class="text-xs font-medium text-[#484D58]">6-Digit Verification Code</label>
+                  <button type="button" onclick="resendGoogleChallenge()" class="text-xs text-[#1D4ED8] hover:underline">Resend code</button>
+                </div>
+                <input type="text" id="goog-input-otp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] mono-font tracking-widest focus:outline-none">
+              </div>
+            </div>
+
+            <div id="goog-profile-section" class="hidden space-y-3 pt-2 border-t border-[rgba(22,24,29,0.12)]">
+              <div>
+                <label for="goog-input-name" class="block text-xs font-medium text-[#484D58] mb-1.5">Full Legal Name</label>
+                <input type="text" id="goog-input-name" placeholder="e.g. Aarav Sharma" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="goog-input-usn" id="goog-label-usn" class="block text-xs font-medium text-[#484D58] mb-1.5">Visitor Pass ID (Optional)</label>
+                  <input type="text" id="goog-input-usn" placeholder="e.g. PRT-1042" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none uppercase">
+                </div>
+                <div>
+                  <label for="goog-input-dept" class="block text-xs font-medium text-[#484D58] mb-1.5">Department</label>
+                  <select id="goog-input-dept" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                    <option value="AI & ML">AI &amp; ML</option>
+                    <option value="CSE">CSE</option>
+                    <option value="ECE">ECE</option>
+                    <option value="MECH">MECH</option>
+                    <option value="CIVIL">CIVIL</option>
+                    <option value="External">External / Guest</option>
+                  </select>
+                </div>
+              </div>
+              <div id="goog-year-row">
+                <label for="goog-input-year" class="block text-xs font-medium text-[#484D58] mb-1.5">Year of Study</label>
+                <select id="goog-input-year" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="goog-chal-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
+              <span id="goog-chal-submit-label">Verify &amp; Complete Sign-In</span>
+              <span id="goog-chal-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+          </form>
+        </div>
+
+        <div id="standard-auth-section" class="space-y-4">
+          <!-- GOOGLE OAUTH SIGN-IN OPTION (Participants Only) -->
+          <div id="google-auth-section" class="hidden space-y-4">
+            <button type="button" id="google-auth-btn" onclick="handleGoogleSignIn()" class="w-full h-10 px-4 bg-[#EAE4D7]/60 hover:bg-[#EAE4D7] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors flex items-center justify-center gap-2.5">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <span id="google-auth-btn-label">Continue with Google (Participant)</span>
+              <span id="google-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+
+            <div class="relative flex items-center justify-center my-3">
+              <div class="border-t border-[rgba(22,24,29,0.12)] w-full"></div>
+              <span class="bg-[#FCFBF7] px-3 text-xs text-[#5D626E] shrink-0">or continue with credentials</span>
+              <div class="border-t border-[rgba(22,24,29,0.12)] w-full"></div>
+            </div>
+          </div>
+
+          <form id="auth-main-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="auth-input-email" id="auth-label-ident" class="text-xs font-medium text-[#484D58]">Email Address or USN</label>
+                <div class="flex items-center gap-1.5">
+                  <span id="account-status-pill" class="text-xs font-medium px-2 py-0.5 rounded-[4px] hidden"></span>
+                  <span id="domain-feedback-pill" class="text-xs font-medium px-2 py-0.5 rounded-[4px] hidden"></span>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <input type="text" id="auth-input-email" required oninput="onAuthEmailInput(this.value)" onblur="onAuthIdentBlur(event)" placeholder="e.g. student@klsvdit.edu.in or 2VD24CI012" class="w-full h-9 text-xs pl-8 pr-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+                </div>
+                <button type="button" id="auth-check-ident-btn" onclick="verifyIdentifierAction()" class="h-9 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors shrink-0" title="Verify if account exists">
+                  Check
+                </button>
+              </div>
+              <p id="portal-domain-notice" class="text-xs text-[#5D626E] mt-1.5 flex items-center gap-1.5">
+                <span id="portal-domain-notice-text">Requires official campus email (@klsvdit.edu.in or @student.university.edu) or USN.</span>
+              </p>
+            </div>
+
+            <div>
+              <label for="auth-input-password" class="block text-xs font-medium text-[#484D58] mb-1.5">Password</label>
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="auth-input-password" required placeholder="Enter password" class="w-full h-9 text-xs pl-8 pr-10 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2 text-[#5D626E] hover:text-[#16181D] p-0.5 rounded" aria-label="Show password">
+                  <span id="pwd-toggle-icon" class="inline-flex items-center justify-center"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+                </button>
+              </div>
+            </div>
+
+            <div id="field-group-name" class="hidden pt-3 border-t border-[rgba(22,24,29,0.12)]">
+              <label for="auth-input-name" class="block text-xs font-medium text-[#484D58] mb-1.5">Full Legal Name</label>
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="auth-input-name" placeholder="e.g. Aarav Sharma" class="w-full h-9 text-xs pl-8 pr-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+              </div>
+            </div>
+
+            <div id="field-group-signup-details" class="hidden space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="auth-input-usn" id="auth-label-usn" class="block text-xs font-medium text-[#484D58] mb-1.5">College USN / ID</label>
+                  <input type="text" id="auth-input-usn" placeholder="e.g. 2VD24CI012" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none uppercase">
+                </div>
+                <div id="field-group-dept">
+                  <label for="auth-input-dept" class="block text-xs font-medium text-[#484D58] mb-1.5">Department</label>
+                  <select id="auth-input-dept" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                    <option value="AI & ML">AI &amp; ML</option>
+                    <option value="CSE">CSE</option>
+                    <option value="ECE">ECE</option>
+                    <option value="MECH">MECH</option>
+                    <option value="CIVIL">CIVIL</option>
+                    <option value="External">External / Guest</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="field-group-year">
+                <label for="auth-input-year" class="block text-xs font-medium text-[#484D58] mb-1.5">Year of Study</label>
+                <select id="auth-input-year" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                  <option value="1">1st Year</option>
+                  <option value="2">2nd Year</option>
+                  <option value="3">3rd Year</option>
+                  <option value="4">4th Year</option>
+                  <option value="0">Not Applicable (Faculty / Guest)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="auth-input-interests" class="block text-xs font-medium text-[#484D58] mb-1.5">Interests and Specializations</label>
+                <input type="text" id="auth-input-interests" value="Python;AI;Web Dev" placeholder="e.g. Machine Learning;Cloud;Robotics" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+              </div>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
+              <span id="auth-submit-icon"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg></span>
+              <span id="auth-submit-label">Sign In as Student</span>
+              <span id="auth-submit-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+          </form>
+
+          <!-- Quick Demo Credentials -->
+          <div class="pt-3 border-t border-[rgba(22,24,29,0.12)]">
+            <span class="text-xs font-normal text-[#5D626E] block mb-2 text-center" id="quick-login-heading">Quick demo sign-in</span>
+            <div id="quick-login-container" class="grid grid-cols-2 gap-2">
+              <!-- Rendered by JS per portal -->
+            </div>
+          </div>
+
+          <div id="auth-toggle-row" class="text-center pt-1">
+            <span id="auth-toggle-prompt" class="text-xs text-[#5D626E]">New user</span>
+            <button type="button" id="auth-toggle-btn" onclick="toggleAuthMode()" class="text-xs font-medium text-[#1D4ED8] hover:underline ml-1">Create Account</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/static/js/app.js?v=20261129a"></script>
+</body>
+</html>

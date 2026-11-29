@@ -1,0 +1,1501 @@
+sample_id,category,venue_capacity,registered_count,duration_hours,fee,day_of_week,is_weekend,speaker_tier,turnout_percentage,actual_attendance
+ATT-1,Sports Meet,70,52,8,300,Wednesday,0,Industry Expert (MNC),0.8462,44
+ATT-2,Hackathon,500,477,3,150,Wednesday,0,Startup Founder,0.9224,440
+ATT-3,Coding Contest,70,43,12,300,Tuesday,0,Student Tech Lead,0.7209,31
+ATT-4,Sports Meet,600,636,8,200,Friday,0,Startup Founder,0.8428,536
+ATT-5,Cultural Fest,350,270,2,100,Saturday,1,Student Tech Lead,0.9333,252
+ATT-6,Webinar,600,386,24,50,Saturday,1,Alumni Mentor,0.5725,221
+ATT-7,Technical Workshop,70,50,24,100,Thursday,0,Alumni Mentor,0.76,38
+ATT-8,Sports Meet,120,126,12,100,Saturday,1,Startup Founder,0.873,110
+ATT-9,Coding Contest,350,235,12,0,Monday,0,Alumni Mentor,0.7149,168
+ATT-10,Technical Workshop,120,130,24,0,Thursday,0,Startup Founder,0.7231,94
+ATT-11,Coding Contest,500,449,6,300,Wednesday,0,Startup Founder,0.8731,392
+ATT-12,Seminar / Guest Lecture,180,157,3,100,Monday,0,Student Tech Lead,0.6815,107
+ATT-13,Hackathon,70,53,12,0,Friday,0,Industry Expert (MNC),0.8302,44
+ATT-14,Sports Meet,180,154,2,300,Wednesday,0,Industry Expert (MNC),0.9221,142
+ATT-15,Seminar / Guest Lecture,500,420,24,50,Wednesday,0,Industry Expert (MNC),0.7381,310
+ATT-16,Coding Contest,120,127,24,150,Monday,0,Alumni Mentor,0.8189,104
+ATT-17,Seminar / Guest Lecture,600,501,3,0,Friday,0,Industry Expert (MNC),0.7465,374
+ATT-18,Seminar / Guest Lecture,600,504,6,150,Tuesday,0,Student Tech Lead,0.6508,328
+ATT-19,Technical Workshop,60,64,4,200,Monday,0,Academic Professor (IIT/NIT/VTU),0.7812,50
+ATT-20,Coding Contest,70,83,12,0,Wednesday,0,Alumni Mentor,0.7349,61
+ATT-21,Sports Meet,600,551,12,150,Wednesday,0,Student Tech Lead,0.7296,402
+ATT-22,Webinar,60,71,12,200,Wednesday,0,Industry Expert (MNC),0.5775,41
+ATT-23,Coding Contest,120,91,2,150,Sunday,1,Alumni Mentor,0.8352,76
+ATT-24,Coding Contest,350,245,2,150,Tuesday,0,Alumni Mentor,0.8122,199
+ATT-25,Sports Meet,500,309,24,0,Friday,0,Startup Founder,0.7767,240
+ATT-26,Technical Workshop,180,182,24,0,Wednesday,0,Alumni Mentor,0.6978,127
+ATT-27,Cultural Fest,350,358,36,300,Sunday,1,Industry Expert (MNC),0.9777,350
+ATT-28,Sports Meet,180,157,24,50,Friday,0,Startup Founder,0.8471,133
+ATT-29,Coding Contest,120,115,12,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.7913,91
+ATT-30,Coding Contest,120,122,8,300,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8115,99
+ATT-31,Sports Meet,500,468,12,100,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8504,398
+ATT-32,Seminar / Guest Lecture,60,70,24,100,Friday,0,Academic Professor (IIT/NIT/VTU),0.6429,45
+ATT-33,Webinar,70,56,2,50,Wednesday,0,Industry Expert (MNC),0.6429,36
+ATT-34,Cultural Fest,70,47,8,150,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.9149,43
+ATT-35,Coding Contest,500,500,6,0,Friday,0,Industry Expert (MNC),0.798,399
+ATT-36,Technical Workshop,60,39,12,200,Thursday,0,Alumni Mentor,0.7692,30
+ATT-37,Webinar,70,62,4,100,Monday,0,Alumni Mentor,0.6613,41
+ATT-38,Seminar / Guest Lecture,120,118,2,300,Saturday,1,Industry Expert (MNC),0.8729,103
+ATT-39,Hackathon,350,395,2,0,Saturday,1,Alumni Mentor,0.8861,350
+ATT-40,Webinar,180,202,36,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.5693,115
+ATT-41,Technical Workshop,120,104,3,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.7788,81
+ATT-42,Hackathon,600,650,36,50,Friday,0,Startup Founder,0.9231,600
+ATT-43,Seminar / Guest Lecture,70,72,36,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6667,48
+ATT-44,Seminar / Guest Lecture,350,389,6,0,Saturday,1,Student Tech Lead,0.5758,224
+ATT-45,Cultural Fest,600,600,12,0,Thursday,0,Alumni Mentor,0.865,519
+ATT-46,Seminar / Guest Lecture,70,60,8,100,Monday,0,Startup Founder,0.75,45
+ATT-47,Seminar / Guest Lecture,120,121,2,50,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7521,91
+ATT-48,Seminar / Guest Lecture,70,68,8,200,Thursday,0,Industry Expert (MNC),0.7647,52
+ATT-49,Seminar / Guest Lecture,120,106,6,0,Friday,0,Startup Founder,0.5849,62
+ATT-50,Seminar / Guest Lecture,180,194,36,300,Saturday,1,Student Tech Lead,0.6237,121
+ATT-51,Webinar,70,78,6,200,Sunday,1,Student Tech Lead,0.5897,46
+ATT-52,Sports Meet,120,137,3,0,Monday,0,Student Tech Lead,0.7299,100
+ATT-53,Hackathon,350,389,4,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.7352,286
+ATT-54,Sports Meet,350,379,3,150,Thursday,0,Alumni Mentor,0.9235,350
+ATT-55,Cultural Fest,70,44,24,100,Friday,0,Student Tech Lead,0.7727,34
+ATT-56,Sports Meet,60,62,8,300,Thursday,0,Industry Expert (MNC),0.9032,56
+ATT-57,Coding Contest,60,55,24,50,Monday,0,Industry Expert (MNC),0.9636,53
+ATT-58,Cultural Fest,60,63,24,0,Wednesday,0,Startup Founder,0.9048,57
+ATT-59,Sports Meet,500,550,12,100,Thursday,0,Alumni Mentor,0.8727,480
+ATT-60,Sports Meet,500,335,4,200,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8836,296
+ATT-61,Coding Contest,180,198,4,200,Friday,0,Startup Founder,0.9091,180
+ATT-62,Cultural Fest,500,547,24,150,Saturday,1,Alumni Mentor,0.9013,493
+ATT-63,Hackathon,180,209,4,50,Wednesday,0,Startup Founder,0.8612,180
+ATT-64,Webinar,500,320,2,0,Thursday,0,Startup Founder,0.5563,178
+ATT-65,Coding Contest,60,50,2,0,Thursday,0,Industry Expert (MNC),0.84,42
+ATT-66,Webinar,600,444,4,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.6284,279
+ATT-67,Sports Meet,350,394,12,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7538,297
+ATT-68,Cultural Fest,120,135,2,150,Wednesday,0,Student Tech Lead,0.837,113
+ATT-69,Hackathon,500,314,24,150,Saturday,1,Alumni Mentor,0.9586,301
+ATT-70,Cultural Fest,600,506,12,200,Friday,0,Alumni Mentor,0.9881,500
+ATT-71,Seminar / Guest Lecture,180,140,36,0,Tuesday,0,Startup Founder,0.6286,88
+ATT-72,Technical Workshop,350,238,24,150,Thursday,0,Student Tech Lead,0.6261,149
+ATT-73,Hackathon,120,138,12,200,Tuesday,0,Industry Expert (MNC),0.8696,120
+ATT-74,Sports Meet,600,602,2,50,Tuesday,0,Alumni Mentor,0.8987,541
+ATT-75,Coding Contest,60,62,3,0,Sunday,1,Student Tech Lead,0.6613,41
+ATT-76,Webinar,120,141,2,0,Wednesday,0,Startup Founder,0.5532,78
+ATT-77,Technical Workshop,500,511,36,0,Sunday,1,Student Tech Lead,0.5949,304
+ATT-78,Seminar / Guest Lecture,600,593,24,100,Wednesday,0,Student Tech Lead,0.6476,384
+ATT-79,Seminar / Guest Lecture,120,129,36,100,Wednesday,0,Industry Expert (MNC),0.7519,97
+ATT-80,Seminar / Guest Lecture,70,65,12,100,Wednesday,0,Industry Expert (MNC),0.6923,45
+ATT-81,Hackathon,500,550,2,50,Tuesday,0,Student Tech Lead,0.7927,436
+ATT-82,Hackathon,70,77,6,100,Wednesday,0,Student Tech Lead,0.8052,62
+ATT-83,Cultural Fest,350,400,12,50,Saturday,1,Alumni Mentor,0.875,350
+ATT-84,Hackathon,500,516,12,0,Sunday,1,Startup Founder,0.8605,444
+ATT-85,Cultural Fest,70,77,2,150,Friday,0,Industry Expert (MNC),0.9091,70
+ATT-86,Technical Workshop,600,384,24,0,Monday,0,Startup Founder,0.75,288
+ATT-87,Hackathon,60,58,36,50,Tuesday,0,Industry Expert (MNC),0.9655,56
+ATT-88,Cultural Fest,500,465,2,0,Thursday,0,Student Tech Lead,0.7054,328
+ATT-89,Technical Workshop,60,36,8,150,Friday,0,Academic Professor (IIT/NIT/VTU),0.75,27
+ATT-90,Webinar,70,52,3,150,Monday,0,Startup Founder,0.5769,30
+ATT-91,Coding Contest,350,226,12,50,Wednesday,0,Alumni Mentor,0.8717,197
+ATT-92,Hackathon,500,496,8,200,Tuesday,0,Industry Expert (MNC),0.9899,491
+ATT-93,Webinar,500,413,2,0,Sunday,1,Alumni Mentor,0.5521,228
+ATT-94,Technical Workshop,500,493,3,100,Tuesday,0,Alumni Mentor,0.856,422
+ATT-95,Seminar / Guest Lecture,350,258,3,150,Sunday,1,Industry Expert (MNC),0.8295,214
+ATT-96,Coding Contest,180,205,2,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.722,148
+ATT-97,Coding Contest,500,304,4,300,Monday,0,Academic Professor (IIT/NIT/VTU),0.8586,261
+ATT-98,Webinar,500,348,24,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.5115,178
+ATT-99,Hackathon,350,279,24,200,Sunday,1,Student Tech Lead,0.871,243
+ATT-100,Sports Meet,500,431,12,0,Monday,0,Industry Expert (MNC),0.7726,333
+ATT-101,Webinar,60,37,24,300,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.5135,19
+ATT-102,Cultural Fest,70,70,24,100,Wednesday,0,Startup Founder,0.9857,69
+ATT-103,Sports Meet,180,185,8,300,Monday,0,Startup Founder,0.8757,162
+ATT-104,Sports Meet,600,474,4,200,Saturday,1,Alumni Mentor,0.9705,460
+ATT-105,Technical Workshop,60,63,8,100,Monday,0,Academic Professor (IIT/NIT/VTU),0.7619,48
+ATT-106,Cultural Fest,180,117,24,0,Friday,0,Industry Expert (MNC),0.9231,108
+ATT-107,Coding Contest,60,36,12,300,Friday,0,Alumni Mentor,0.75,27
+ATT-108,Sports Meet,350,245,4,200,Tuesday,0,Alumni Mentor,0.9469,232
+ATT-109,Seminar / Guest Lecture,120,84,36,0,Wednesday,0,Industry Expert (MNC),0.6667,56
+ATT-110,Webinar,60,57,8,0,Wednesday,0,Alumni Mentor,0.5439,31
+ATT-111,Hackathon,180,210,4,50,Monday,0,Industry Expert (MNC),0.8571,180
+ATT-112,Webinar,600,650,36,50,Wednesday,0,Alumni Mentor,0.6338,412
+ATT-113,Webinar,500,480,4,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.5854,281
+ATT-114,Hackathon,180,212,8,200,Wednesday,0,Alumni Mentor,0.8491,180
+ATT-115,Webinar,70,57,24,50,Wednesday,0,Alumni Mentor,0.5965,34
+ATT-116,Coding Contest,70,81,2,200,Saturday,1,Alumni Mentor,0.8642,70
+ATT-117,Hackathon,180,196,8,300,Sunday,1,Industry Expert (MNC),0.9184,180
+ATT-118,Cultural Fest,70,69,8,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7971,55
+ATT-119,Sports Meet,180,214,24,0,Sunday,1,Alumni Mentor,0.743,159
+ATT-120,Coding Contest,600,644,24,150,Saturday,1,Industry Expert (MNC),0.8898,573
+ATT-121,Seminar / Guest Lecture,500,497,3,0,Sunday,1,Startup Founder,0.6278,312
+ATT-122,Technical Workshop,350,400,24,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7925,317
+ATT-123,Cultural Fest,60,54,3,50,Monday,0,Startup Founder,0.9259,50
+ATT-124,Coding Contest,70,74,12,100,Thursday,0,Alumni Mentor,0.8243,61
+ATT-125,Coding Contest,500,444,4,50,Friday,0,Industry Expert (MNC),0.9347,415
+ATT-126,Technical Workshop,60,48,4,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8958,43
+ATT-127,Webinar,70,46,36,50,Friday,0,Alumni Mentor,0.5652,26
+ATT-128,Technical Workshop,120,118,3,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.678,80
+ATT-129,Sports Meet,600,558,6,150,Tuesday,0,Startup Founder,0.9086,507
+ATT-130,Cultural Fest,70,49,24,200,Sunday,1,Startup Founder,0.9796,48
+ATT-131,Sports Meet,180,203,2,200,Thursday,0,Student Tech Lead,0.7586,154
+ATT-132,Technical Workshop,500,473,6,50,Tuesday,0,Industry Expert (MNC),0.9302,440
+ATT-133,Webinar,600,430,4,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.6442,277
+ATT-134,Cultural Fest,350,338,12,150,Saturday,1,Alumni Mentor,0.9882,334
+ATT-135,Coding Contest,60,58,12,300,Wednesday,0,Alumni Mentor,0.8448,49
+ATT-136,Seminar / Guest Lecture,350,275,3,200,Friday,0,Startup Founder,0.7345,202
+ATT-137,Hackathon,120,108,4,50,Monday,0,Startup Founder,0.9352,101
+ATT-138,Cultural Fest,180,182,36,200,Tuesday,0,Student Tech Lead,0.8571,156
+ATT-139,Sports Meet,70,47,4,100,Friday,0,Academic Professor (IIT/NIT/VTU),0.8298,39
+ATT-140,Technical Workshop,600,430,2,100,Wednesday,0,Startup Founder,0.9163,394
+ATT-141,Cultural Fest,350,297,36,100,Friday,0,Alumni Mentor,0.9865,293
+ATT-142,Technical Workshop,350,267,6,50,Monday,0,Industry Expert (MNC),0.8764,234
+ATT-143,Coding Contest,120,111,36,150,Tuesday,0,Alumni Mentor,0.8378,93
+ATT-144,Webinar,350,369,12,150,Sunday,1,Industry Expert (MNC),0.6341,234
+ATT-145,Cultural Fest,350,272,24,0,Tuesday,0,Startup Founder,0.9154,249
+ATT-146,Seminar / Guest Lecture,600,639,3,100,Sunday,1,Industry Expert (MNC),0.7793,498
+ATT-147,Hackathon,70,68,12,300,Sunday,1,Student Tech Lead,0.8824,60
+ATT-148,Hackathon,600,551,2,150,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.9093,501
+ATT-149,Coding Contest,350,270,12,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7741,209
+ATT-150,Sports Meet,600,650,4,300,Monday,0,Alumni Mentor,0.9231,600
+ATT-151,Seminar / Guest Lecture,600,449,4,200,Saturday,1,Startup Founder,0.7283,327
+ATT-152,Webinar,600,567,24,100,Saturday,1,Startup Founder,0.522,296
+ATT-153,Seminar / Guest Lecture,500,490,24,100,Thursday,0,Industry Expert (MNC),0.7755,380
+ATT-154,Coding Contest,500,398,12,100,Wednesday,0,Alumni Mentor,0.8166,325
+ATT-155,Technical Workshop,600,588,3,200,Sunday,1,Alumni Mentor,0.8367,492
+ATT-156,Webinar,350,313,6,100,Thursday,0,Startup Founder,0.5719,179
+ATT-157,Seminar / Guest Lecture,600,407,12,150,Wednesday,0,Student Tech Lead,0.6732,274
+ATT-158,Sports Meet,600,365,2,0,Monday,0,Alumni Mentor,0.7534,275
+ATT-159,Webinar,70,50,36,0,Thursday,0,Alumni Mentor,0.5,25
+ATT-160,Sports Meet,120,90,8,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.6778,61
+ATT-161,Seminar / Guest Lecture,500,487,4,0,Saturday,1,Alumni Mentor,0.6407,312
+ATT-162,Cultural Fest,500,443,3,0,Monday,0,Startup Founder,0.8059,357
+ATT-163,Hackathon,350,356,36,0,Tuesday,0,Industry Expert (MNC),0.941,335
+ATT-164,Cultural Fest,500,414,36,0,Tuesday,0,Startup Founder,0.7633,316
+ATT-165,Sports Meet,600,650,3,50,Monday,0,Academic Professor (IIT/NIT/VTU),0.9062,589
+ATT-166,Webinar,600,562,4,0,Tuesday,0,Student Tech Lead,0.5498,309
+ATT-167,Coding Contest,500,488,36,50,Tuesday,0,Startup Founder,0.8689,424
+ATT-168,Sports Meet,180,123,6,0,Sunday,1,Industry Expert (MNC),0.935,115
+ATT-169,Technical Workshop,350,276,24,50,Saturday,1,Alumni Mentor,0.8116,224
+ATT-170,Technical Workshop,70,77,8,300,Friday,0,Industry Expert (MNC),0.8571,66
+ATT-171,Sports Meet,120,93,6,200,Tuesday,0,Alumni Mentor,0.9892,92
+ATT-172,Hackathon,180,176,3,0,Thursday,0,Alumni Mentor,0.8636,152
+ATT-173,Technical Workshop,350,291,12,50,Monday,0,Startup Founder,0.8282,241
+ATT-174,Coding Contest,500,305,36,300,Tuesday,0,Industry Expert (MNC),0.8492,259
+ATT-175,Technical Workshop,60,70,6,0,Wednesday,0,Industry Expert (MNC),0.7857,55
+ATT-176,Sports Meet,350,227,24,100,Sunday,1,Alumni Mentor,0.8987,204
+ATT-177,Coding Contest,350,275,4,50,Friday,0,Industry Expert (MNC),0.9345,257
+ATT-178,Webinar,70,68,12,100,Friday,0,Student Tech Lead,0.5,34
+ATT-179,Webinar,500,518,3,50,Saturday,1,Alumni Mentor,0.6429,333
+ATT-180,Technical Workshop,180,113,36,150,Monday,0,Student Tech Lead,0.6814,77
+ATT-181,Sports Meet,500,512,4,0,Saturday,1,Industry Expert (MNC),0.9004,461
+ATT-182,Seminar / Guest Lecture,350,236,8,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.5763,136
+ATT-183,Webinar,600,480,3,300,Wednesday,0,Industry Expert (MNC),0.6333,304
+ATT-184,Seminar / Guest Lecture,500,453,3,100,Friday,0,Alumni Mentor,0.7991,362
+ATT-185,Technical Workshop,180,135,4,50,Sunday,1,Startup Founder,0.9185,124
+ATT-186,Sports Meet,60,44,2,0,Tuesday,0,Industry Expert (MNC),0.8864,39
+ATT-187,Cultural Fest,120,111,4,0,Thursday,0,Industry Expert (MNC),0.964,107
+ATT-188,Cultural Fest,70,53,6,100,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8679,46
+ATT-189,Technical Workshop,350,247,3,150,Wednesday,0,Industry Expert (MNC),0.9555,236
+ATT-190,Cultural Fest,60,47,8,300,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7872,37
+ATT-191,Coding Contest,180,168,12,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.6786,114
+ATT-192,Cultural Fest,120,124,36,300,Friday,0,Startup Founder,0.9677,120
+ATT-193,Coding Contest,600,650,6,0,Sunday,1,Industry Expert (MNC),0.9031,587
+ATT-194,Sports Meet,600,633,2,50,Saturday,1,Industry Expert (MNC),0.9479,600
+ATT-195,Cultural Fest,600,550,8,0,Saturday,1,Startup Founder,0.92,506
+ATT-196,Technical Workshop,70,80,8,0,Saturday,1,Industry Expert (MNC),0.7875,63
+ATT-197,Webinar,350,331,12,100,Thursday,0,Industry Expert (MNC),0.565,187
+ATT-198,Cultural Fest,60,44,2,100,Friday,0,Startup Founder,0.9773,43
+ATT-199,Seminar / Guest Lecture,600,474,24,200,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.6751,320
+ATT-200,Hackathon,70,48,3,0,Sunday,1,Industry Expert (MNC),0.9375,45
+ATT-201,Cultural Fest,120,141,3,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8511,120
+ATT-202,Seminar / Guest Lecture,600,650,3,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.6877,447
+ATT-203,Sports Meet,350,241,6,300,Monday,0,Academic Professor (IIT/NIT/VTU),0.834,201
+ATT-204,Cultural Fest,350,216,8,50,Monday,0,Startup Founder,0.8796,190
+ATT-205,Cultural Fest,600,396,6,0,Thursday,0,Alumni Mentor,0.8611,341
+ATT-206,Technical Workshop,600,650,6,0,Sunday,1,Startup Founder,0.76,494
+ATT-207,Seminar / Guest Lecture,500,377,3,150,Saturday,1,Student Tech Lead,0.6472,244
+ATT-208,Technical Workshop,70,45,36,300,Saturday,1,Startup Founder,0.8,36
+ATT-209,Webinar,600,650,12,0,Sunday,1,Industry Expert (MNC),0.64,416
+ATT-210,Cultural Fest,600,497,24,100,Saturday,1,Industry Expert (MNC),0.9899,492
+ATT-211,Cultural Fest,70,53,6,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8113,43
+ATT-212,Coding Contest,350,395,8,100,Tuesday,0,Alumni Mentor,0.8228,325
+ATT-213,Cultural Fest,60,51,8,100,Monday,0,Startup Founder,0.9216,47
+ATT-214,Hackathon,500,443,2,100,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8804,390
+ATT-215,Webinar,180,127,12,100,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.5354,68
+ATT-216,Webinar,600,550,2,300,Wednesday,0,Alumni Mentor,0.6618,364
+ATT-217,Webinar,350,347,4,0,Tuesday,0,Startup Founder,0.5677,197
+ATT-218,Sports Meet,60,48,6,150,Sunday,1,Alumni Mentor,0.9792,47
+ATT-219,Webinar,600,474,4,0,Tuesday,0,Student Tech Lead,0.4937,234
+ATT-220,Coding Contest,60,41,12,150,Saturday,1,Student Tech Lead,0.6829,28
+ATT-221,Hackathon,600,423,36,150,Sunday,1,Academic Professor (IIT/NIT/VTU),0.948,401
+ATT-222,Coding Contest,70,80,36,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7,56
+ATT-223,Hackathon,600,650,12,200,Tuesday,0,Startup Founder,0.9231,600
+ATT-224,Technical Workshop,70,77,4,300,Friday,0,Industry Expert (MNC),0.8831,68
+ATT-225,Webinar,120,114,12,200,Monday,0,Alumni Mentor,0.5614,64
+ATT-226,Hackathon,500,352,36,200,Thursday,0,Academic Professor (IIT/NIT/VTU),0.9205,324
+ATT-227,Coding Contest,500,544,12,0,Friday,0,Student Tech Lead,0.6011,327
+ATT-228,Seminar / Guest Lecture,70,58,2,200,Tuesday,0,Student Tech Lead,0.7241,42
+ATT-229,Webinar,350,400,4,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.6275,251
+ATT-230,Coding Contest,60,44,4,50,Thursday,0,Industry Expert (MNC),0.9545,42
+ATT-231,Seminar / Guest Lecture,70,60,3,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6833,41
+ATT-232,Technical Workshop,120,75,3,200,Wednesday,0,Industry Expert (MNC),0.9467,71
+ATT-233,Cultural Fest,500,550,4,100,Thursday,0,Alumni Mentor,0.9091,500
+ATT-234,Webinar,180,115,6,0,Sunday,1,Alumni Mentor,0.5913,68
+ATT-235,Webinar,60,70,2,50,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.6143,43
+ATT-236,Cultural Fest,70,56,3,150,Saturday,1,Industry Expert (MNC),0.9821,55
+ATT-237,Coding Contest,180,173,2,100,Saturday,1,Startup Founder,0.9075,157
+ATT-238,Seminar / Guest Lecture,70,72,24,200,Tuesday,0,Student Tech Lead,0.625,45
+ATT-239,Sports Meet,350,230,8,50,Wednesday,0,Startup Founder,0.813,187
+ATT-240,Cultural Fest,70,45,12,0,Monday,0,Alumni Mentor,0.8889,40
+ATT-241,Webinar,500,307,36,0,Saturday,1,Industry Expert (MNC),0.5668,174
+ATT-242,Technical Workshop,180,158,3,50,Sunday,1,Alumni Mentor,0.8861,140
+ATT-243,Sports Meet,120,135,24,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.6741,91
+ATT-244,Seminar / Guest Lecture,180,168,8,0,Thursday,0,Academic Professor (IIT/NIT/VTU),0.631,106
+ATT-245,Hackathon,600,650,3,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7738,503
+ATT-246,Hackathon,350,297,24,300,Monday,0,Student Tech Lead,0.862,256
+ATT-247,Coding Contest,500,442,36,150,Sunday,1,Startup Founder,0.9208,407
+ATT-248,Sports Meet,60,42,4,0,Friday,0,Alumni Mentor,0.8333,35
+ATT-249,Hackathon,70,59,6,0,Sunday,1,Industry Expert (MNC),0.9661,57
+ATT-250,Webinar,500,326,8,50,Tuesday,0,Industry Expert (MNC),0.6196,202
+ATT-251,Coding Contest,180,164,12,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.7866,129
+ATT-252,Sports Meet,350,241,24,0,Friday,0,Alumni Mentor,0.7427,179
+ATT-253,Coding Contest,350,373,3,0,Friday,0,Student Tech Lead,0.7239,270
+ATT-254,Seminar / Guest Lecture,180,169,24,200,Wednesday,0,Alumni Mentor,0.6391,108
+ATT-255,Cultural Fest,60,58,8,100,Tuesday,0,Startup Founder,0.9655,56
+ATT-256,Cultural Fest,120,138,6,0,Saturday,1,Alumni Mentor,0.8623,119
+ATT-257,Seminar / Guest Lecture,60,66,8,50,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7121,47
+ATT-258,Webinar,70,74,8,200,Tuesday,0,Alumni Mentor,0.527,39
+ATT-259,Seminar / Guest Lecture,120,85,24,150,Saturday,1,Industry Expert (MNC),0.7294,62
+ATT-260,Sports Meet,180,163,12,300,Sunday,1,Industry Expert (MNC),0.9877,161
+ATT-261,Hackathon,60,67,24,0,Wednesday,0,Student Tech Lead,0.7612,51
+ATT-262,Webinar,70,61,2,0,Sunday,1,Industry Expert (MNC),0.6066,37
+ATT-263,Seminar / Guest Lecture,500,451,8,50,Tuesday,0,Alumni Mentor,0.7029,317
+ATT-264,Technical Workshop,70,49,36,150,Wednesday,0,Alumni Mentor,0.7755,38
+ATT-265,Webinar,180,198,12,50,Friday,0,Startup Founder,0.5909,117
+ATT-266,Technical Workshop,120,133,24,0,Monday,0,Startup Founder,0.7895,105
+ATT-267,Webinar,70,70,6,200,Sunday,1,Startup Founder,0.6429,45
+ATT-268,Technical Workshop,600,593,2,100,Sunday,1,Startup Founder,0.9174,544
+ATT-269,Coding Contest,600,649,6,50,Monday,0,Student Tech Lead,0.7581,492
+ATT-270,Sports Meet,120,105,24,300,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8857,93
+ATT-271,Hackathon,180,108,24,150,Wednesday,0,Industry Expert (MNC),0.9815,106
+ATT-272,Webinar,120,106,8,50,Friday,0,Industry Expert (MNC),0.6226,66
+ATT-273,Seminar / Guest Lecture,120,90,12,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6111,55
+ATT-274,Seminar / Guest Lecture,70,58,6,0,Tuesday,0,Student Tech Lead,0.5172,30
+ATT-275,Seminar / Guest Lecture,500,550,2,200,Tuesday,0,Alumni Mentor,0.7764,427
+ATT-276,Cultural Fest,500,505,6,50,Monday,0,Startup Founder,0.9881,499
+ATT-277,Sports Meet,600,650,12,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8369,544
+ATT-278,Hackathon,120,124,36,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7177,89
+ATT-279,Coding Contest,600,440,12,200,Tuesday,0,Industry Expert (MNC),0.8977,395
+ATT-280,Cultural Fest,600,465,12,50,Wednesday,0,Student Tech Lead,0.9269,431
+ATT-281,Webinar,60,56,2,300,Thursday,0,Student Tech Lead,0.5179,29
+ATT-282,Hackathon,350,296,24,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.8581,254
+ATT-283,Webinar,600,507,4,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.4536,230
+ATT-284,Cultural Fest,70,62,4,300,Wednesday,0,Industry Expert (MNC),0.9839,61
+ATT-285,Sports Meet,70,53,2,0,Wednesday,0,Alumni Mentor,0.8113,43
+ATT-286,Webinar,70,60,3,0,Thursday,0,Student Tech Lead,0.4667,28
+ATT-287,Cultural Fest,180,112,36,100,Thursday,0,Industry Expert (MNC),0.9821,110
+ATT-288,Technical Workshop,120,117,6,0,Sunday,1,Industry Expert (MNC),0.8462,99
+ATT-289,Hackathon,70,46,12,50,Saturday,1,Startup Founder,0.9565,44
+ATT-290,Technical Workshop,600,622,8,50,Monday,0,Alumni Mentor,0.791,492
+ATT-291,Coding Contest,350,281,24,200,Wednesday,0,Startup Founder,0.8754,246
+ATT-292,Hackathon,70,51,24,0,Sunday,1,Startup Founder,0.8627,44
+ATT-293,Hackathon,70,49,2,150,Saturday,1,Student Tech Lead,0.8163,40
+ATT-294,Technical Workshop,180,175,8,300,Saturday,1,Student Tech Lead,0.7371,129
+ATT-295,Coding Contest,60,37,3,200,Saturday,1,Industry Expert (MNC),0.973,36
+ATT-296,Technical Workshop,350,253,36,200,Wednesday,0,Startup Founder,0.834,211
+ATT-297,Sports Meet,500,498,8,100,Monday,0,Industry Expert (MNC),0.8876,442
+ATT-298,Hackathon,180,120,3,150,Sunday,1,Student Tech Lead,0.925,111
+ATT-299,Technical Workshop,600,431,36,0,Monday,0,Student Tech Lead,0.6148,265
+ATT-300,Hackathon,120,74,24,50,Saturday,1,Startup Founder,0.9865,73
+ATT-301,Cultural Fest,70,42,36,50,Saturday,1,Startup Founder,0.9762,41
+ATT-302,Webinar,350,373,36,0,Saturday,1,Industry Expert (MNC),0.4772,178
+ATT-303,Technical Workshop,500,437,3,50,Saturday,1,Startup Founder,0.9085,397
+ATT-304,Technical Workshop,60,66,4,300,Sunday,1,Industry Expert (MNC),0.9091,60
+ATT-305,Seminar / Guest Lecture,600,394,12,100,Saturday,1,Industry Expert (MNC),0.7183,283
+ATT-306,Webinar,70,79,4,50,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5823,46
+ATT-307,Coding Contest,120,85,3,50,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7647,65
+ATT-308,Seminar / Guest Lecture,600,593,36,300,Thursday,0,Alumni Mentor,0.7774,461
+ATT-309,Webinar,70,83,4,200,Monday,0,Industry Expert (MNC),0.6867,57
+ATT-310,Coding Contest,180,149,36,0,Sunday,1,Student Tech Lead,0.6309,94
+ATT-311,Seminar / Guest Lecture,350,233,4,100,Monday,0,Alumni Mentor,0.7682,179
+ATT-312,Seminar / Guest Lecture,500,530,2,200,Wednesday,0,Student Tech Lead,0.6925,367
+ATT-313,Coding Contest,500,455,6,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.8308,378
+ATT-314,Cultural Fest,500,499,6,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9038,451
+ATT-315,Sports Meet,180,162,2,0,Tuesday,0,Startup Founder,0.7778,126
+ATT-316,Hackathon,60,47,36,50,Sunday,1,Startup Founder,0.9787,46
+ATT-317,Seminar / Guest Lecture,60,50,6,150,Friday,0,Alumni Mentor,0.78,39
+ATT-318,Webinar,350,303,3,300,Thursday,0,Alumni Mentor,0.6799,206
+ATT-319,Technical Workshop,180,152,2,0,Saturday,1,Alumni Mentor,0.7632,116
+ATT-320,Technical Workshop,600,434,8,150,Friday,0,Student Tech Lead,0.6959,302
+ATT-321,Sports Meet,180,196,12,300,Wednesday,0,Industry Expert (MNC),0.9133,179
+ATT-322,Webinar,350,360,36,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.5222,188
+ATT-323,Technical Workshop,60,48,6,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6667,32
+ATT-324,Coding Contest,350,313,3,0,Wednesday,0,Startup Founder,0.7636,239
+ATT-325,Webinar,500,483,24,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5259,254
+ATT-326,Cultural Fest,70,46,6,200,Thursday,0,Academic Professor (IIT/NIT/VTU),0.9783,45
+ATT-327,Cultural Fest,60,52,3,300,Saturday,1,Alumni Mentor,0.9615,50
+ATT-328,Cultural Fest,60,66,2,150,Friday,0,Alumni Mentor,0.9091,60
+ATT-329,Cultural Fest,350,246,4,200,Sunday,1,Student Tech Lead,0.8984,221
+ATT-330,Sports Meet,350,297,12,150,Friday,0,Alumni Mentor,0.8215,244
+ATT-331,Coding Contest,500,550,6,50,Sunday,1,Alumni Mentor,0.9091,500
+ATT-332,Hackathon,70,78,8,300,Thursday,0,Student Tech Lead,0.8205,64
+ATT-333,Sports Meet,500,487,6,0,Friday,0,Startup Founder,0.8172,398
+ATT-334,Sports Meet,70,71,4,150,Saturday,1,Student Tech Lead,0.8732,62
+ATT-335,Seminar / Guest Lecture,500,474,12,150,Monday,0,Alumni Mentor,0.7764,368
+ATT-336,Sports Meet,500,542,8,300,Sunday,1,Alumni Mentor,0.8598,466
+ATT-337,Coding Contest,60,60,24,0,Monday,0,Industry Expert (MNC),0.8,48
+ATT-338,Hackathon,120,121,8,0,Saturday,1,Industry Expert (MNC),0.9835,119
+ATT-339,Seminar / Guest Lecture,70,46,2,50,Sunday,1,Alumni Mentor,0.7609,35
+ATT-340,Webinar,70,74,24,0,Saturday,1,Student Tech Lead,0.4054,30
+ATT-341,Webinar,500,424,2,100,Wednesday,0,Alumni Mentor,0.6486,275
+ATT-342,Coding Contest,60,67,8,0,Monday,0,Student Tech Lead,0.5821,39
+ATT-343,Webinar,600,631,6,200,Thursday,0,Academic Professor (IIT/NIT/VTU),0.5483,346
+ATT-344,Webinar,500,550,8,100,Tuesday,0,Startup Founder,0.58,319
+ATT-345,Technical Workshop,70,59,3,100,Tuesday,0,Industry Expert (MNC),0.8814,52
+ATT-346,Coding Contest,600,615,2,50,Wednesday,0,Alumni Mentor,0.8943,550
+ATT-347,Hackathon,60,63,12,150,Tuesday,0,Industry Expert (MNC),0.9365,59
+ATT-348,Seminar / Guest Lecture,180,164,12,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.5061,83
+ATT-349,Hackathon,350,322,4,100,Monday,0,Student Tech Lead,0.854,275
+ATT-350,Hackathon,500,365,12,50,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.9068,331
+ATT-351,Webinar,350,234,36,150,Friday,0,Industry Expert (MNC),0.6026,141
+ATT-352,Sports Meet,350,290,6,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.7897,229
+ATT-353,Webinar,60,36,8,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.4722,17
+ATT-354,Coding Contest,600,466,36,100,Friday,0,Industry Expert (MNC),0.8755,408
+ATT-355,Sports Meet,70,82,3,0,Wednesday,0,Startup Founder,0.8293,68
+ATT-356,Sports Meet,60,66,6,300,Tuesday,0,Alumni Mentor,0.8636,57
+ATT-357,Hackathon,350,366,24,200,Sunday,1,Industry Expert (MNC),0.9563,350
+ATT-358,Seminar / Guest Lecture,60,64,3,0,Monday,0,Startup Founder,0.7344,47
+ATT-359,Coding Contest,60,49,6,50,Friday,0,Alumni Mentor,0.8571,42
+ATT-360,Technical Workshop,180,177,3,150,Saturday,1,Industry Expert (MNC),0.8814,156
+ATT-361,Coding Contest,60,48,2,200,Sunday,1,Industry Expert (MNC),0.9167,44
+ATT-362,Sports Meet,120,99,3,50,Friday,0,Alumni Mentor,0.9091,90
+ATT-363,Webinar,500,365,36,0,Monday,0,Student Tech Lead,0.4548,166
+ATT-364,Webinar,350,400,4,50,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.5275,211
+ATT-365,Technical Workshop,350,211,4,0,Sunday,1,Industry Expert (MNC),0.7725,163
+ATT-366,Technical Workshop,120,137,12,0,Tuesday,0,Alumni Mentor,0.6715,92
+ATT-367,Webinar,350,339,4,0,Tuesday,0,Startup Founder,0.5752,195
+ATT-368,Sports Meet,600,526,2,300,Friday,0,Student Tech Lead,0.8232,433
+ATT-369,Coding Contest,60,43,3,50,Wednesday,0,Industry Expert (MNC),0.8605,37
+ATT-370,Seminar / Guest Lecture,70,68,6,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5588,38
+ATT-371,Hackathon,120,119,36,50,Thursday,0,Student Tech Lead,0.8151,97
+ATT-372,Coding Contest,120,72,12,100,Sunday,1,Startup Founder,0.8194,59
+ATT-373,Hackathon,600,408,24,50,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8824,360
+ATT-374,Cultural Fest,180,119,8,100,Wednesday,0,Student Tech Lead,0.7647,91
+ATT-375,Sports Meet,350,397,8,300,Monday,0,Startup Founder,0.8766,348
+ATT-376,Sports Meet,60,58,3,0,Saturday,1,Student Tech Lead,0.8103,47
+ATT-377,Webinar,350,254,24,300,Friday,0,Student Tech Lead,0.5433,138
+ATT-378,Coding Contest,180,132,4,50,Saturday,1,Alumni Mentor,0.9091,120
+ATT-379,Webinar,350,315,8,0,Saturday,1,Alumni Mentor,0.5524,174
+ATT-380,Technical Workshop,500,342,4,300,Tuesday,0,Student Tech Lead,0.7778,266
+ATT-381,Hackathon,70,81,4,200,Friday,0,Alumni Mentor,0.8642,70
+ATT-382,Hackathon,60,60,12,0,Wednesday,0,Industry Expert (MNC),0.9,54
+ATT-383,Coding Contest,600,650,24,100,Wednesday,0,Alumni Mentor,0.8862,576
+ATT-384,Technical Workshop,500,473,8,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.7632,361
+ATT-385,Coding Contest,70,69,24,50,Thursday,0,Student Tech Lead,0.7536,52
+ATT-386,Cultural Fest,70,62,24,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.8548,53
+ATT-387,Cultural Fest,350,258,4,100,Monday,0,Startup Founder,0.9496,245
+ATT-388,Hackathon,70,69,12,150,Tuesday,0,Industry Expert (MNC),0.9855,68
+ATT-389,Cultural Fest,600,532,3,100,Wednesday,0,Alumni Mentor,0.9154,487
+ATT-390,Cultural Fest,60,57,2,0,Tuesday,0,Student Tech Lead,0.7193,41
+ATT-391,Hackathon,500,316,2,150,Friday,0,Startup Founder,0.9589,303
+ATT-392,Cultural Fest,350,400,2,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.875,350
+ATT-393,Hackathon,180,126,36,300,Friday,0,Alumni Mentor,0.9683,122
+ATT-394,Webinar,350,265,4,150,Sunday,1,Student Tech Lead,0.5094,135
+ATT-395,Sports Meet,500,320,36,150,Wednesday,0,Student Tech Lead,0.7219,231
+ATT-396,Technical Workshop,70,67,24,300,Friday,0,Startup Founder,0.8209,55
+ATT-397,Hackathon,180,162,2,300,Friday,0,Student Tech Lead,0.8642,140
+ATT-398,Hackathon,350,319,2,300,Friday,0,Alumni Mentor,0.9749,311
+ATT-399,Seminar / Guest Lecture,600,644,24,0,Monday,0,Alumni Mentor,0.5978,385
+ATT-400,Sports Meet,600,451,3,100,Sunday,1,Startup Founder,0.9889,446
+ATT-401,Webinar,70,78,3,50,Sunday,1,Student Tech Lead,0.5256,41
+ATT-402,Sports Meet,500,335,2,150,Sunday,1,Student Tech Lead,0.8567,287
+ATT-403,Technical Workshop,180,152,6,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8421,128
+ATT-404,Coding Contest,120,116,24,150,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8103,94
+ATT-405,Sports Meet,180,192,6,100,Sunday,1,Student Tech Lead,0.8021,154
+ATT-406,Coding Contest,180,191,8,150,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7853,150
+ATT-407,Cultural Fest,500,433,3,200,Tuesday,0,Startup Founder,0.9746,422
+ATT-408,Hackathon,350,338,12,300,Thursday,0,Student Tech Lead,0.8077,273
+ATT-409,Sports Meet,500,541,4,100,Monday,0,Industry Expert (MNC),0.9242,500
+ATT-410,Coding Contest,180,148,3,50,Monday,0,Startup Founder,0.8784,130
+ATT-411,Coding Contest,60,59,24,100,Saturday,1,Student Tech Lead,0.6949,41
+ATT-412,Technical Workshop,600,518,4,200,Sunday,1,Alumni Mentor,0.9614,498
+ATT-413,Hackathon,600,642,8,0,Saturday,1,Industry Expert (MNC),0.8754,562
+ATT-414,Coding Contest,70,69,2,50,Saturday,1,Startup Founder,0.913,63
+ATT-415,Hackathon,60,50,24,50,Wednesday,0,Alumni Mentor,0.94,47
+ATT-416,Sports Meet,60,68,8,200,Monday,0,Student Tech Lead,0.7353,50
+ATT-417,Seminar / Guest Lecture,120,141,8,0,Sunday,1,Student Tech Lead,0.4823,68
+ATT-418,Technical Workshop,120,112,24,150,Tuesday,0,Industry Expert (MNC),0.8482,95
+ATT-419,Coding Contest,120,140,3,300,Wednesday,0,Student Tech Lead,0.8429,118
+ATT-420,Coding Contest,120,106,36,100,Saturday,1,Student Tech Lead,0.6792,72
+ATT-421,Hackathon,600,650,36,200,Wednesday,0,Alumni Mentor,0.9231,600
+ATT-422,Seminar / Guest Lecture,60,64,6,200,Thursday,0,Startup Founder,0.75,48
+ATT-423,Cultural Fest,120,89,2,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.9551,85
+ATT-424,Webinar,120,97,4,100,Monday,0,Academic Professor (IIT/NIT/VTU),0.6289,61
+ATT-425,Coding Contest,120,88,6,100,Tuesday,0,Startup Founder,0.9205,81
+ATT-426,Hackathon,70,56,6,300,Sunday,1,Student Tech Lead,0.8929,50
+ATT-427,Webinar,60,58,3,200,Monday,0,Alumni Mentor,0.6379,37
+ATT-428,Technical Workshop,600,537,12,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.6983,375
+ATT-429,Coding Contest,600,460,36,0,Wednesday,0,Student Tech Lead,0.6587,303
+ATT-430,Technical Workshop,350,216,24,100,Sunday,1,Student Tech Lead,0.7454,161
+ATT-431,Seminar / Guest Lecture,180,183,4,100,Sunday,1,Industry Expert (MNC),0.7213,132
+ATT-432,Technical Workshop,500,397,24,150,Tuesday,0,Industry Expert (MNC),0.8589,341
+ATT-433,Coding Contest,600,445,4,150,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7978,355
+ATT-434,Seminar / Guest Lecture,70,71,24,0,Thursday,0,Alumni Mentor,0.6338,45
+ATT-435,Seminar / Guest Lecture,120,84,24,50,Sunday,1,Alumni Mentor,0.7024,59
+ATT-436,Hackathon,600,559,8,300,Monday,0,Startup Founder,0.9893,553
+ATT-437,Webinar,180,159,4,300,Tuesday,0,Startup Founder,0.6855,109
+ATT-438,Hackathon,600,468,12,300,Saturday,1,Alumni Mentor,0.9893,463
+ATT-439,Coding Contest,600,608,2,100,Friday,0,Industry Expert (MNC),0.9868,600
+ATT-440,Cultural Fest,600,453,3,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9823,445
+ATT-441,Seminar / Guest Lecture,350,296,8,50,Friday,0,Industry Expert (MNC),0.7264,215
+ATT-442,Coding Contest,70,56,4,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8929,50
+ATT-443,Sports Meet,350,338,36,0,Thursday,0,Alumni Mentor,0.6479,219
+ATT-444,Webinar,70,66,12,100,Saturday,1,Student Tech Lead,0.5303,35
+ATT-445,Webinar,60,47,4,50,Monday,0,Startup Founder,0.5957,28
+ATT-446,Coding Contest,500,524,8,100,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7328,384
+ATT-447,Coding Contest,180,121,4,0,Thursday,0,Industry Expert (MNC),0.8512,103
+ATT-448,Sports Meet,500,419,3,0,Saturday,1,Startup Founder,0.8974,376
+ATT-449,Technical Workshop,60,54,2,0,Thursday,0,Alumni Mentor,0.7778,42
+ATT-450,Coding Contest,70,52,24,50,Monday,0,Startup Founder,0.8269,43
+ATT-451,Seminar / Guest Lecture,180,198,4,0,Saturday,1,Student Tech Lead,0.6313,125
+ATT-452,Webinar,120,139,36,100,Sunday,1,Student Tech Lead,0.5252,73
+ATT-453,Coding Contest,180,157,4,150,Tuesday,0,Student Tech Lead,0.7898,124
+ATT-454,Cultural Fest,350,323,8,50,Saturday,1,Alumni Mentor,0.9288,300
+ATT-455,Webinar,60,45,8,50,Thursday,0,Alumni Mentor,0.5778,26
+ATT-456,Webinar,600,528,4,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6004,317
+ATT-457,Technical Workshop,500,529,36,50,Thursday,0,Industry Expert (MNC),0.8601,455
+ATT-458,Webinar,60,67,12,0,Friday,0,Alumni Mentor,0.4627,31
+ATT-459,Cultural Fest,180,197,4,200,Tuesday,0,Alumni Mentor,0.9137,180
+ATT-460,Sports Meet,70,75,8,50,Friday,0,Student Tech Lead,0.7467,56
+ATT-461,Cultural Fest,70,54,3,0,Sunday,1,Startup Founder,0.8704,47
+ATT-462,Seminar / Guest Lecture,500,305,36,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.5574,170
+ATT-463,Technical Workshop,350,266,4,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7068,188
+ATT-464,Hackathon,60,48,2,100,Tuesday,0,Startup Founder,0.8958,43
+ATT-465,Seminar / Guest Lecture,600,610,36,50,Sunday,1,Alumni Mentor,0.6902,421
+ATT-466,Webinar,70,44,8,300,Monday,0,Alumni Mentor,0.5682,25
+ATT-467,Cultural Fest,70,76,8,300,Tuesday,0,Alumni Mentor,0.9211,70
+ATT-468,Hackathon,180,129,36,0,Sunday,1,Industry Expert (MNC),0.9845,127
+ATT-469,Sports Meet,600,605,6,100,Monday,0,Alumni Mentor,0.8992,544
+ATT-470,Sports Meet,500,491,3,50,Monday,0,Alumni Mentor,0.945,464
+ATT-471,Hackathon,120,117,6,0,Monday,0,Startup Founder,0.8376,98
+ATT-472,Seminar / Guest Lecture,350,211,24,300,Monday,0,Startup Founder,0.7488,158
+ATT-473,Technical Workshop,350,242,36,200,Sunday,1,Student Tech Lead,0.6983,169
+ATT-474,Cultural Fest,60,38,12,300,Saturday,1,Industry Expert (MNC),0.9737,37
+ATT-475,Sports Meet,70,51,3,0,Saturday,1,Alumni Mentor,0.9216,47
+ATT-476,Webinar,120,73,36,200,Sunday,1,Startup Founder,0.5753,42
+ATT-477,Cultural Fest,120,106,4,50,Saturday,1,Industry Expert (MNC),0.9811,104
+ATT-478,Sports Meet,180,142,4,150,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8732,124
+ATT-479,Cultural Fest,120,83,4,0,Sunday,1,Student Tech Lead,0.7831,65
+ATT-480,Seminar / Guest Lecture,180,203,24,200,Monday,0,Startup Founder,0.7586,154
+ATT-481,Coding Contest,600,596,6,50,Wednesday,0,Industry Expert (MNC),0.9228,550
+ATT-482,Coding Contest,500,396,4,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8434,334
+ATT-483,Sports Meet,120,75,3,150,Monday,0,Industry Expert (MNC),0.9867,74
+ATT-484,Technical Workshop,70,43,36,0,Monday,0,Industry Expert (MNC),0.7209,31
+ATT-485,Sports Meet,600,612,36,150,Thursday,0,Student Tech Lead,0.7369,451
+ATT-486,Coding Contest,500,550,2,0,Monday,0,Alumni Mentor,0.84,462
+ATT-487,Webinar,60,62,2,50,Thursday,0,Student Tech Lead,0.6129,38
+ATT-488,Webinar,500,520,8,150,Monday,0,Industry Expert (MNC),0.575,299
+ATT-489,Webinar,120,79,6,150,Monday,0,Industry Expert (MNC),0.6709,53
+ATT-490,Hackathon,350,327,6,150,Saturday,1,Startup Founder,0.9878,323
+ATT-491,Coding Contest,180,146,3,300,Saturday,1,Student Tech Lead,0.7329,107
+ATT-492,Technical Workshop,70,63,4,150,Sunday,1,Alumni Mentor,0.873,55
+ATT-493,Sports Meet,70,65,36,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.8615,56
+ATT-494,Cultural Fest,600,579,24,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9551,553
+ATT-495,Coding Contest,350,400,24,300,Tuesday,0,Student Tech Lead,0.7275,291
+ATT-496,Cultural Fest,180,109,2,50,Monday,0,Student Tech Lead,0.945,103
+ATT-497,Hackathon,120,133,8,0,Monday,0,Startup Founder,0.9023,120
+ATT-498,Sports Meet,600,525,4,0,Wednesday,0,Industry Expert (MNC),0.8743,459
+ATT-499,Hackathon,70,51,12,150,Wednesday,0,Startup Founder,0.9608,49
+ATT-500,Cultural Fest,350,376,3,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8936,336
+ATT-501,Hackathon,180,112,3,150,Sunday,1,Academic Professor (IIT/NIT/VTU),0.9464,106
+ATT-502,Webinar,60,50,12,50,Sunday,1,Alumni Mentor,0.54,27
+ATT-503,Webinar,60,69,6,200,Sunday,1,Student Tech Lead,0.5217,36
+ATT-504,Technical Workshop,120,112,2,50,Friday,0,Student Tech Lead,0.7143,80
+ATT-505,Seminar / Guest Lecture,350,351,6,0,Saturday,1,Industry Expert (MNC),0.7977,280
+ATT-506,Webinar,350,270,3,0,Friday,0,Alumni Mentor,0.563,152
+ATT-507,Cultural Fest,70,66,12,0,Tuesday,0,Alumni Mentor,0.8939,59
+ATT-508,Technical Workshop,180,190,24,300,Friday,0,Startup Founder,0.8158,155
+ATT-509,Cultural Fest,350,251,36,100,Tuesday,0,Student Tech Lead,0.7968,200
+ATT-510,Hackathon,70,55,8,300,Monday,0,Alumni Mentor,0.8909,49
+ATT-511,Coding Contest,60,48,24,100,Monday,0,Academic Professor (IIT/NIT/VTU),0.75,36
+ATT-512,Technical Workshop,600,650,4,50,Wednesday,0,Student Tech Lead,0.8062,524
+ATT-513,Webinar,180,207,4,100,Friday,0,Industry Expert (MNC),0.6812,141
+ATT-514,Hackathon,600,447,3,0,Saturday,1,Industry Expert (MNC),0.9888,442
+ATT-515,Coding Contest,70,71,8,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7183,51
+ATT-516,Technical Workshop,120,109,6,0,Tuesday,0,Student Tech Lead,0.6972,76
+ATT-517,Seminar / Guest Lecture,350,289,4,200,Thursday,0,Industry Expert (MNC),0.8685,251
+ATT-518,Seminar / Guest Lecture,70,53,8,0,Monday,0,Student Tech Lead,0.5283,28
+ATT-519,Cultural Fest,500,498,3,100,Monday,0,Academic Professor (IIT/NIT/VTU),0.9418,469
+ATT-520,Technical Workshop,60,54,24,0,Wednesday,0,Alumni Mentor,0.6852,37
+ATT-521,Sports Meet,60,55,36,300,Wednesday,0,Student Tech Lead,0.7455,41
+ATT-522,Cultural Fest,350,400,2,0,Saturday,1,Startup Founder,0.875,350
+ATT-523,Seminar / Guest Lecture,120,73,24,200,Thursday,0,Startup Founder,0.7123,52
+ATT-524,Seminar / Guest Lecture,70,68,8,300,Friday,0,Industry Expert (MNC),0.7206,49
+ATT-525,Cultural Fest,600,483,8,0,Monday,0,Startup Founder,0.8551,413
+ATT-526,Sports Meet,180,169,6,100,Friday,0,Startup Founder,0.9408,159
+ATT-527,Cultural Fest,120,81,12,100,Friday,0,Student Tech Lead,0.8148,66
+ATT-528,Sports Meet,600,650,4,50,Tuesday,0,Student Tech Lead,0.76,494
+ATT-529,Cultural Fest,600,560,4,50,Tuesday,0,Industry Expert (MNC),0.9893,554
+ATT-530,Seminar / Guest Lecture,600,650,2,300,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7292,474
+ATT-531,Cultural Fest,180,124,36,200,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.9113,113
+ATT-532,Technical Workshop,600,580,8,150,Friday,0,Student Tech Lead,0.7172,416
+ATT-533,Coding Contest,70,70,2,50,Tuesday,0,Industry Expert (MNC),0.9143,64
+ATT-534,Coding Contest,180,161,12,0,Saturday,1,Alumni Mentor,0.7453,120
+ATT-535,Hackathon,70,74,6,0,Tuesday,0,Alumni Mentor,0.8649,64
+ATT-536,Cultural Fest,70,44,6,300,Saturday,1,Startup Founder,0.9773,43
+ATT-537,Cultural Fest,600,650,36,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.9231,600
+ATT-538,Webinar,60,50,24,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.52,26
+ATT-539,Sports Meet,350,304,2,150,Friday,0,Industry Expert (MNC),0.977,297
+ATT-540,Hackathon,350,327,24,200,Friday,0,Industry Expert (MNC),0.9878,323
+ATT-541,Coding Contest,600,518,2,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8089,419
+ATT-542,Seminar / Guest Lecture,180,207,24,50,Tuesday,0,Student Tech Lead,0.5845,121
+ATT-543,Sports Meet,350,228,36,300,Tuesday,0,Alumni Mentor,0.8114,185
+ATT-544,Coding Contest,500,397,4,100,Friday,0,Alumni Mentor,0.9018,358
+ATT-545,Technical Workshop,70,52,6,100,Thursday,0,Industry Expert (MNC),0.8846,46
+ATT-546,Webinar,70,71,3,0,Saturday,1,Industry Expert (MNC),0.507,36
+ATT-547,Sports Meet,120,116,24,200,Monday,0,Student Tech Lead,0.7586,88
+ATT-548,Technical Workshop,600,418,12,150,Tuesday,0,Startup Founder,0.8493,355
+ATT-549,Hackathon,70,54,2,100,Sunday,1,Academic Professor (IIT/NIT/VTU),0.9259,50
+ATT-550,Sports Meet,70,68,4,0,Monday,0,Industry Expert (MNC),0.8088,55
+ATT-551,Seminar / Guest Lecture,60,55,36,300,Thursday,0,Alumni Mentor,0.8,44
+ATT-552,Hackathon,70,60,36,100,Friday,0,Alumni Mentor,0.9333,56
+ATT-553,Coding Contest,350,340,6,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.7824,266
+ATT-554,Technical Workshop,70,43,2,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7674,33
+ATT-555,Webinar,60,37,8,50,Saturday,1,Industry Expert (MNC),0.5946,22
+ATT-556,Sports Meet,120,97,4,100,Friday,0,Student Tech Lead,0.8144,79
+ATT-557,Technical Workshop,60,68,8,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7647,52
+ATT-558,Webinar,350,235,8,100,Monday,0,Startup Founder,0.5319,125
+ATT-559,Webinar,120,122,24,150,Wednesday,0,Startup Founder,0.5738,70
+ATT-560,Sports Meet,500,550,3,100,Friday,0,Student Tech Lead,0.7909,435
+ATT-561,Sports Meet,120,113,12,50,Thursday,0,Student Tech Lead,0.6726,76
+ATT-562,Coding Contest,350,395,36,100,Thursday,0,Startup Founder,0.7823,309
+ATT-563,Hackathon,500,307,6,0,Wednesday,0,Industry Expert (MNC),0.8795,270
+ATT-564,Webinar,70,56,24,100,Sunday,1,Industry Expert (MNC),0.6071,34
+ATT-565,Coding Contest,600,608,6,0,Saturday,1,Startup Founder,0.8158,496
+ATT-566,Seminar / Guest Lecture,350,233,12,300,Friday,0,Industry Expert (MNC),0.7768,181
+ATT-567,Seminar / Guest Lecture,120,85,2,300,Thursday,0,Startup Founder,0.8353,71
+ATT-568,Cultural Fest,180,160,2,200,Sunday,1,Startup Founder,0.95,152
+ATT-569,Sports Meet,180,208,12,100,Sunday,1,Alumni Mentor,0.8654,180
+ATT-570,Coding Contest,500,305,12,150,Saturday,1,Student Tech Lead,0.7475,228
+ATT-571,Coding Contest,500,384,12,0,Wednesday,0,Startup Founder,0.8646,332
+ATT-572,Sports Meet,350,291,4,150,Sunday,1,Student Tech Lead,0.866,252
+ATT-573,Coding Contest,60,61,8,200,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7705,47
+ATT-574,Hackathon,120,93,8,0,Thursday,0,Student Tech Lead,0.7527,70
+ATT-575,Technical Workshop,120,137,2,300,Sunday,1,Startup Founder,0.8686,119
+ATT-576,Cultural Fest,350,363,6,50,Tuesday,0,Alumni Mentor,0.9642,350
+ATT-577,Coding Contest,120,131,12,0,Sunday,1,Industry Expert (MNC),0.8397,110
+ATT-578,Hackathon,70,71,2,100,Saturday,1,Alumni Mentor,0.9577,68
+ATT-579,Coding Contest,60,67,8,0,Monday,0,Student Tech Lead,0.597,40
+ATT-580,Technical Workshop,350,369,8,0,Sunday,1,Student Tech Lead,0.6911,255
+ATT-581,Sports Meet,70,53,6,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7358,39
+ATT-582,Technical Workshop,120,73,4,50,Tuesday,0,Industry Expert (MNC),0.9452,69
+ATT-583,Coding Contest,350,283,3,0,Friday,0,Student Tech Lead,0.6961,197
+ATT-584,Sports Meet,600,472,6,0,Wednesday,0,Industry Expert (MNC),0.8835,417
+ATT-585,Seminar / Guest Lecture,350,308,2,0,Thursday,0,Industry Expert (MNC),0.7273,224
+ATT-586,Technical Workshop,60,68,24,0,Thursday,0,Student Tech Lead,0.6029,41
+ATT-587,Sports Meet,600,472,36,150,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8581,405
+ATT-588,Sports Meet,600,564,3,300,Friday,0,Alumni Mentor,0.8546,482
+ATT-589,Technical Workshop,600,471,36,0,Sunday,1,Alumni Mentor,0.6624,312
+ATT-590,Cultural Fest,70,52,4,300,Tuesday,0,Student Tech Lead,0.7885,41
+ATT-591,Seminar / Guest Lecture,180,156,12,300,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7179,112
+ATT-592,Seminar / Guest Lecture,180,173,4,50,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7399,128
+ATT-593,Hackathon,350,278,24,300,Monday,0,Industry Expert (MNC),0.9604,267
+ATT-594,Coding Contest,180,134,24,0,Thursday,0,Student Tech Lead,0.5896,79
+ATT-595,Hackathon,180,195,3,50,Thursday,0,Startup Founder,0.9026,176
+ATT-596,Cultural Fest,350,246,12,150,Sunday,1,Startup Founder,0.9878,243
+ATT-597,Sports Meet,60,57,36,0,Saturday,1,Student Tech Lead,0.6667,38
+ATT-598,Cultural Fest,70,46,24,0,Wednesday,0,Student Tech Lead,0.7609,35
+ATT-599,Webinar,350,345,24,50,Sunday,1,Alumni Mentor,0.6087,210
+ATT-600,Hackathon,350,348,2,300,Sunday,1,Startup Founder,0.9885,344
+ATT-601,Cultural Fest,350,303,24,150,Wednesday,0,Student Tech Lead,0.868,263
+ATT-602,Seminar / Guest Lecture,350,400,8,100,Sunday,1,Academic Professor (IIT/NIT/VTU),0.715,286
+ATT-603,Coding Contest,60,66,24,300,Friday,0,Startup Founder,0.9091,60
+ATT-604,Technical Workshop,60,67,12,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6866,46
+ATT-605,Hackathon,180,184,24,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8967,165
+ATT-606,Hackathon,500,466,36,0,Tuesday,0,Startup Founder,0.8777,409
+ATT-607,Webinar,120,143,24,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.4755,68
+ATT-608,Technical Workshop,500,497,4,200,Monday,0,Alumni Mentor,0.8431,419
+ATT-609,Hackathon,60,68,24,300,Tuesday,0,Alumni Mentor,0.8824,60
+ATT-610,Coding Contest,70,58,24,150,Thursday,0,Alumni Mentor,0.7414,43
+ATT-611,Hackathon,70,77,2,150,Thursday,0,Alumni Mentor,0.9091,70
+ATT-612,Cultural Fest,350,329,12,0,Friday,0,Industry Expert (MNC),0.9574,315
+ATT-613,Sports Meet,120,82,36,200,Monday,0,Industry Expert (MNC),0.878,72
+ATT-614,Webinar,600,548,36,150,Wednesday,0,Industry Expert (MNC),0.5091,279
+ATT-615,Coding Contest,60,60,36,200,Tuesday,0,Industry Expert (MNC),0.8333,50
+ATT-616,Coding Contest,60,54,2,100,Wednesday,0,Alumni Mentor,0.8889,48
+ATT-617,Cultural Fest,350,400,12,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.875,350
+ATT-618,Technical Workshop,500,378,8,200,Friday,0,Student Tech Lead,0.664,251
+ATT-619,Sports Meet,180,178,4,150,Friday,0,Industry Expert (MNC),0.9551,170
+ATT-620,Technical Workshop,120,77,3,0,Thursday,0,Student Tech Lead,0.7273,56
+ATT-621,Webinar,120,91,4,150,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.5934,54
+ATT-622,Coding Contest,70,57,4,200,Friday,0,Alumni Mentor,0.9649,55
+ATT-623,Hackathon,120,129,6,100,Sunday,1,Startup Founder,0.9302,120
+ATT-624,Technical Workshop,70,73,4,300,Friday,0,Alumni Mentor,0.8219,60
+ATT-625,Cultural Fest,600,621,6,200,Thursday,0,Alumni Mentor,0.9662,600
+ATT-626,Webinar,120,75,8,300,Monday,0,Industry Expert (MNC),0.6667,50
+ATT-627,Cultural Fest,180,133,8,100,Thursday,0,Student Tech Lead,0.8271,110
+ATT-628,Seminar / Guest Lecture,70,80,24,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.5625,45
+ATT-629,Cultural Fest,180,118,12,150,Saturday,1,Industry Expert (MNC),0.9831,116
+ATT-630,Webinar,180,136,8,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.5441,74
+ATT-631,Technical Workshop,120,124,24,100,Saturday,1,Startup Founder,0.7823,97
+ATT-632,Seminar / Guest Lecture,500,303,4,50,Saturday,1,Student Tech Lead,0.6304,191
+ATT-633,Technical Workshop,600,549,2,100,Monday,0,Industry Expert (MNC),0.9016,495
+ATT-634,Sports Meet,120,116,6,0,Wednesday,0,Industry Expert (MNC),0.8276,96
+ATT-635,Technical Workshop,350,358,6,150,Saturday,1,Industry Expert (MNC),0.9749,349
+ATT-636,Hackathon,180,135,4,0,Saturday,1,Startup Founder,0.9481,128
+ATT-637,Cultural Fest,500,507,36,50,Monday,0,Alumni Mentor,0.929,471
+ATT-638,Seminar / Guest Lecture,70,58,3,50,Sunday,1,Industry Expert (MNC),0.7069,41
+ATT-639,Seminar / Guest Lecture,60,38,8,0,Wednesday,0,Alumni Mentor,0.6579,25
+ATT-640,Cultural Fest,70,64,36,0,Saturday,1,Startup Founder,0.9062,58
+ATT-641,Cultural Fest,70,46,3,100,Friday,0,Academic Professor (IIT/NIT/VTU),0.9565,44
+ATT-642,Seminar / Guest Lecture,600,595,2,100,Thursday,0,Startup Founder,0.8168,486
+ATT-643,Technical Workshop,60,61,24,50,Saturday,1,Startup Founder,0.8361,51
+ATT-644,Coding Contest,500,421,36,100,Sunday,1,Alumni Mentor,0.8005,337
+ATT-645,Sports Meet,600,361,3,150,Sunday,1,Startup Founder,0.9889,357
+ATT-646,Cultural Fest,60,50,12,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.88,44
+ATT-647,Sports Meet,500,324,12,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.7253,235
+ATT-648,Sports Meet,70,54,2,100,Tuesday,0,Startup Founder,0.9444,51
+ATT-649,Cultural Fest,60,67,12,100,Saturday,1,Industry Expert (MNC),0.8955,60
+ATT-650,Technical Workshop,70,44,6,100,Monday,0,Alumni Mentor,0.8636,38
+ATT-651,Coding Contest,500,550,36,150,Wednesday,0,Alumni Mentor,0.8655,476
+ATT-652,Seminar / Guest Lecture,600,436,2,100,Saturday,1,Industry Expert (MNC),0.7844,342
+ATT-653,Sports Meet,500,344,36,200,Friday,0,Student Tech Lead,0.657,226
+ATT-654,Technical Workshop,500,441,36,200,Tuesday,0,Industry Expert (MNC),0.8005,353
+ATT-655,Coding Contest,60,58,4,0,Tuesday,0,Startup Founder,0.8621,50
+ATT-656,Technical Workshop,180,114,4,300,Friday,0,Student Tech Lead,0.7105,81
+ATT-657,Webinar,60,43,36,150,Monday,0,Student Tech Lead,0.5116,22
+ATT-658,Webinar,600,650,24,50,Saturday,1,Industry Expert (MNC),0.5831,379
+ATT-659,Coding Contest,350,370,12,300,Tuesday,0,Startup Founder,0.8162,302
+ATT-660,Technical Workshop,120,111,24,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.6396,71
+ATT-661,Cultural Fest,70,75,2,0,Friday,0,Industry Expert (MNC),0.88,66
+ATT-662,Hackathon,60,42,3,0,Thursday,0,Industry Expert (MNC),0.8571,36
+ATT-663,Technical Workshop,500,507,8,100,Saturday,1,Alumni Mentor,0.8087,410
+ATT-664,Coding Contest,180,182,6,0,Thursday,0,Student Tech Lead,0.7582,138
+ATT-665,Coding Contest,70,68,36,150,Saturday,1,Industry Expert (MNC),0.8824,60
+ATT-666,Technical Workshop,350,400,6,0,Tuesday,0,Student Tech Lead,0.6375,255
+ATT-667,Coding Contest,120,91,6,100,Sunday,1,Startup Founder,0.9341,85
+ATT-668,Sports Meet,600,601,36,0,Thursday,0,Startup Founder,0.827,497
+ATT-669,Technical Workshop,60,51,12,50,Saturday,1,Startup Founder,0.7647,39
+ATT-670,Webinar,180,207,3,200,Monday,0,Industry Expert (MNC),0.7391,153
+ATT-671,Hackathon,70,46,2,100,Sunday,1,Student Tech Lead,0.913,42
+ATT-672,Coding Contest,350,258,24,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.655,169
+ATT-673,Technical Workshop,120,134,3,0,Tuesday,0,Alumni Mentor,0.7463,100
+ATT-674,Cultural Fest,350,255,2,100,Thursday,0,Startup Founder,0.9882,252
+ATT-675,Coding Contest,180,157,24,50,Tuesday,0,Startup Founder,0.8535,134
+ATT-676,Seminar / Guest Lecture,70,44,4,0,Wednesday,0,Student Tech Lead,0.6364,28
+ATT-677,Hackathon,60,42,36,100,Sunday,1,Alumni Mentor,0.9286,39
+ATT-678,Coding Contest,70,77,4,150,Sunday,1,Student Tech Lead,0.8571,66
+ATT-679,Technical Workshop,180,171,36,300,Sunday,1,Startup Founder,0.8246,141
+ATT-680,Sports Meet,180,154,6,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7727,119
+ATT-681,Hackathon,350,218,2,100,Tuesday,0,Industry Expert (MNC),0.9358,204
+ATT-682,Technical Workshop,180,156,24,100,Friday,0,Industry Expert (MNC),0.8526,133
+ATT-683,Hackathon,60,70,2,200,Friday,0,Alumni Mentor,0.8571,60
+ATT-684,Sports Meet,60,41,36,200,Monday,0,Academic Professor (IIT/NIT/VTU),0.8049,33
+ATT-685,Cultural Fest,600,637,2,100,Friday,0,Alumni Mentor,0.9419,600
+ATT-686,Webinar,600,650,36,200,Wednesday,0,Industry Expert (MNC),0.5938,386
+ATT-687,Technical Workshop,180,140,12,150,Saturday,1,Industry Expert (MNC),0.8429,118
+ATT-688,Coding Contest,350,340,6,300,Friday,0,Industry Expert (MNC),0.8971,305
+ATT-689,Seminar / Guest Lecture,500,414,12,0,Monday,0,Industry Expert (MNC),0.6667,276
+ATT-690,Seminar / Guest Lecture,70,47,3,150,Saturday,1,Startup Founder,0.7447,35
+ATT-691,Seminar / Guest Lecture,70,72,3,200,Friday,0,Alumni Mentor,0.7778,56
+ATT-692,Sports Meet,70,79,6,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8228,65
+ATT-693,Coding Contest,500,411,8,0,Thursday,0,Industry Expert (MNC),0.7397,304
+ATT-694,Webinar,60,49,8,100,Thursday,0,Student Tech Lead,0.5102,25
+ATT-695,Sports Meet,500,326,3,0,Sunday,1,Alumni Mentor,0.8313,271
+ATT-696,Technical Workshop,60,53,8,0,Tuesday,0,Startup Founder,0.717,38
+ATT-697,Webinar,70,82,2,50,Friday,0,Alumni Mentor,0.6098,50
+ATT-698,Seminar / Guest Lecture,180,114,2,50,Thursday,0,Startup Founder,0.7807,89
+ATT-699,Webinar,600,483,12,100,Tuesday,0,Student Tech Lead,0.4928,238
+ATT-700,Coding Contest,500,470,36,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7553,355
+ATT-701,Webinar,120,98,8,0,Tuesday,0,Alumni Mentor,0.5,49
+ATT-702,Hackathon,120,138,36,0,Wednesday,0,Student Tech Lead,0.8116,112
+ATT-703,Sports Meet,350,243,4,0,Wednesday,0,Startup Founder,0.9177,223
+ATT-704,Coding Contest,70,50,8,50,Thursday,0,Startup Founder,0.92,46
+ATT-705,Sports Meet,60,49,12,50,Saturday,1,Startup Founder,0.8571,42
+ATT-706,Seminar / Guest Lecture,60,70,24,100,Monday,0,Startup Founder,0.7143,50
+ATT-707,Seminar / Guest Lecture,70,61,12,200,Monday,0,Academic Professor (IIT/NIT/VTU),0.6393,39
+ATT-708,Coding Contest,500,519,36,50,Tuesday,0,Industry Expert (MNC),0.9634,500
+ATT-709,Technical Workshop,70,58,3,50,Saturday,1,Industry Expert (MNC),0.931,54
+ATT-710,Technical Workshop,120,87,6,150,Monday,0,Student Tech Lead,0.7126,62
+ATT-711,Webinar,120,133,2,0,Tuesday,0,Student Tech Lead,0.4511,60
+ATT-712,Coding Contest,180,173,36,50,Tuesday,0,Student Tech Lead,0.6358,110
+ATT-713,Technical Workshop,500,410,24,0,Wednesday,0,Alumni Mentor,0.6805,279
+ATT-714,Seminar / Guest Lecture,120,125,3,0,Thursday,0,Alumni Mentor,0.712,89
+ATT-715,Cultural Fest,600,622,8,0,Thursday,0,Alumni Mentor,0.791,492
+ATT-716,Coding Contest,60,71,6,50,Tuesday,0,Alumni Mentor,0.8451,60
+ATT-717,Coding Contest,120,101,24,0,Monday,0,Industry Expert (MNC),0.8218,83
+ATT-718,Coding Contest,180,197,4,0,Saturday,1,Startup Founder,0.7919,156
+ATT-719,Seminar / Guest Lecture,350,385,2,300,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7195,277
+ATT-720,Cultural Fest,70,54,2,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.8519,46
+ATT-721,Sports Meet,600,510,36,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6784,346
+ATT-722,Hackathon,60,57,8,100,Monday,0,Industry Expert (MNC),0.9825,56
+ATT-723,Seminar / Guest Lecture,350,341,24,300,Thursday,0,Academic Professor (IIT/NIT/VTU),0.6158,210
+ATT-724,Technical Workshop,120,83,2,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8193,68
+ATT-725,Technical Workshop,70,57,36,200,Wednesday,0,Startup Founder,0.8421,48
+ATT-726,Sports Meet,120,118,8,50,Monday,0,Student Tech Lead,0.7458,88
+ATT-727,Technical Workshop,350,335,4,300,Tuesday,0,Industry Expert (MNC),0.9343,313
+ATT-728,Seminar / Guest Lecture,600,394,8,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6675,263
+ATT-729,Coding Contest,120,109,4,0,Sunday,1,Startup Founder,0.7798,85
+ATT-730,Seminar / Guest Lecture,70,51,6,0,Monday,0,Student Tech Lead,0.6275,32
+ATT-731,Hackathon,600,650,3,100,Friday,0,Alumni Mentor,0.9231,600
+ATT-732,Technical Workshop,180,123,8,200,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7561,93
+ATT-733,Cultural Fest,350,216,12,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.8194,177
+ATT-734,Webinar,500,362,6,50,Tuesday,0,Startup Founder,0.6215,225
+ATT-735,Technical Workshop,180,191,3,0,Saturday,1,Industry Expert (MNC),0.8115,155
+ATT-736,Technical Workshop,60,68,2,100,Sunday,1,Industry Expert (MNC),0.8824,60
+ATT-737,Technical Workshop,60,64,2,300,Wednesday,0,Industry Expert (MNC),0.9375,60
+ATT-738,Hackathon,70,48,12,0,Saturday,1,Industry Expert (MNC),0.9167,44
+ATT-739,Sports Meet,120,133,12,50,Friday,0,Startup Founder,0.8647,115
+ATT-740,Coding Contest,350,370,3,300,Monday,0,Student Tech Lead,0.7378,273
+ATT-741,Coding Contest,70,79,6,50,Saturday,1,Startup Founder,0.8101,64
+ATT-742,Technical Workshop,70,49,36,50,Friday,0,Student Tech Lead,0.6531,32
+ATT-743,Sports Meet,60,43,12,100,Tuesday,0,Alumni Mentor,0.8372,36
+ATT-744,Seminar / Guest Lecture,60,53,3,150,Thursday,0,Startup Founder,0.8113,43
+ATT-745,Seminar / Guest Lecture,500,448,2,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.6205,278
+ATT-746,Sports Meet,120,101,36,0,Saturday,1,Student Tech Lead,0.7129,72
+ATT-747,Webinar,180,209,3,300,Tuesday,0,Alumni Mentor,0.6316,132
+ATT-748,Sports Meet,180,164,3,100,Saturday,1,Alumni Mentor,0.9634,158
+ATT-749,Sports Meet,60,61,4,100,Monday,0,Alumni Mentor,0.9672,59
+ATT-750,Hackathon,60,57,6,50,Wednesday,0,Startup Founder,0.9474,54
+ATT-751,Cultural Fest,60,46,24,200,Tuesday,0,Alumni Mentor,0.9348,43
+ATT-752,Seminar / Guest Lecture,600,600,24,50,Sunday,1,Alumni Mentor,0.6217,373
+ATT-753,Cultural Fest,180,119,8,0,Friday,0,Alumni Mentor,0.8571,102
+ATT-754,Sports Meet,70,76,3,200,Monday,0,Industry Expert (MNC),0.9211,70
+ATT-755,Cultural Fest,500,503,4,100,Monday,0,Student Tech Lead,0.8807,443
+ATT-756,Technical Workshop,600,432,36,300,Monday,0,Alumni Mentor,0.838,362
+ATT-757,Sports Meet,180,195,8,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7846,153
+ATT-758,Webinar,60,47,3,100,Thursday,0,Alumni Mentor,0.617,29
+ATT-759,Cultural Fest,180,168,2,0,Thursday,0,Startup Founder,0.8929,150
+ATT-760,Sports Meet,70,72,24,0,Thursday,0,Academic Professor (IIT/NIT/VTU),0.6667,48
+ATT-761,Cultural Fest,600,606,36,200,Monday,0,Student Tech Lead,0.8069,489
+ATT-762,Webinar,70,62,2,100,Friday,0,Academic Professor (IIT/NIT/VTU),0.5806,36
+ATT-763,Cultural Fest,350,277,12,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9675,268
+ATT-764,Webinar,120,99,2,300,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.596,59
+ATT-765,Cultural Fest,120,119,24,50,Wednesday,0,Industry Expert (MNC),0.9832,117
+ATT-766,Coding Contest,60,40,3,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9,36
+ATT-767,Hackathon,60,59,12,0,Friday,0,Alumni Mentor,0.7966,47
+ATT-768,Cultural Fest,120,142,36,150,Monday,0,Industry Expert (MNC),0.8451,120
+ATT-769,Cultural Fest,350,379,12,150,Thursday,0,Industry Expert (MNC),0.9235,350
+ATT-770,Seminar / Guest Lecture,180,140,12,0,Friday,0,Student Tech Lead,0.5929,83
+ATT-771,Cultural Fest,70,50,3,300,Thursday,0,Student Tech Lead,0.84,42
+ATT-772,Coding Contest,180,185,6,150,Sunday,1,Industry Expert (MNC),0.973,180
+ATT-773,Coding Contest,60,56,12,50,Friday,0,Industry Expert (MNC),0.8393,47
+ATT-774,Seminar / Guest Lecture,600,515,8,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.668,344
+ATT-775,Coding Contest,120,116,24,100,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7155,83
+ATT-776,Hackathon,60,43,4,150,Saturday,1,Alumni Mentor,0.9767,42
+ATT-777,Webinar,500,542,8,200,Thursday,0,Student Tech Lead,0.5664,307
+ATT-778,Coding Contest,500,409,2,150,Saturday,1,Startup Founder,0.8484,347
+ATT-779,Hackathon,70,59,8,300,Tuesday,0,Alumni Mentor,0.9831,58
+ATT-780,Sports Meet,70,69,24,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7536,52
+ATT-781,Seminar / Guest Lecture,500,334,6,100,Friday,0,Startup Founder,0.8024,268
+ATT-782,Webinar,120,102,36,150,Thursday,0,Alumni Mentor,0.6078,62
+ATT-783,Technical Workshop,70,52,8,0,Tuesday,0,Industry Expert (MNC),0.7692,40
+ATT-784,Hackathon,500,534,2,200,Sunday,1,Alumni Mentor,0.9345,499
+ATT-785,Technical Workshop,600,650,12,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.7815,508
+ATT-786,Seminar / Guest Lecture,500,370,3,100,Saturday,1,Startup Founder,0.7216,267
+ATT-787,Coding Contest,500,550,3,150,Friday,0,Student Tech Lead,0.8218,452
+ATT-788,Technical Workshop,70,55,3,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8,44
+ATT-789,Coding Contest,500,343,6,100,Thursday,0,Startup Founder,0.9679,332
+ATT-790,Cultural Fest,180,148,2,100,Wednesday,0,Student Tech Lead,0.9392,139
+ATT-791,Technical Workshop,120,141,24,100,Friday,0,Startup Founder,0.8511,120
+ATT-792,Seminar / Guest Lecture,180,110,12,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5636,62
+ATT-793,Coding Contest,60,45,2,200,Sunday,1,Startup Founder,0.8667,39
+ATT-794,Sports Meet,120,133,3,150,Sunday,1,Startup Founder,0.9023,120
+ATT-795,Cultural Fest,60,69,8,50,Thursday,0,Industry Expert (MNC),0.8696,60
+ATT-796,Webinar,70,75,12,300,Thursday,0,Alumni Mentor,0.5467,41
+ATT-797,Seminar / Guest Lecture,600,650,36,100,Monday,0,Alumni Mentor,0.6954,452
+ATT-798,Webinar,60,54,4,200,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6296,34
+ATT-799,Seminar / Guest Lecture,180,190,12,100,Friday,0,Industry Expert (MNC),0.7474,142
+ATT-800,Cultural Fest,600,432,4,0,Saturday,1,Alumni Mentor,0.8796,380
+ATT-801,Seminar / Guest Lecture,120,89,3,0,Friday,0,Startup Founder,0.6854,61
+ATT-802,Sports Meet,600,522,24,300,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7261,379
+ATT-803,Webinar,500,548,8,0,Tuesday,0,Student Tech Lead,0.4653,255
+ATT-804,Cultural Fest,120,88,24,100,Tuesday,0,Student Tech Lead,0.8182,72
+ATT-805,Technical Workshop,350,251,6,0,Saturday,1,Alumni Mentor,0.757,190
+ATT-806,Cultural Fest,350,400,8,0,Thursday,0,Industry Expert (MNC),0.875,350
+ATT-807,Hackathon,350,301,2,200,Monday,0,Student Tech Lead,0.8671,261
+ATT-808,Sports Meet,180,128,6,200,Monday,0,Startup Founder,0.9062,116
+ATT-809,Webinar,600,497,8,50,Sunday,1,Alumni Mentor,0.5594,278
+ATT-810,Hackathon,600,507,6,100,Wednesday,0,Startup Founder,0.9724,493
+ATT-811,Hackathon,60,52,8,0,Wednesday,0,Student Tech Lead,0.7308,38
+ATT-812,Sports Meet,180,202,2,100,Monday,0,Startup Founder,0.8911,180
+ATT-813,Sports Meet,180,184,6,200,Saturday,1,Alumni Mentor,0.9511,175
+ATT-814,Technical Workshop,350,308,2,50,Monday,0,Startup Founder,0.8474,261
+ATT-815,Seminar / Guest Lecture,350,315,2,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5333,168
+ATT-816,Sports Meet,120,90,2,150,Tuesday,0,Startup Founder,0.9889,89
+ATT-817,Coding Contest,180,142,36,0,Wednesday,0,Industry Expert (MNC),0.7606,108
+ATT-818,Technical Workshop,120,125,4,100,Monday,0,Academic Professor (IIT/NIT/VTU),0.808,101
+ATT-819,Cultural Fest,120,103,8,150,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.9417,97
+ATT-820,Cultural Fest,600,413,36,0,Tuesday,0,Startup Founder,0.9274,383
+ATT-821,Hackathon,70,71,36,50,Monday,0,Startup Founder,0.831,59
+ATT-822,Cultural Fest,60,53,12,200,Thursday,0,Student Tech Lead,0.8868,47
+ATT-823,Cultural Fest,60,39,4,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8462,33
+ATT-824,Hackathon,500,363,8,150,Friday,0,Student Tech Lead,0.8099,294
+ATT-825,Technical Workshop,350,261,4,100,Sunday,1,Industry Expert (MNC),0.8966,234
+ATT-826,Seminar / Guest Lecture,60,57,3,100,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.7368,42
+ATT-827,Technical Workshop,600,525,4,0,Wednesday,0,Industry Expert (MNC),0.8038,422
+ATT-828,Sports Meet,120,119,2,50,Friday,0,Industry Expert (MNC),0.9244,110
+ATT-829,Cultural Fest,120,129,4,0,Saturday,1,Industry Expert (MNC),0.9302,120
+ATT-830,Sports Meet,60,45,24,0,Friday,0,Alumni Mentor,0.8,36
+ATT-831,Hackathon,600,650,24,0,Sunday,1,Industry Expert (MNC),0.9231,600
+ATT-832,Seminar / Guest Lecture,500,447,4,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6734,301
+ATT-833,Cultural Fest,500,339,8,200,Sunday,1,Student Tech Lead,0.8525,289
+ATT-834,Coding Contest,70,53,36,100,Thursday,0,Alumni Mentor,0.7547,40
+ATT-835,Coding Contest,180,174,24,300,Monday,0,Academic Professor (IIT/NIT/VTU),0.7414,129
+ATT-836,Technical Workshop,350,345,36,200,Wednesday,0,Startup Founder,0.8232,284
+ATT-837,Sports Meet,70,60,3,50,Thursday,0,Alumni Mentor,0.95,57
+ATT-838,Hackathon,70,63,8,300,Saturday,1,Startup Founder,0.9841,62
+ATT-839,Seminar / Guest Lecture,350,232,3,0,Monday,0,Student Tech Lead,0.5905,137
+ATT-840,Sports Meet,500,475,8,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.8,380
+ATT-841,Webinar,350,247,3,200,Monday,0,Alumni Mentor,0.6518,161
+ATT-842,Technical Workshop,180,186,8,50,Saturday,1,Student Tech Lead,0.7312,136
+ATT-843,Webinar,500,363,8,50,Thursday,0,Startup Founder,0.6942,252
+ATT-844,Seminar / Guest Lecture,600,366,3,100,Saturday,1,Student Tech Lead,0.6967,255
+ATT-845,Cultural Fest,60,52,4,200,Monday,0,Alumni Mentor,0.9038,47
+ATT-846,Sports Meet,350,380,36,50,Saturday,1,Student Tech Lead,0.8079,307
+ATT-847,Coding Contest,120,78,24,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7949,62
+ATT-848,Webinar,60,43,6,300,Saturday,1,Industry Expert (MNC),0.6744,29
+ATT-849,Sports Meet,70,50,6,100,Saturday,1,Student Tech Lead,0.82,41
+ATT-850,Cultural Fest,180,187,3,0,Monday,0,Startup Founder,0.9144,171
+ATT-851,Cultural Fest,180,171,2,300,Thursday,0,Alumni Mentor,0.9766,167
+ATT-852,Webinar,180,176,12,0,Monday,0,Industry Expert (MNC),0.6023,106
+ATT-853,Sports Meet,180,172,36,200,Thursday,0,Student Tech Lead,0.7035,121
+ATT-854,Cultural Fest,180,165,36,0,Thursday,0,Industry Expert (MNC),0.897,148
+ATT-855,Cultural Fest,350,396,3,50,Wednesday,0,Alumni Mentor,0.8838,350
+ATT-856,Sports Meet,120,92,24,0,Thursday,0,Startup Founder,0.7935,73
+ATT-857,Hackathon,180,131,36,0,Wednesday,0,Student Tech Lead,0.7634,100
+ATT-858,Coding Contest,600,620,36,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6774,420
+ATT-859,Cultural Fest,180,194,12,300,Sunday,1,Alumni Mentor,0.9278,180
+ATT-860,Seminar / Guest Lecture,500,338,3,200,Saturday,1,Alumni Mentor,0.6864,232
+ATT-861,Hackathon,70,81,36,0,Friday,0,Alumni Mentor,0.8025,65
+ATT-862,Coding Contest,60,60,12,50,Monday,0,Academic Professor (IIT/NIT/VTU),0.7833,47
+ATT-863,Hackathon,600,481,2,300,Sunday,1,Industry Expert (MNC),0.9896,476
+ATT-864,Coding Contest,70,74,8,50,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7973,59
+ATT-865,Webinar,350,336,4,300,Wednesday,0,Student Tech Lead,0.5685,191
+ATT-866,Cultural Fest,600,579,3,0,Thursday,0,Student Tech Lead,0.7617,441
+ATT-867,Webinar,60,42,2,150,Sunday,1,Industry Expert (MNC),0.6905,29
+ATT-868,Seminar / Guest Lecture,70,74,8,200,Saturday,1,Alumni Mentor,0.6892,51
+ATT-869,Cultural Fest,500,400,3,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.9,360
+ATT-870,Cultural Fest,180,144,2,0,Sunday,1,Alumni Mentor,0.9583,138
+ATT-871,Coding Contest,70,57,8,50,Monday,0,Alumni Mentor,0.807,46
+ATT-872,Webinar,350,296,6,0,Thursday,0,Alumni Mentor,0.5439,161
+ATT-873,Cultural Fest,180,123,12,0,Sunday,1,Alumni Mentor,0.9675,119
+ATT-874,Technical Workshop,60,51,12,100,Wednesday,0,Startup Founder,0.8039,41
+ATT-875,Cultural Fest,600,650,4,150,Monday,0,Industry Expert (MNC),0.9231,600
+ATT-876,Coding Contest,120,134,24,200,Thursday,0,Student Tech Lead,0.7164,96
+ATT-877,Sports Meet,500,550,12,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.6873,378
+ATT-878,Cultural Fest,180,193,6,150,Saturday,1,Student Tech Lead,0.8756,169
+ATT-879,Sports Meet,180,191,12,300,Saturday,1,Alumni Mentor,0.8901,170
+ATT-880,Coding Contest,120,92,4,150,Thursday,0,Student Tech Lead,0.7826,72
+ATT-881,Technical Workshop,350,368,8,150,Friday,0,Academic Professor (IIT/NIT/VTU),0.7527,277
+ATT-882,Webinar,350,362,8,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.4972,180
+ATT-883,Coding Contest,60,45,2,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8222,37
+ATT-884,Webinar,500,521,36,50,Monday,0,Student Tech Lead,0.5125,267
+ATT-885,Cultural Fest,120,92,6,50,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.9239,85
+ATT-886,Sports Meet,70,46,24,150,Saturday,1,Startup Founder,0.8261,38
+ATT-887,Coding Contest,350,240,12,100,Tuesday,0,Industry Expert (MNC),0.8458,203
+ATT-888,Technical Workshop,60,52,4,100,Thursday,0,Startup Founder,0.8846,46
+ATT-889,Seminar / Guest Lecture,500,455,24,150,Friday,0,Student Tech Lead,0.6044,275
+ATT-890,Cultural Fest,500,519,36,200,Thursday,0,Alumni Mentor,0.9634,500
+ATT-891,Cultural Fest,600,534,4,150,Tuesday,0,Startup Founder,0.8801,470
+ATT-892,Coding Contest,600,523,3,200,Friday,0,Startup Founder,0.9465,495
+ATT-893,Technical Workshop,500,550,12,0,Tuesday,0,Student Tech Lead,0.6491,357
+ATT-894,Seminar / Guest Lecture,60,46,4,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.6739,31
+ATT-895,Seminar / Guest Lecture,120,82,36,0,Wednesday,0,Startup Founder,0.6341,52
+ATT-896,Seminar / Guest Lecture,120,72,4,300,Tuesday,0,Alumni Mentor,0.7639,55
+ATT-897,Coding Contest,120,113,2,100,Monday,0,Alumni Mentor,0.823,93
+ATT-898,Webinar,180,162,4,300,Thursday,0,Startup Founder,0.6111,99
+ATT-899,Cultural Fest,600,392,36,0,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7679,301
+ATT-900,Cultural Fest,70,82,12,150,Thursday,0,Industry Expert (MNC),0.8537,70
+ATT-901,Cultural Fest,500,512,3,300,Wednesday,0,Startup Founder,0.918,470
+ATT-902,Sports Meet,120,78,3,200,Friday,0,Student Tech Lead,0.7692,60
+ATT-903,Coding Contest,350,249,2,150,Friday,0,Student Tech Lead,0.7068,176
+ATT-904,Technical Workshop,500,536,4,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.7351,394
+ATT-905,Hackathon,600,578,36,0,Saturday,1,Student Tech Lead,0.7647,442
+ATT-906,Webinar,60,36,24,0,Wednesday,0,Alumni Mentor,0.5,18
+ATT-907,Coding Contest,120,142,8,0,Thursday,0,Industry Expert (MNC),0.7535,107
+ATT-908,Hackathon,120,140,3,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8214,115
+ATT-909,Sports Meet,70,71,12,0,Monday,0,Industry Expert (MNC),0.7887,56
+ATT-910,Hackathon,180,113,8,100,Wednesday,0,Industry Expert (MNC),0.9823,111
+ATT-911,Hackathon,600,630,6,100,Friday,0,Student Tech Lead,0.8143,513
+ATT-912,Technical Workshop,120,74,24,0,Thursday,0,Alumni Mentor,0.7162,53
+ATT-913,Sports Meet,70,70,8,150,Monday,0,Student Tech Lead,0.7286,51
+ATT-914,Webinar,70,77,24,100,Wednesday,0,Industry Expert (MNC),0.6623,51
+ATT-915,Coding Contest,70,83,4,50,Sunday,1,Student Tech Lead,0.7952,66
+ATT-916,Cultural Fest,350,400,2,0,Thursday,0,Alumni Mentor,0.8075,323
+ATT-917,Coding Contest,120,139,4,0,Saturday,1,Industry Expert (MNC),0.7986,111
+ATT-918,Webinar,500,475,12,300,Thursday,0,Startup Founder,0.6021,286
+ATT-919,Coding Contest,120,112,4,200,Monday,0,Student Tech Lead,0.7768,87
+ATT-920,Technical Workshop,600,579,8,100,Tuesday,0,Startup Founder,0.8446,489
+ATT-921,Webinar,120,142,12,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5423,77
+ATT-922,Sports Meet,120,95,6,100,Wednesday,0,Student Tech Lead,0.7684,73
+ATT-923,Sports Meet,70,42,2,150,Saturday,1,Alumni Mentor,0.9762,41
+ATT-924,Coding Contest,500,461,36,300,Saturday,1,Alumni Mentor,0.8308,383
+ATT-925,Webinar,500,550,3,150,Saturday,1,Industry Expert (MNC),0.6945,382
+ATT-926,Technical Workshop,120,97,24,300,Sunday,1,Student Tech Lead,0.6495,63
+ATT-927,Hackathon,600,493,2,0,Sunday,1,Alumni Mentor,0.8824,435
+ATT-928,Sports Meet,60,42,8,200,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8333,35
+ATT-929,Webinar,350,259,8,300,Saturday,1,Startup Founder,0.556,144
+ATT-930,Seminar / Guest Lecture,180,214,6,0,Saturday,1,Startup Founder,0.6636,142
+ATT-931,Sports Meet,180,161,8,150,Monday,0,Student Tech Lead,0.6832,110
+ATT-932,Coding Contest,500,338,4,0,Saturday,1,Student Tech Lead,0.6864,232
+ATT-933,Technical Workshop,70,50,6,150,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.74,37
+ATT-934,Sports Meet,500,550,8,200,Friday,0,Student Tech Lead,0.6273,345
+ATT-935,Technical Workshop,180,154,2,300,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8442,130
+ATT-936,Sports Meet,350,369,36,50,Thursday,0,Student Tech Lead,0.7371,272
+ATT-937,Sports Meet,70,60,8,100,Monday,0,Student Tech Lead,0.75,45
+ATT-938,Technical Workshop,350,400,2,200,Sunday,1,Startup Founder,0.875,350
+ATT-939,Cultural Fest,60,47,6,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7872,37
+ATT-940,Cultural Fest,180,198,2,150,Sunday,1,Academic Professor (IIT/NIT/VTU),0.9091,180
+ATT-941,Hackathon,60,65,6,50,Thursday,0,Industry Expert (MNC),0.9231,60
+ATT-942,Technical Workshop,600,585,36,300,Friday,0,Industry Expert (MNC),0.8393,491
+ATT-943,Coding Contest,60,47,2,0,Monday,0,Alumni Mentor,0.8085,38
+ATT-944,Hackathon,60,57,36,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.807,46
+ATT-945,Cultural Fest,60,46,2,150,Monday,0,Industry Expert (MNC),0.9783,45
+ATT-946,Webinar,180,158,2,100,Tuesday,0,Alumni Mentor,0.6456,102
+ATT-947,Cultural Fest,350,305,3,50,Friday,0,Industry Expert (MNC),0.9869,301
+ATT-948,Technical Workshop,60,68,3,150,Friday,0,Startup Founder,0.8824,60
+ATT-949,Hackathon,500,444,8,50,Friday,0,Alumni Mentor,0.9257,411
+ATT-950,Hackathon,600,570,2,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7737,441
+ATT-951,Coding Contest,500,550,12,50,Sunday,1,Student Tech Lead,0.7345,404
+ATT-952,Seminar / Guest Lecture,350,318,8,50,Wednesday,0,Industry Expert (MNC),0.739,235
+ATT-953,Sports Meet,500,545,2,0,Tuesday,0,Student Tech Lead,0.7009,382
+ATT-954,Seminar / Guest Lecture,70,56,6,300,Tuesday,0,Industry Expert (MNC),0.8214,46
+ATT-955,Sports Meet,180,200,36,150,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8,160
+ATT-956,Seminar / Guest Lecture,180,202,4,0,Wednesday,0,Alumni Mentor,0.6782,137
+ATT-957,Technical Workshop,180,182,2,200,Tuesday,0,Startup Founder,0.8462,154
+ATT-958,Cultural Fest,500,361,12,300,Sunday,1,Alumni Mentor,0.9889,357
+ATT-959,Hackathon,600,488,12,0,Monday,0,Industry Expert (MNC),0.8709,425
+ATT-960,Cultural Fest,70,50,12,0,Saturday,1,Industry Expert (MNC),0.94,47
+ATT-961,Seminar / Guest Lecture,70,56,8,200,Tuesday,0,Startup Founder,0.6964,39
+ATT-962,Technical Workshop,70,76,8,0,Sunday,1,Industry Expert (MNC),0.7368,56
+ATT-963,Hackathon,180,140,3,50,Saturday,1,Startup Founder,0.9857,138
+ATT-964,Sports Meet,70,46,24,200,Friday,0,Industry Expert (MNC),0.9565,44
+ATT-965,Hackathon,600,609,6,150,Tuesday,0,Alumni Mentor,0.9261,564
+ATT-966,Sports Meet,70,54,6,300,Monday,0,Student Tech Lead,0.8333,45
+ATT-967,Hackathon,120,134,2,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8955,120
+ATT-968,Cultural Fest,70,75,3,300,Saturday,1,Alumni Mentor,0.92,69
+ATT-969,Coding Contest,60,49,24,300,Tuesday,0,Student Tech Lead,0.6939,34
+ATT-970,Sports Meet,120,106,36,200,Friday,0,Alumni Mentor,0.8302,88
+ATT-971,Coding Contest,180,204,2,0,Saturday,1,Startup Founder,0.7892,161
+ATT-972,Hackathon,120,139,24,150,Thursday,0,Startup Founder,0.8633,120
+ATT-973,Seminar / Guest Lecture,120,93,3,0,Friday,0,Industry Expert (MNC),0.6989,65
+ATT-974,Technical Workshop,180,158,12,100,Friday,0,Alumni Mentor,0.7848,124
+ATT-975,Cultural Fest,120,99,36,50,Sunday,1,Academic Professor (IIT/NIT/VTU),0.9596,95
+ATT-976,Sports Meet,60,54,3,50,Wednesday,0,Student Tech Lead,0.8148,44
+ATT-977,Sports Meet,60,40,8,0,Sunday,1,Industry Expert (MNC),0.8,32
+ATT-978,Seminar / Guest Lecture,70,73,12,50,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6712,49
+ATT-979,Webinar,500,550,8,0,Sunday,1,Student Tech Lead,0.5236,288
+ATT-980,Sports Meet,350,269,2,300,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8587,231
+ATT-981,Seminar / Guest Lecture,600,632,24,300,Thursday,0,Student Tech Lead,0.6883,435
+ATT-982,Webinar,70,72,24,0,Sunday,1,Startup Founder,0.5278,38
+ATT-983,Hackathon,180,144,36,200,Tuesday,0,Alumni Mentor,0.9861,142
+ATT-984,Cultural Fest,600,521,24,0,Saturday,1,Alumni Mentor,0.9386,489
+ATT-985,Coding Contest,60,47,4,150,Wednesday,0,Startup Founder,0.9149,43
+ATT-986,Sports Meet,600,513,12,0,Wednesday,0,Alumni Mentor,0.6998,359
+ATT-987,Webinar,180,110,8,50,Sunday,1,Student Tech Lead,0.5273,58
+ATT-988,Hackathon,120,140,24,100,Friday,0,Startup Founder,0.8571,120
+ATT-989,Technical Workshop,350,279,6,100,Thursday,0,Industry Expert (MNC),0.9713,271
+ATT-990,Seminar / Guest Lecture,60,42,3,200,Tuesday,0,Student Tech Lead,0.6667,28
+ATT-991,Webinar,500,359,36,0,Friday,0,Startup Founder,0.5627,202
+ATT-992,Hackathon,70,57,3,100,Wednesday,0,Industry Expert (MNC),0.9825,56
+ATT-993,Technical Workshop,70,83,24,100,Wednesday,0,Startup Founder,0.8313,69
+ATT-994,Sports Meet,60,47,6,0,Thursday,0,Startup Founder,0.8511,40
+ATT-995,Webinar,500,472,36,0,Saturday,1,Student Tech Lead,0.447,211
+ATT-996,Sports Meet,500,550,8,0,Thursday,0,Industry Expert (MNC),0.82,451
+ATT-997,Cultural Fest,60,54,24,150,Sunday,1,Startup Founder,0.9815,53
+ATT-998,Cultural Fest,180,139,2,200,Friday,0,Industry Expert (MNC),0.9784,136
+ATT-999,Cultural Fest,120,131,8,100,Saturday,1,Student Tech Lead,0.9084,119
+ATT-1000,Hackathon,350,400,24,100,Saturday,1,Alumni Mentor,0.875,350
+ATT-1001,Hackathon,500,371,3,100,Friday,0,Industry Expert (MNC),0.9892,367
+ATT-1002,Sports Meet,350,400,3,200,Wednesday,0,Startup Founder,0.875,350
+ATT-1003,Cultural Fest,600,631,3,50,Friday,0,Industry Expert (MNC),0.9509,600
+ATT-1004,Cultural Fest,180,112,8,0,Tuesday,0,Student Tech Lead,0.75,84
+ATT-1005,Technical Workshop,60,62,36,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7581,47
+ATT-1006,Technical Workshop,120,106,4,50,Monday,0,Alumni Mentor,0.8302,88
+ATT-1007,Technical Workshop,60,41,6,200,Friday,0,Alumni Mentor,0.878,36
+ATT-1008,Hackathon,600,404,3,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7228,292
+ATT-1009,Sports Meet,180,181,3,200,Tuesday,0,Industry Expert (MNC),0.989,179
+ATT-1010,Hackathon,500,550,6,100,Monday,0,Industry Expert (MNC),0.9091,500
+ATT-1011,Webinar,350,303,3,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5875,178
+ATT-1012,Cultural Fest,600,431,6,50,Tuesday,0,Startup Founder,0.9745,420
+ATT-1013,Technical Workshop,180,181,2,50,Monday,0,Startup Founder,0.9669,175
+ATT-1014,Technical Workshop,600,375,4,200,Sunday,1,Startup Founder,0.9147,343
+ATT-1015,Coding Contest,60,58,12,50,Sunday,1,Student Tech Lead,0.6552,38
+ATT-1016,Cultural Fest,180,146,6,0,Monday,0,Industry Expert (MNC),0.8425,123
+ATT-1017,Hackathon,60,43,12,0,Thursday,0,Alumni Mentor,0.8372,36
+ATT-1018,Seminar / Guest Lecture,500,550,12,0,Friday,0,Industry Expert (MNC),0.7364,405
+ATT-1019,Cultural Fest,120,128,36,0,Sunday,1,Student Tech Lead,0.8359,107
+ATT-1020,Seminar / Guest Lecture,60,60,12,200,Friday,0,Alumni Mentor,0.6833,41
+ATT-1021,Webinar,500,550,12,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.4836,266
+ATT-1022,Technical Workshop,350,344,36,100,Friday,0,Student Tech Lead,0.6831,235
+ATT-1023,Hackathon,350,339,2,0,Friday,0,Industry Expert (MNC),0.9204,312
+ATT-1024,Sports Meet,180,114,6,150,Sunday,1,Industry Expert (MNC),0.9825,112
+ATT-1025,Seminar / Guest Lecture,180,130,6,0,Wednesday,0,Alumni Mentor,0.7769,101
+ATT-1026,Coding Contest,180,142,12,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7183,102
+ATT-1027,Webinar,600,630,24,200,Monday,0,Academic Professor (IIT/NIT/VTU),0.5603,353
+ATT-1028,Seminar / Guest Lecture,70,75,2,200,Tuesday,0,Startup Founder,0.8533,64
+ATT-1029,Sports Meet,500,355,24,150,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7831,278
+ATT-1030,Cultural Fest,60,69,2,200,Tuesday,0,Startup Founder,0.8696,60
+ATT-1031,Hackathon,60,38,6,0,Tuesday,0,Student Tech Lead,0.7105,27
+ATT-1032,Sports Meet,70,52,24,0,Tuesday,0,Student Tech Lead,0.6154,32
+ATT-1033,Seminar / Guest Lecture,350,226,6,50,Thursday,0,Alumni Mentor,0.8186,185
+ATT-1034,Hackathon,180,187,24,150,Thursday,0,Student Tech Lead,0.8235,154
+ATT-1035,Webinar,70,59,36,0,Sunday,1,Alumni Mentor,0.5932,35
+ATT-1036,Seminar / Guest Lecture,350,264,4,150,Friday,0,Startup Founder,0.8371,221
+ATT-1037,Cultural Fest,120,115,8,100,Thursday,0,Student Tech Lead,0.8609,99
+ATT-1038,Cultural Fest,70,78,6,0,Tuesday,0,Industry Expert (MNC),0.8974,70
+ATT-1039,Sports Meet,500,550,36,100,Wednesday,0,Alumni Mentor,0.8782,483
+ATT-1040,Cultural Fest,120,143,3,100,Saturday,1,Industry Expert (MNC),0.8392,120
+ATT-1041,Technical Workshop,180,211,4,0,Friday,0,Alumni Mentor,0.7725,163
+ATT-1042,Seminar / Guest Lecture,350,356,36,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5702,203
+ATT-1043,Sports Meet,180,111,6,0,Thursday,0,Alumni Mentor,0.8288,92
+ATT-1044,Sports Meet,60,52,4,50,Saturday,1,Student Tech Lead,0.7885,41
+ATT-1045,Sports Meet,70,81,6,150,Wednesday,0,Student Tech Lead,0.8025,65
+ATT-1046,Webinar,60,71,24,100,Saturday,1,Student Tech Lead,0.507,36
+ATT-1047,Technical Workshop,350,263,24,0,Tuesday,0,Alumni Mentor,0.6692,176
+ATT-1048,Sports Meet,180,189,8,200,Friday,0,Alumni Mentor,0.9365,177
+ATT-1049,Sports Meet,600,639,3,200,Monday,0,Student Tech Lead,0.7903,505
+ATT-1050,Sports Meet,70,42,24,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8333,35
+ATT-1051,Hackathon,600,638,2,0,Thursday,0,Industry Expert (MNC),0.8574,547
+ATT-1052,Seminar / Guest Lecture,500,355,4,0,Thursday,0,Academic Professor (IIT/NIT/VTU),0.6732,239
+ATT-1053,Hackathon,70,60,4,150,Thursday,0,Industry Expert (MNC),0.9833,59
+ATT-1054,Technical Workshop,500,432,6,50,Tuesday,0,Alumni Mentor,0.838,362
+ATT-1055,Coding Contest,60,39,4,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7436,29
+ATT-1056,Technical Workshop,350,211,36,100,Tuesday,0,Industry Expert (MNC),0.8531,180
+ATT-1057,Seminar / Guest Lecture,600,548,2,0,Monday,0,Startup Founder,0.7591,416
+ATT-1058,Webinar,120,115,36,300,Thursday,0,Academic Professor (IIT/NIT/VTU),0.5478,63
+ATT-1059,Seminar / Guest Lecture,120,139,12,50,Saturday,1,Startup Founder,0.6619,92
+ATT-1060,Technical Workshop,120,72,12,300,Sunday,1,Industry Expert (MNC),0.8056,58
+ATT-1061,Webinar,500,336,4,0,Thursday,0,Student Tech Lead,0.3988,134
+ATT-1062,Webinar,600,607,12,100,Tuesday,0,Student Tech Lead,0.4959,301
+ATT-1063,Webinar,180,108,24,200,Friday,0,Startup Founder,0.5278,57
+ATT-1064,Seminar / Guest Lecture,60,70,12,300,Saturday,1,Industry Expert (MNC),0.6429,45
+ATT-1065,Sports Meet,120,106,36,0,Saturday,1,Student Tech Lead,0.6792,72
+ATT-1066,Seminar / Guest Lecture,180,139,3,200,Thursday,0,Alumni Mentor,0.705,98
+ATT-1067,Hackathon,500,539,2,0,Tuesday,0,Alumni Mentor,0.82,442
+ATT-1068,Coding Contest,600,533,4,100,Thursday,0,Industry Expert (MNC),0.9887,527
+ATT-1069,Coding Contest,70,46,6,0,Tuesday,0,Industry Expert (MNC),0.8478,39
+ATT-1070,Seminar / Guest Lecture,180,179,8,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.5642,101
+ATT-1071,Sports Meet,60,39,4,150,Saturday,1,Alumni Mentor,0.9231,36
+ATT-1072,Coding Contest,600,495,3,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.7758,384
+ATT-1073,Sports Meet,500,550,24,200,Saturday,1,Student Tech Lead,0.7491,412
+ATT-1074,Seminar / Guest Lecture,60,48,3,0,Wednesday,0,Industry Expert (MNC),0.7292,35
+ATT-1075,Coding Contest,70,47,3,150,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8298,39
+ATT-1076,Sports Meet,60,42,2,150,Wednesday,0,Student Tech Lead,0.8333,35
+ATT-1077,Cultural Fest,180,164,12,300,Wednesday,0,Startup Founder,0.9573,157
+ATT-1078,Cultural Fest,60,65,36,50,Friday,0,Startup Founder,0.9231,60
+ATT-1079,Seminar / Guest Lecture,600,413,36,200,Tuesday,0,Alumni Mentor,0.7022,290
+ATT-1080,Webinar,600,471,2,150,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6645,313
+ATT-1081,Sports Meet,60,53,36,200,Wednesday,0,Startup Founder,0.8302,44
+ATT-1082,Webinar,120,122,6,300,Tuesday,0,Startup Founder,0.6066,74
+ATT-1083,Technical Workshop,600,621,4,300,Sunday,1,Alumni Mentor,0.839,521
+ATT-1084,Webinar,70,70,24,50,Monday,0,Alumni Mentor,0.6429,45
+ATT-1085,Seminar / Guest Lecture,600,621,24,0,Thursday,0,Student Tech Lead,0.5427,337
+ATT-1086,Sports Meet,600,476,24,0,Friday,0,Startup Founder,0.8487,404
+ATT-1087,Webinar,350,306,2,300,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6111,187
+ATT-1088,Sports Meet,180,194,4,0,Wednesday,0,Startup Founder,0.8454,164
+ATT-1089,Hackathon,500,330,2,50,Saturday,1,Student Tech Lead,0.8879,293
+ATT-1090,Cultural Fest,180,146,4,0,Saturday,1,Industry Expert (MNC),0.8767,128
+ATT-1091,Cultural Fest,70,66,3,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.9545,63
+ATT-1092,Cultural Fest,70,62,3,0,Monday,0,Alumni Mentor,0.8387,52
+ATT-1093,Sports Meet,350,373,24,300,Tuesday,0,Industry Expert (MNC),0.933,348
+ATT-1094,Seminar / Guest Lecture,500,336,36,50,Saturday,1,Industry Expert (MNC),0.6726,226
+ATT-1095,Technical Workshop,60,56,6,0,Thursday,0,Student Tech Lead,0.6429,36
+ATT-1096,Sports Meet,60,71,4,100,Sunday,1,Alumni Mentor,0.8451,60
+ATT-1097,Sports Meet,180,114,4,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8246,94
+ATT-1098,Hackathon,180,196,2,100,Sunday,1,Student Tech Lead,0.8316,163
+ATT-1099,Webinar,600,650,36,0,Friday,0,Student Tech Lead,0.4,260
+ATT-1100,Sports Meet,60,42,6,200,Sunday,1,Industry Expert (MNC),0.9762,41
+ATT-1101,Coding Contest,500,540,2,150,Tuesday,0,Alumni Mentor,0.9167,495
+ATT-1102,Hackathon,500,550,3,150,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.9055,498
+ATT-1103,Technical Workshop,60,42,8,50,Monday,0,Student Tech Lead,0.7381,31
+ATT-1104,Hackathon,120,104,8,200,Monday,0,Student Tech Lead,0.8173,85
+ATT-1105,Coding Contest,180,173,12,150,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7225,125
+ATT-1106,Sports Meet,600,411,6,0,Monday,0,Startup Founder,0.8224,338
+ATT-1107,Webinar,600,437,4,150,Tuesday,0,Student Tech Lead,0.5446,238
+ATT-1108,Coding Contest,180,178,8,50,Monday,0,Alumni Mentor,0.8427,150
+ATT-1109,Hackathon,180,209,3,50,Thursday,0,Alumni Mentor,0.8612,180
+ATT-1110,Sports Meet,500,469,6,200,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8827,414
+ATT-1111,Sports Meet,600,473,4,100,Friday,0,Startup Founder,0.9387,444
+ATT-1112,Coding Contest,70,46,8,0,Monday,0,Student Tech Lead,0.6087,28
+ATT-1113,Coding Contest,180,147,12,200,Monday,0,Industry Expert (MNC),0.8639,127
+ATT-1114,Webinar,600,495,8,0,Tuesday,0,Industry Expert (MNC),0.5798,287
+ATT-1115,Hackathon,180,186,3,0,Monday,0,Student Tech Lead,0.7097,132
+ATT-1116,Cultural Fest,60,67,12,200,Friday,0,Student Tech Lead,0.8955,60
+ATT-1117,Coding Contest,120,94,3,0,Friday,0,Startup Founder,0.8085,76
+ATT-1118,Webinar,500,338,24,100,Saturday,1,Student Tech Lead,0.4882,165
+ATT-1119,Technical Workshop,500,342,4,200,Friday,0,Startup Founder,0.848,290
+ATT-1120,Sports Meet,500,425,6,200,Wednesday,0,Student Tech Lead,0.7882,335
+ATT-1121,Cultural Fest,70,63,12,300,Thursday,0,Alumni Mentor,0.9524,60
+ATT-1122,Sports Meet,600,650,8,200,Tuesday,0,Industry Expert (MNC),0.9231,600
+ATT-1123,Cultural Fest,600,387,3,200,Wednesday,0,Industry Expert (MNC),0.9897,383
+ATT-1124,Coding Contest,60,65,8,150,Monday,0,Alumni Mentor,0.8462,55
+ATT-1125,Technical Workshop,180,163,4,100,Saturday,1,Alumni Mentor,0.9448,154
+ATT-1126,Sports Meet,60,68,2,150,Thursday,0,Startup Founder,0.8824,60
+ATT-1127,Sports Meet,60,62,24,200,Saturday,1,Student Tech Lead,0.7742,48
+ATT-1128,Webinar,350,400,2,150,Saturday,1,Alumni Mentor,0.7,280
+ATT-1129,Sports Meet,600,492,6,0,Friday,0,Industry Expert (MNC),0.8882,437
+ATT-1130,Technical Workshop,180,212,24,0,Thursday,0,Academic Professor (IIT/NIT/VTU),0.6934,147
+ATT-1131,Seminar / Guest Lecture,500,444,3,50,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7365,327
+ATT-1132,Sports Meet,350,383,6,50,Thursday,0,Student Tech Lead,0.8042,308
+ATT-1133,Technical Workshop,180,108,36,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.6296,68
+ATT-1134,Technical Workshop,60,36,4,100,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8056,29
+ATT-1135,Cultural Fest,180,205,3,150,Tuesday,0,Student Tech Lead,0.7707,158
+ATT-1136,Technical Workshop,70,58,8,0,Sunday,1,Alumni Mentor,0.7414,43
+ATT-1137,Seminar / Guest Lecture,120,79,4,150,Thursday,0,Academic Professor (IIT/NIT/VTU),0.6582,52
+ATT-1138,Hackathon,70,79,24,0,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8101,64
+ATT-1139,Sports Meet,70,47,6,50,Monday,0,Industry Expert (MNC),0.9362,44
+ATT-1140,Technical Workshop,70,46,6,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8261,38
+ATT-1141,Cultural Fest,350,315,4,50,Thursday,0,Alumni Mentor,0.9873,311
+ATT-1142,Cultural Fest,70,47,3,300,Monday,0,Industry Expert (MNC),0.9787,46
+ATT-1143,Seminar / Guest Lecture,350,300,6,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.65,195
+ATT-1144,Cultural Fest,120,89,36,0,Wednesday,0,Alumni Mentor,0.8539,76
+ATT-1145,Hackathon,500,530,4,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.8755,464
+ATT-1146,Hackathon,500,511,24,0,Sunday,1,Alumni Mentor,0.7828,400
+ATT-1147,Webinar,60,58,4,0,Saturday,1,Student Tech Lead,0.5,29
+ATT-1148,Cultural Fest,60,36,6,0,Wednesday,0,Alumni Mentor,0.8611,31
+ATT-1149,Hackathon,60,54,2,100,Sunday,1,Alumni Mentor,0.9444,51
+ATT-1150,Hackathon,120,102,36,0,Thursday,0,Student Tech Lead,0.6275,64
+ATT-1151,Technical Workshop,120,139,8,50,Monday,0,Academic Professor (IIT/NIT/VTU),0.741,103
+ATT-1152,Technical Workshop,70,50,2,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.68,34
+ATT-1153,Cultural Fest,120,90,3,100,Friday,0,Startup Founder,0.9444,85
+ATT-1154,Technical Workshop,60,63,2,200,Saturday,1,Student Tech Lead,0.746,47
+ATT-1155,Hackathon,120,110,12,200,Wednesday,0,Student Tech Lead,0.7818,86
+ATT-1156,Hackathon,350,342,3,0,Thursday,0,Startup Founder,0.8947,306
+ATT-1157,Coding Contest,60,69,6,0,Monday,0,Alumni Mentor,0.8406,58
+ATT-1158,Seminar / Guest Lecture,120,110,36,300,Saturday,1,Startup Founder,0.7091,78
+ATT-1159,Hackathon,60,61,6,100,Tuesday,0,Student Tech Lead,0.8689,53
+ATT-1160,Webinar,350,400,12,100,Wednesday,0,Industry Expert (MNC),0.58,232
+ATT-1161,Technical Workshop,180,137,2,0,Thursday,0,Student Tech Lead,0.7007,96
+ATT-1162,Coding Contest,60,53,6,200,Sunday,1,Alumni Mentor,0.8868,47
+ATT-1163,Coding Contest,600,630,3,0,Friday,0,Alumni Mentor,0.7508,473
+ATT-1164,Cultural Fest,350,243,6,0,Wednesday,0,Industry Expert (MNC),0.9588,233
+ATT-1165,Hackathon,350,305,2,300,Saturday,1,Student Tech Lead,0.859,262
+ATT-1166,Seminar / Guest Lecture,600,558,8,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.629,351
+ATT-1167,Hackathon,70,68,6,50,Monday,0,Industry Expert (MNC),0.9853,67
+ATT-1168,Hackathon,120,143,2,200,Sunday,1,Startup Founder,0.8392,120
+ATT-1169,Hackathon,350,342,2,200,Monday,0,Academic Professor (IIT/NIT/VTU),0.924,316
+ATT-1170,Sports Meet,350,271,4,100,Wednesday,0,Student Tech Lead,0.797,216
+ATT-1171,Technical Workshop,500,365,2,300,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8384,306
+ATT-1172,Technical Workshop,350,400,3,200,Saturday,1,Alumni Mentor,0.855,342
+ATT-1173,Seminar / Guest Lecture,600,439,6,300,Saturday,1,Alumni Mentor,0.7267,319
+ATT-1174,Webinar,600,443,24,0,Sunday,1,Alumni Mentor,0.5711,253
+ATT-1175,Sports Meet,180,161,4,100,Wednesday,0,Industry Expert (MNC),0.9006,145
+ATT-1176,Hackathon,70,69,36,200,Friday,0,Startup Founder,0.971,67
+ATT-1177,Technical Workshop,120,121,4,300,Tuesday,0,Alumni Mentor,0.8678,105
+ATT-1178,Cultural Fest,70,47,24,0,Thursday,0,Student Tech Lead,0.766,36
+ATT-1179,Webinar,600,367,3,100,Monday,0,Alumni Mentor,0.6676,245
+ATT-1180,Sports Meet,60,45,6,300,Tuesday,0,Industry Expert (MNC),0.9111,41
+ATT-1181,Sports Meet,350,323,2,300,Monday,0,Industry Expert (MNC),0.9876,319
+ATT-1182,Technical Workshop,70,79,36,300,Tuesday,0,Student Tech Lead,0.6203,49
+ATT-1183,Webinar,70,52,12,100,Wednesday,0,Startup Founder,0.5577,29
+ATT-1184,Coding Contest,60,46,2,0,Monday,0,Student Tech Lead,0.6957,32
+ATT-1185,Coding Contest,600,368,4,0,Thursday,0,Startup Founder,0.7962,293
+ATT-1186,Sports Meet,120,107,24,200,Tuesday,0,Industry Expert (MNC),0.8972,96
+ATT-1187,Technical Workshop,70,67,8,50,Monday,0,Industry Expert (MNC),0.9104,61
+ATT-1188,Technical Workshop,60,55,4,0,Friday,0,Alumni Mentor,0.8182,45
+ATT-1189,Coding Contest,70,68,24,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.6765,46
+ATT-1190,Seminar / Guest Lecture,180,193,12,50,Saturday,1,Industry Expert (MNC),0.7927,153
+ATT-1191,Webinar,70,58,4,50,Sunday,1,Startup Founder,0.6207,36
+ATT-1192,Cultural Fest,600,650,3,150,Monday,0,Alumni Mentor,0.8954,582
+ATT-1193,Seminar / Guest Lecture,70,74,12,0,Monday,0,Startup Founder,0.6216,46
+ATT-1194,Cultural Fest,500,414,12,0,Thursday,0,Startup Founder,0.9106,377
+ATT-1195,Coding Contest,180,196,36,150,Friday,0,Student Tech Lead,0.6888,135
+ATT-1196,Cultural Fest,350,259,6,200,Friday,0,Industry Expert (MNC),0.9884,256
+ATT-1197,Technical Workshop,70,61,2,50,Sunday,1,Student Tech Lead,0.7705,47
+ATT-1198,Seminar / Guest Lecture,120,82,4,50,Sunday,1,Alumni Mentor,0.7439,61
+ATT-1199,Webinar,350,221,6,0,Thursday,0,Startup Founder,0.638,141
+ATT-1200,Sports Meet,70,57,2,200,Thursday,0,Alumni Mentor,0.9825,56
+ATT-1201,Sports Meet,60,67,3,100,Saturday,1,Student Tech Lead,0.8806,59
+ATT-1202,Technical Workshop,70,48,2,150,Monday,0,Alumni Mentor,0.8542,41
+ATT-1203,Hackathon,180,183,4,200,Saturday,1,Student Tech Lead,0.8579,157
+ATT-1204,Seminar / Guest Lecture,180,124,2,50,Sunday,1,Industry Expert (MNC),0.8145,101
+ATT-1205,Sports Meet,60,36,4,150,Friday,0,Startup Founder,0.9444,34
+ATT-1206,Cultural Fest,350,274,8,150,Saturday,1,Student Tech Lead,0.8358,229
+ATT-1207,Hackathon,180,148,8,0,Tuesday,0,Student Tech Lead,0.7973,118
+ATT-1208,Cultural Fest,350,382,6,100,Monday,0,Startup Founder,0.9162,350
+ATT-1209,Coding Contest,350,310,3,300,Sunday,1,Alumni Mentor,0.8774,272
+ATT-1210,Cultural Fest,70,50,12,200,Monday,0,Alumni Mentor,0.92,46
+ATT-1211,Technical Workshop,60,37,12,150,Monday,0,Academic Professor (IIT/NIT/VTU),0.7297,27
+ATT-1212,Technical Workshop,70,49,2,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8571,42
+ATT-1213,Hackathon,500,550,6,50,Monday,0,Industry Expert (MNC),0.9091,500
+ATT-1214,Webinar,180,209,2,50,Monday,0,Industry Expert (MNC),0.6555,137
+ATT-1215,Technical Workshop,120,86,8,100,Sunday,1,Student Tech Lead,0.6977,60
+ATT-1216,Hackathon,500,550,3,50,Saturday,1,Alumni Mentor,0.9091,500
+ATT-1217,Coding Contest,60,64,4,0,Friday,0,Student Tech Lead,0.625,40
+ATT-1218,Technical Workshop,120,77,4,200,Tuesday,0,Alumni Mentor,0.8701,67
+ATT-1219,Sports Meet,60,63,6,0,Saturday,1,Startup Founder,0.9206,58
+ATT-1220,Coding Contest,500,401,12,100,Friday,0,Startup Founder,0.9327,374
+ATT-1221,Seminar / Guest Lecture,350,260,24,0,Sunday,1,Alumni Mentor,0.6538,170
+ATT-1222,Hackathon,350,239,36,0,Saturday,1,Industry Expert (MNC),0.9372,224
+ATT-1223,Webinar,120,104,3,100,Friday,0,Industry Expert (MNC),0.6923,72
+ATT-1224,Technical Workshop,120,77,12,50,Friday,0,Industry Expert (MNC),0.8701,67
+ATT-1225,Sports Meet,600,634,8,100,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7082,449
+ATT-1226,Technical Workshop,350,294,2,50,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8435,248
+ATT-1227,Webinar,350,317,4,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5741,182
+ATT-1228,Technical Workshop,500,486,36,50,Thursday,0,Industry Expert (MNC),0.8189,398
+ATT-1229,Sports Meet,60,36,6,200,Saturday,1,Student Tech Lead,0.8611,31
+ATT-1230,Hackathon,350,393,3,0,Thursday,0,Alumni Mentor,0.8117,319
+ATT-1231,Sports Meet,60,68,36,100,Wednesday,0,Student Tech Lead,0.7206,49
+ATT-1232,Sports Meet,60,47,24,0,Thursday,0,Alumni Mentor,0.7447,35
+ATT-1233,Seminar / Guest Lecture,120,80,36,0,Friday,0,Alumni Mentor,0.5875,47
+ATT-1234,Cultural Fest,70,43,6,50,Saturday,1,Student Tech Lead,0.8837,38
+ATT-1235,Coding Contest,600,644,2,300,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8804,567
+ATT-1236,Hackathon,600,588,24,50,Monday,0,Academic Professor (IIT/NIT/VTU),0.8878,522
+ATT-1237,Technical Workshop,70,54,8,100,Monday,0,Industry Expert (MNC),0.8148,44
+ATT-1238,Coding Contest,70,45,8,0,Saturday,1,Industry Expert (MNC),0.6889,31
+ATT-1239,Cultural Fest,120,97,8,0,Sunday,1,Startup Founder,0.8763,85
+ATT-1240,Sports Meet,600,500,24,50,Tuesday,0,Student Tech Lead,0.76,380
+ATT-1241,Technical Workshop,350,339,6,0,Sunday,1,Student Tech Lead,0.6195,210
+ATT-1242,Sports Meet,500,550,12,0,Sunday,1,Startup Founder,0.9036,497
+ATT-1243,Hackathon,180,136,12,0,Sunday,1,Alumni Mentor,0.8603,117
+ATT-1244,Webinar,600,395,36,200,Tuesday,0,Student Tech Lead,0.4,158
+ATT-1245,Hackathon,500,532,24,200,Tuesday,0,Student Tech Lead,0.8064,429
+ATT-1246,Hackathon,70,42,2,50,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9048,38
+ATT-1247,Seminar / Guest Lecture,350,346,3,200,Sunday,1,Alumni Mentor,0.6936,240
+ATT-1248,Seminar / Guest Lecture,600,400,24,150,Friday,0,Academic Professor (IIT/NIT/VTU),0.6875,275
+ATT-1249,Hackathon,180,172,12,0,Thursday,0,Student Tech Lead,0.6977,120
+ATT-1250,Webinar,500,510,24,200,Saturday,1,Academic Professor (IIT/NIT/VTU),0.5412,276
+ATT-1251,Webinar,60,58,3,0,Monday,0,Industry Expert (MNC),0.5517,32
+ATT-1252,Webinar,350,315,3,200,Friday,0,Alumni Mentor,0.6603,208
+ATT-1253,Webinar,60,43,8,300,Saturday,1,Alumni Mentor,0.5814,25
+ATT-1254,Technical Workshop,70,82,36,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.6098,50
+ATT-1255,Cultural Fest,180,192,24,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8177,157
+ATT-1256,Sports Meet,120,72,24,200,Wednesday,0,Startup Founder,0.8472,61
+ATT-1257,Cultural Fest,60,66,2,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7424,49
+ATT-1258,Seminar / Guest Lecture,120,142,24,0,Tuesday,0,Student Tech Lead,0.5493,78
+ATT-1259,Hackathon,350,378,24,300,Saturday,1,Industry Expert (MNC),0.9259,350
+ATT-1260,Sports Meet,180,163,4,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8957,146
+ATT-1261,Cultural Fest,70,68,4,150,Monday,0,Industry Expert (MNC),0.9853,67
+ATT-1262,Sports Meet,120,78,4,50,Sunday,1,Startup Founder,0.8974,70
+ATT-1263,Technical Workshop,180,184,4,0,Monday,0,Student Tech Lead,0.6848,126
+ATT-1264,Cultural Fest,60,42,4,100,Saturday,1,Academic Professor (IIT/NIT/VTU),0.9286,39
+ATT-1265,Sports Meet,70,72,6,150,Wednesday,0,Startup Founder,0.9306,67
+ATT-1266,Seminar / Guest Lecture,500,488,8,0,Monday,0,Startup Founder,0.6127,299
+ATT-1267,Sports Meet,350,400,3,0,Sunday,1,Alumni Mentor,0.8675,347
+ATT-1268,Seminar / Guest Lecture,70,80,3,100,Monday,0,Academic Professor (IIT/NIT/VTU),0.75,60
+ATT-1269,Hackathon,180,152,36,300,Monday,0,Industry Expert (MNC),0.9474,144
+ATT-1270,Hackathon,500,542,24,50,Thursday,0,Alumni Mentor,0.9225,500
+ATT-1271,Hackathon,120,117,4,200,Monday,0,Student Tech Lead,0.8376,98
+ATT-1272,Seminar / Guest Lecture,120,125,2,0,Thursday,0,Student Tech Lead,0.592,74
+ATT-1273,Technical Workshop,70,63,2,150,Friday,0,Industry Expert (MNC),0.9048,57
+ATT-1274,Seminar / Guest Lecture,60,43,2,50,Tuesday,0,Startup Founder,0.7442,32
+ATT-1275,Sports Meet,500,359,8,50,Tuesday,0,Alumni Mentor,0.8914,320
+ATT-1276,Sports Meet,120,140,36,100,Thursday,0,Student Tech Lead,0.7714,108
+ATT-1277,Hackathon,120,141,6,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8511,120
+ATT-1278,Coding Contest,120,103,6,200,Tuesday,0,Alumni Mentor,0.9417,97
+ATT-1279,Cultural Fest,180,175,8,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8743,153
+ATT-1280,Coding Contest,120,136,3,100,Wednesday,0,Startup Founder,0.8824,120
+ATT-1281,Coding Contest,120,131,24,50,Friday,0,Student Tech Lead,0.6641,87
+ATT-1282,Seminar / Guest Lecture,180,154,3,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.5714,88
+ATT-1283,Hackathon,120,98,3,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7959,78
+ATT-1284,Seminar / Guest Lecture,500,470,12,0,Monday,0,Alumni Mentor,0.617,290
+ATT-1285,Seminar / Guest Lecture,70,67,3,100,Friday,0,Academic Professor (IIT/NIT/VTU),0.7164,48
+ATT-1286,Seminar / Guest Lecture,500,504,3,150,Friday,0,Alumni Mentor,0.7758,391
+ATT-1287,Cultural Fest,120,75,12,0,Sunday,1,Startup Founder,0.8933,67
+ATT-1288,Seminar / Guest Lecture,180,172,3,100,Monday,0,Startup Founder,0.7907,136
+ATT-1289,Coding Contest,180,177,2,50,Tuesday,0,Industry Expert (MNC),0.9887,175
+ATT-1290,Cultural Fest,120,138,24,0,Tuesday,0,Student Tech Lead,0.6594,91
+ATT-1291,Technical Workshop,120,78,2,0,Saturday,1,Alumni Mentor,0.7821,61
+ATT-1292,Seminar / Guest Lecture,120,112,12,100,Sunday,1,Industry Expert (MNC),0.6518,73
+ATT-1293,Seminar / Guest Lecture,180,183,2,100,Friday,0,Academic Professor (IIT/NIT/VTU),0.6612,121
+ATT-1294,Technical Workshop,600,377,3,0,Wednesday,0,Startup Founder,0.8011,302
+ATT-1295,Technical Workshop,70,51,12,300,Monday,0,Alumni Mentor,0.8431,43
+ATT-1296,Webinar,120,90,2,200,Sunday,1,Industry Expert (MNC),0.7111,64
+ATT-1297,Webinar,60,45,2,50,Monday,0,Industry Expert (MNC),0.6444,29
+ATT-1298,Cultural Fest,120,105,4,0,Saturday,1,Student Tech Lead,0.7238,76
+ATT-1299,Hackathon,120,135,4,300,Sunday,1,Student Tech Lead,0.8889,120
+ATT-1300,Cultural Fest,500,498,6,150,Monday,0,Alumni Mentor,0.9558,476
+ATT-1301,Seminar / Guest Lecture,120,90,36,0,Sunday,1,Industry Expert (MNC),0.6333,57
+ATT-1302,Coding Contest,600,610,6,200,Sunday,1,Startup Founder,0.9344,570
+ATT-1303,Technical Workshop,180,158,6,0,Monday,0,Startup Founder,0.7405,117
+ATT-1304,Seminar / Guest Lecture,70,71,12,300,Sunday,1,Academic Professor (IIT/NIT/VTU),0.662,47
+ATT-1305,Sports Meet,70,80,3,0,Sunday,1,Startup Founder,0.825,66
+ATT-1306,Coding Contest,350,268,24,0,Tuesday,0,Industry Expert (MNC),0.8134,218
+ATT-1307,Hackathon,500,550,3,0,Wednesday,0,Alumni Mentor,0.8382,461
+ATT-1308,Cultural Fest,70,61,2,100,Wednesday,0,Student Tech Lead,0.8033,49
+ATT-1309,Seminar / Guest Lecture,60,43,3,50,Friday,0,Alumni Mentor,0.7442,32
+ATT-1310,Seminar / Guest Lecture,60,37,8,50,Thursday,0,Industry Expert (MNC),0.7838,29
+ATT-1311,Cultural Fest,500,420,6,50,Thursday,0,Startup Founder,0.9405,395
+ATT-1312,Cultural Fest,350,345,3,200,Thursday,0,Industry Expert (MNC),0.9884,341
+ATT-1313,Technical Workshop,70,53,2,0,Monday,0,Student Tech Lead,0.6792,36
+ATT-1314,Hackathon,350,231,24,100,Saturday,1,Alumni Mentor,0.987,228
+ATT-1315,Sports Meet,600,421,8,100,Saturday,1,Startup Founder,0.9145,385
+ATT-1316,Sports Meet,350,315,2,0,Wednesday,0,Startup Founder,0.8794,277
+ATT-1317,Sports Meet,350,245,8,300,Thursday,0,Startup Founder,0.8449,207
+ATT-1318,Seminar / Guest Lecture,180,154,2,200,Tuesday,0,Alumni Mentor,0.7532,116
+ATT-1319,Technical Workshop,70,66,3,0,Wednesday,0,Industry Expert (MNC),0.8636,57
+ATT-1320,Cultural Fest,600,650,36,0,Tuesday,0,Industry Expert (MNC),0.9031,587
+ATT-1321,Coding Contest,500,350,6,150,Wednesday,0,Student Tech Lead,0.8029,281
+ATT-1322,Seminar / Guest Lecture,600,624,12,100,Saturday,1,Alumni Mentor,0.6875,429
+ATT-1323,Coding Contest,120,105,36,50,Saturday,1,Academic Professor (IIT/NIT/VTU),0.8,84
+ATT-1324,Seminar / Guest Lecture,350,354,36,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.5339,189
+ATT-1325,Sports Meet,500,497,4,100,Monday,0,Startup Founder,0.9598,477
+ATT-1326,Hackathon,350,366,24,50,Saturday,1,Startup Founder,0.9563,350
+ATT-1327,Hackathon,180,205,3,50,Saturday,1,Student Tech Lead,0.7756,159
+ATT-1328,Coding Contest,70,66,12,50,Wednesday,0,Alumni Mentor,0.8485,56
+ATT-1329,Seminar / Guest Lecture,120,122,2,150,Tuesday,0,Student Tech Lead,0.6885,84
+ATT-1330,Webinar,180,212,12,50,Friday,0,Industry Expert (MNC),0.6038,128
+ATT-1331,Cultural Fest,500,456,36,200,Tuesday,0,Startup Founder,0.9693,442
+ATT-1332,Hackathon,120,73,8,0,Thursday,0,Academic Professor (IIT/NIT/VTU),0.8356,61
+ATT-1333,Technical Workshop,70,54,3,0,Wednesday,0,Alumni Mentor,0.7037,38
+ATT-1334,Technical Workshop,60,64,4,50,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.8281,53
+ATT-1335,Coding Contest,500,342,4,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7515,257
+ATT-1336,Technical Workshop,120,89,2,100,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.764,68
+ATT-1337,Sports Meet,500,550,24,100,Thursday,0,Industry Expert (MNC),0.9091,500
+ATT-1338,Hackathon,350,239,12,300,Thursday,0,Student Tech Lead,0.8033,192
+ATT-1339,Webinar,70,50,4,100,Wednesday,0,Student Tech Lead,0.54,27
+ATT-1340,Sports Meet,180,118,4,100,Friday,0,Alumni Mentor,0.9407,111
+ATT-1341,Coding Contest,180,158,12,150,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7468,118
+ATT-1342,Cultural Fest,180,117,2,300,Monday,0,Alumni Mentor,0.9829,115
+ATT-1343,Hackathon,350,288,6,150,Wednesday,0,Student Tech Lead,0.7674,221
+ATT-1344,Seminar / Guest Lecture,60,60,24,0,Sunday,1,Alumni Mentor,0.5333,32
+ATT-1345,Cultural Fest,600,390,36,300,Sunday,1,Industry Expert (MNC),0.9897,386
+ATT-1346,Technical Workshop,120,112,3,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.9286,104
+ATT-1347,Sports Meet,120,120,2,0,Sunday,1,Student Tech Lead,0.7417,89
+ATT-1348,Hackathon,350,397,36,0,Tuesday,0,Startup Founder,0.8413,334
+ATT-1349,Sports Meet,600,618,8,200,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8592,531
+ATT-1350,Coding Contest,500,345,3,0,Tuesday,0,Industry Expert (MNC),0.8261,285
+ATT-1351,Technical Workshop,350,309,6,0,Monday,0,Industry Expert (MNC),0.835,258
+ATT-1352,Technical Workshop,60,65,24,100,Wednesday,0,Startup Founder,0.7692,50
+ATT-1353,Webinar,600,605,8,300,Friday,0,Student Tech Lead,0.5488,332
+ATT-1354,Cultural Fest,70,76,2,0,Saturday,1,Startup Founder,0.8684,66
+ATT-1355,Sports Meet,70,54,6,100,Tuesday,0,Alumni Mentor,0.8519,46
+ATT-1356,Cultural Fest,120,122,8,100,Saturday,1,Alumni Mentor,0.918,112
+ATT-1357,Technical Workshop,180,138,24,0,Thursday,0,Industry Expert (MNC),0.7754,107
+ATT-1358,Coding Contest,120,141,36,0,Monday,0,Academic Professor (IIT/NIT/VTU),0.7234,102
+ATT-1359,Cultural Fest,500,407,8,0,Thursday,0,Startup Founder,0.9017,367
+ATT-1360,Seminar / Guest Lecture,500,352,24,150,Friday,0,Industry Expert (MNC),0.7244,255
+ATT-1361,Hackathon,120,92,12,100,Saturday,1,Startup Founder,0.9891,91
+ATT-1362,Cultural Fest,60,57,36,100,Sunday,1,Alumni Mentor,0.9649,55
+ATT-1363,Hackathon,350,333,8,0,Saturday,1,Academic Professor (IIT/NIT/VTU),0.7838,261
+ATT-1364,Webinar,180,133,2,0,Monday,0,Startup Founder,0.5489,73
+ATT-1365,Sports Meet,60,71,36,50,Thursday,0,Startup Founder,0.8451,60
+ATT-1366,Hackathon,60,69,24,300,Tuesday,0,Alumni Mentor,0.8696,60
+ATT-1367,Technical Workshop,350,302,3,0,Wednesday,0,Industry Expert (MNC),0.7748,234
+ATT-1368,Technical Workshop,70,57,3,200,Wednesday,0,Alumni Mentor,0.8947,51
+ATT-1369,Sports Meet,350,313,6,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.754,236
+ATT-1370,Sports Meet,70,43,6,0,Thursday,0,Student Tech Lead,0.6744,29
+ATT-1371,Sports Meet,60,68,2,300,Tuesday,0,Startup Founder,0.8824,60
+ATT-1372,Coding Contest,600,538,12,0,Monday,0,Student Tech Lead,0.6803,366
+ATT-1373,Webinar,70,56,36,150,Friday,0,Academic Professor (IIT/NIT/VTU),0.6071,34
+ATT-1374,Webinar,60,67,24,200,Thursday,0,Alumni Mentor,0.5373,36
+ATT-1375,Coding Contest,60,53,8,0,Tuesday,0,Industry Expert (MNC),0.8302,44
+ATT-1376,Technical Workshop,70,58,8,300,Sunday,1,Academic Professor (IIT/NIT/VTU),0.7586,44
+ATT-1377,Seminar / Guest Lecture,60,55,4,50,Sunday,1,Industry Expert (MNC),0.7818,43
+ATT-1378,Coding Contest,350,324,24,150,Wednesday,0,Industry Expert (MNC),0.9321,302
+ATT-1379,Technical Workshop,350,216,8,200,Thursday,0,Industry Expert (MNC),0.8194,177
+ATT-1380,Webinar,60,69,6,150,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.6087,42
+ATT-1381,Sports Meet,60,68,36,0,Tuesday,0,Student Tech Lead,0.6324,43
+ATT-1382,Technical Workshop,120,138,24,150,Monday,0,Student Tech Lead,0.6304,87
+ATT-1383,Coding Contest,180,119,8,200,Tuesday,0,Industry Expert (MNC),0.8487,101
+ATT-1384,Seminar / Guest Lecture,180,110,8,300,Thursday,0,Startup Founder,0.7273,80
+ATT-1385,Technical Workshop,60,66,6,150,Sunday,1,Student Tech Lead,0.7273,48
+ATT-1386,Coding Contest,180,183,24,300,Monday,0,Alumni Mentor,0.7705,141
+ATT-1387,Cultural Fest,500,335,4,0,Thursday,0,Alumni Mentor,0.791,265
+ATT-1388,Seminar / Guest Lecture,70,51,24,0,Wednesday,0,Startup Founder,0.5882,30
+ATT-1389,Coding Contest,60,56,24,200,Tuesday,0,Student Tech Lead,0.7321,41
+ATT-1390,Sports Meet,70,47,2,0,Sunday,1,Industry Expert (MNC),0.8936,42
+ATT-1391,Hackathon,120,119,12,50,Monday,0,Student Tech Lead,0.8235,98
+ATT-1392,Coding Contest,180,116,3,200,Thursday,0,Industry Expert (MNC),0.9828,114
+ATT-1393,Coding Contest,70,60,12,300,Thursday,0,Startup Founder,0.8333,50
+ATT-1394,Coding Contest,120,94,6,150,Sunday,1,Academic Professor (IIT/NIT/VTU),0.883,83
+ATT-1395,Coding Contest,350,358,2,50,Monday,0,Alumni Mentor,0.8799,315
+ATT-1396,Hackathon,70,50,6,50,Sunday,1,Student Tech Lead,0.84,42
+ATT-1397,Seminar / Guest Lecture,500,509,4,0,Sunday,1,Startup Founder,0.6365,324
+ATT-1398,Technical Workshop,60,57,2,50,Thursday,0,Academic Professor (IIT/NIT/VTU),0.7719,44
+ATT-1399,Seminar / Guest Lecture,600,498,2,50,Monday,0,Student Tech Lead,0.7249,361
+ATT-1400,Cultural Fest,60,59,6,100,Tuesday,0,Startup Founder,0.9831,58
+ATT-1401,Coding Contest,60,63,8,0,Saturday,1,Student Tech Lead,0.7302,46
+ATT-1402,Webinar,120,87,8,300,Sunday,1,Student Tech Lead,0.4713,41
+ATT-1403,Technical Workshop,120,128,24,300,Saturday,1,Alumni Mentor,0.8516,109
+ATT-1404,Webinar,60,66,24,200,Friday,0,Academic Professor (IIT/NIT/VTU),0.5152,34
+ATT-1405,Coding Contest,180,158,8,0,Thursday,0,Alumni Mentor,0.7658,121
+ATT-1406,Technical Workshop,120,127,8,0,Sunday,1,Startup Founder,0.7165,91
+ATT-1407,Seminar / Guest Lecture,120,91,24,0,Friday,0,Student Tech Lead,0.5495,50
+ATT-1408,Sports Meet,600,564,2,0,Sunday,1,Academic Professor (IIT/NIT/VTU),0.8351,471
+ATT-1409,Seminar / Guest Lecture,600,366,4,100,Wednesday,0,Alumni Mentor,0.7896,289
+ATT-1410,Seminar / Guest Lecture,180,170,6,100,Saturday,1,Industry Expert (MNC),0.7765,132
+ATT-1411,Technical Workshop,120,84,12,0,Friday,0,Alumni Mentor,0.7024,59
+ATT-1412,Webinar,180,123,6,200,Tuesday,0,Startup Founder,0.6098,75
+ATT-1413,Coding Contest,500,355,6,0,Monday,0,Industry Expert (MNC),0.8113,288
+ATT-1414,Seminar / Guest Lecture,60,71,6,0,Friday,0,Academic Professor (IIT/NIT/VTU),0.6479,46
+ATT-1415,Technical Workshop,500,480,12,150,Sunday,1,Industry Expert (MNC),0.8333,400
+ATT-1416,Cultural Fest,60,47,3,0,Friday,0,Startup Founder,0.8723,41
+ATT-1417,Seminar / Guest Lecture,600,650,24,0,Sunday,1,Alumni Mentor,0.6215,404
+ATT-1418,Webinar,120,105,24,200,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.5714,60
+ATT-1419,Seminar / Guest Lecture,350,271,4,50,Monday,0,Industry Expert (MNC),0.8598,233
+ATT-1420,Technical Workshop,350,374,12,150,Tuesday,0,Student Tech Lead,0.7406,277
+ATT-1421,Sports Meet,120,74,24,300,Tuesday,0,Student Tech Lead,0.7297,54
+ATT-1422,Sports Meet,60,71,6,150,Monday,0,Student Tech Lead,0.7606,54
+ATT-1423,Sports Meet,350,387,24,150,Saturday,1,Industry Expert (MNC),0.9044,350
+ATT-1424,Cultural Fest,500,358,36,50,Friday,0,Academic Professor (IIT/NIT/VTU),0.9078,325
+ATT-1425,Coding Contest,120,88,12,0,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.6477,57
+ATT-1426,Sports Meet,70,56,24,50,Thursday,0,Industry Expert (MNC),0.9821,55
+ATT-1427,Coding Contest,60,52,36,150,Wednesday,0,Startup Founder,0.7885,41
+ATT-1428,Webinar,70,70,6,300,Friday,0,Alumni Mentor,0.6571,46
+ATT-1429,Sports Meet,70,56,8,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8214,46
+ATT-1430,Coding Contest,70,79,36,200,Friday,0,Startup Founder,0.8734,69
+ATT-1431,Cultural Fest,60,63,3,100,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.8889,56
+ATT-1432,Technical Workshop,70,43,2,300,Sunday,1,Alumni Mentor,0.814,35
+ATT-1433,Hackathon,60,40,24,100,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.875,35
+ATT-1434,Seminar / Guest Lecture,60,58,12,150,Wednesday,0,Student Tech Lead,0.5862,34
+ATT-1435,Sports Meet,60,58,12,100,Monday,0,Alumni Mentor,0.8276,48
+ATT-1436,Webinar,180,186,4,200,Saturday,1,Startup Founder,0.6022,112
+ATT-1437,Coding Contest,600,573,3,0,Friday,0,Industry Expert (MNC),0.815,467
+ATT-1438,Cultural Fest,120,92,4,150,Thursday,0,Student Tech Lead,0.8804,81
+ATT-1439,Webinar,60,37,8,100,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.4865,18
+ATT-1440,Coding Contest,600,474,8,50,Thursday,0,Alumni Mentor,0.8249,391
+ATT-1441,Hackathon,70,53,6,100,Monday,0,Student Tech Lead,0.8491,45
+ATT-1442,Seminar / Guest Lecture,120,107,3,50,Tuesday,0,Academic Professor (IIT/NIT/VTU),0.7103,76
+ATT-1443,Hackathon,70,80,8,150,Wednesday,0,Industry Expert (MNC),0.875,70
+ATT-1444,Hackathon,350,399,4,0,Sunday,1,Student Tech Lead,0.7544,301
+ATT-1445,Coding Contest,350,384,6,0,Sunday,1,Alumni Mentor,0.8281,318
+ATT-1446,Coding Contest,180,197,36,150,Saturday,1,Startup Founder,0.8477,167
+ATT-1447,Seminar / Guest Lecture,60,53,3,100,Saturday,1,Alumni Mentor,0.7358,39
+ATT-1448,Seminar / Guest Lecture,500,523,3,50,Saturday,1,Industry Expert (MNC),0.7916,414
+ATT-1449,Hackathon,500,400,12,0,Monday,0,Student Tech Lead,0.675,270
+ATT-1450,Sports Meet,600,396,12,0,Monday,0,Alumni Mentor,0.7652,303
+ATT-1451,Sports Meet,600,598,12,0,Friday,0,Student Tech Lead,0.6639,397
+ATT-1452,Sports Meet,500,412,6,0,Monday,0,Student Tech Lead,0.7063,291
+ATT-1453,Hackathon,500,445,8,100,Tuesday,0,Startup Founder,0.9798,436
+ATT-1454,Hackathon,70,42,3,150,Saturday,1,Startup Founder,0.9762,41
+ATT-1455,Technical Workshop,180,112,6,200,Friday,0,Startup Founder,0.8571,96
+ATT-1456,Sports Meet,350,347,12,100,Tuesday,0,Student Tech Lead,0.6859,238
+ATT-1457,Hackathon,120,107,6,50,Sunday,1,Alumni Mentor,0.9533,102
+ATT-1458,Coding Contest,180,211,3,0,Wednesday,0,Industry Expert (MNC),0.8152,172
+ATT-1459,Webinar,600,449,24,100,Wednesday,0,Academic Professor (IIT/NIT/VTU),0.5301,238
+ATT-1460,Seminar / Guest Lecture,500,511,12,200,Monday,0,Alumni Mentor,0.728,372
+ATT-1461,Webinar,180,182,36,150,Sunday,1,Alumni Mentor,0.6154,112
+ATT-1462,Hackathon,600,637,24,0,Sunday,1,Student Tech Lead,0.7802,497
+ATT-1463,Seminar / Guest Lecture,500,427,24,100,Wednesday,0,Alumni Mentor,0.7166,306
+ATT-1464,Cultural Fest,500,392,12,200,Tuesday,0,Industry Expert (MNC),0.9898,388
+ATT-1465,Cultural Fest,70,74,4,150,Friday,0,Startup Founder,0.9459,70
+ATT-1466,Coding Contest,120,129,2,200,Tuesday,0,Industry Expert (MNC),0.9302,120
+ATT-1467,Technical Workshop,600,382,12,50,Saturday,1,Student Tech Lead,0.7225,276
+ATT-1468,Coding Contest,70,54,24,300,Tuesday,0,Startup Founder,0.8519,46
+ATT-1469,Hackathon,120,124,24,0,Wednesday,0,Student Tech Lead,0.7419,92
+ATT-1470,Technical Workshop,600,644,3,150,Friday,0,Alumni Mentor,0.8571,552
+ATT-1471,Technical Workshop,70,68,8,0,Wednesday,0,Startup Founder,0.7059,48
+ATT-1472,Sports Meet,60,40,24,200,Sunday,1,Alumni Mentor,0.85,34
+ATT-1473,Sports Meet,120,108,3,0,Sunday,1,Industry Expert (MNC),0.8889,96
+ATT-1474,Technical Workshop,60,64,4,0,Saturday,1,Student Tech Lead,0.6094,39
+ATT-1475,Hackathon,600,513,8,300,Friday,0,Academic Professor (IIT/NIT/VTU),0.8889,456
+ATT-1476,Cultural Fest,70,61,8,200,Monday,0,Student Tech Lead,0.8033,49
+ATT-1477,Seminar / Guest Lecture,180,138,6,100,Monday,0,Student Tech Lead,0.6667,92
+ATT-1478,Coding Contest,70,81,2,100,Thursday,0,Alumni Mentor,0.8642,70
+ATT-1479,Webinar,350,331,3,100,Saturday,1,Startup Founder,0.716,237
+ATT-1480,Cultural Fest,120,95,3,200,Thursday,0,Academic Professor (IIT/NIT/VTU),0.9158,87
+ATT-1481,Webinar,500,362,3,150,Monday,0,Startup Founder,0.6961,252
+ATT-1482,Technical Workshop,70,73,36,150,Thursday,0,Student Tech Lead,0.6712,49
+ATT-1483,Technical Workshop,600,626,8,100,Thursday,0,Academic Professor (IIT/NIT/VTU),0.754,472
+ATT-1484,Sports Meet,350,266,24,300,Friday,0,Industry Expert (MNC),0.8835,235
+ATT-1485,Hackathon,600,472,36,150,Friday,0,Alumni Mentor,0.9237,436
+ATT-1486,Sports Meet,180,183,3,0,Friday,0,Alumni Mentor,0.7814,143
+ATT-1487,Cultural Fest,70,73,2,0,Sunday,1,Student Tech Lead,0.8082,59
+ATT-1488,Technical Workshop,60,53,36,0,Thursday,0,Student Tech Lead,0.6415,34
+ATT-1489,Sports Meet,600,466,24,100,Friday,0,Industry Expert (MNC),0.8627,402
+ATT-1490,Sports Meet,120,112,12,150,Friday,0,Academic Professor (IIT/NIT/VTU),0.8036,90
+ATT-1491,Hackathon,70,81,6,300,Wednesday,0,Student Tech Lead,0.7901,64
+ATT-1492,Cultural Fest,180,125,12,200,Tuesday,0,Startup Founder,0.984,123
+ATT-1493,Sports Meet,600,424,2,50,Thursday,0,Alumni Mentor,0.7877,334
+ATT-1494,Technical Workshop,120,110,6,0,Saturday,1,Industry Expert (MNC),0.8364,92
+ATT-1495,Seminar / Guest Lecture,60,38,36,150,Monday,0,Startup Founder,0.6579,25
+ATT-1496,Seminar / Guest Lecture,500,546,6,50,Monday,0,Academic Professor (IIT/NIT/VTU),0.674,368
+ATT-1497,Webinar,180,190,8,50,Friday,0,Student Tech Lead,0.5579,106
+ATT-1498,Sports Meet,500,330,3,150,Tuesday,0,Startup Founder,0.9091,300
+ATT-1499,Hackathon,120,81,8,150,Tuesday,0,Industry Expert (MNC),0.9383,76
+ATT-1500,Cultural Fest,120,120,8,300,Friday,0,Student Tech Lead,0.8333,100

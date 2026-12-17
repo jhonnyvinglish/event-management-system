@@ -1,7 +1,7 @@
 # Codebase Architecture Map
 
 ## Directory Structure
-- `backend/` — FastAPI app, SQLite schema/seeding, pricing engine, UPI order/verify flow, QR tickets, notifications, and ML inference wrapper.
+- `backend/` — FastAPI app, SQLite schema/seeding, Cloud Firestore Enterprise dual-write sync (`firebase_service.py`), pricing engine, UPI order/verify flow, QR tickets, notifications, and ML inference wrapper.
 - `static/` — Single-page UI (`index.html`), Warm Limestone Folio stylesheet (`css/style.css`), and SPA client controller (`js/app.js`).
 - `ml/` — Training scripts, vectorized NumPy neural nets, and serialized model JSON weights (`saved_models/`).
 - `dataset/` — Seed CSV datasets for events, students, feedback, and historical attendance.

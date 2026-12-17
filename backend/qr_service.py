@@ -26,10 +26,15 @@ except ImportError:
     QR_LIBRARY_AVAILABLE = False
 
 def generate_ticket_token(event_id: str, usn: str, reg_id: str) -> str:
-    """Generates an HMAC-signed security token for the digital ticket."""
+    """Generates an HMAC-signed security token for the digital ticket.
+    
+    Uses full 32-char (128-bit) HMAC-SHA256 for collision resistance.
+    Format: TICKET:{event_id}:{usn}:{reg_id}:{token_hash}
+    """
     secret = get_or_create_auth_secret().encode("utf-8")
     raw = f"{event_id}|{usn}|{reg_id}".encode("utf-8")
-    token_hash = hmac.new(secret, raw, hashlib.sha256).hexdigest()[:12].upper()
+    # Use full 32-char (128-bit) HMAC instead of truncated 12-char (48-bit)
+    token_hash = hmac.new(secret, raw, hashlib.sha256).hexdigest()[:32].upper()
     return f"TICKET:{event_id}:{usn}:{reg_id}:{token_hash}"
 
 def generate_qr_data_uri(content_string: str) -> str:
@@ -85,15 +90,45 @@ def verify_and_checkin(cursor, conn, qr_token: str):
             "message": "Invalid QR Code! Empty ticket token submitted."
         }
     
-    # Query registration by token or reg_id
+    # Verify token format: TICKET:{event_id}:{usn}:{reg_id}:{token_hash}
+    if not token_str.startswith("TICKET:"):
+        return {
+            "success": False,
+            "status": "INVALID",
+            "message": "Invalid QR Code format! Expected TICKET: prefix."
+        }
+    
+    parts = token_str.split(":")
+    if len(parts) != 5:
+        return {
+            "success": False,
+            "status": "INVALID",
+            "message": "Invalid QR Code format! Expected TICKET:event_id:usn:reg_id:hash"
+        }
+    
+    _, event_id, usn, reg_id, token_hash = parts
+    
+    # Verify HMAC
+    secret = get_or_create_auth_secret().encode("utf-8")
+    raw = f"{event_id}|{usn}|{reg_id}".encode("utf-8")
+    expected_hash = hmac.new(secret, raw, hashlib.sha256).hexdigest()[:32].upper()
+    
+    if not hmac.compare_digest(token_hash, expected_hash):
+        return {
+            "success": False,
+            "status": "INVALID",
+            "message": "Invalid QR Code! HMAC verification failed."
+        }
+    
+    # Query registration by verified token only (no reg_id fallback)
     cursor.execute("""
     SELECT r.*, e.title as event_title, e.date as event_date, e.venue as event_venue,
            u.name as student_name, u.department as student_dept, u.year as student_year
     FROM registrations r
     JOIN events e ON r.event_id = e.event_id
     JOIN users u ON r.usn = u.usn
-    WHERE r.qr_token = ? OR r.reg_id = ?
-    """, (token_str, token_str))
+    WHERE r.qr_token = ?
+    """, (token_str,))
     
     row = cursor.fetchone()
     if not row:
@@ -105,6 +140,15 @@ def verify_and_checkin(cursor, conn, qr_token: str):
     
     reg_dict = dict(row)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    pay_status = (reg_dict.get("payment_status") or "").strip().lower()
+    if pay_status in ("refunded", "failed", "pending", "authorized", "cancelled"):
+        return {
+            "success": False,
+            "status": "PAYMENT_INVALID",
+            "message": f"Ticket cannot be checked in because payment status is '{reg_dict.get('payment_status')}'.",
+            "data": reg_dict,
+        }
 
     if reg_dict["attended"] == 1:
         return {

@@ -264,7 +264,7 @@ textarea {
   overflow: hidden;
 }
 
-/* Navigation Tabs */
+/* Navigation Sidebar & Tabs */
 .nav-tab {
   color: var(--text-secondary);
   border: 1px solid transparent;
@@ -272,15 +272,55 @@ textarea {
 }
 
 .nav-tab.active {
-  background-color: var(--surface-base);
+  background-color: var(--surface-subtle);
   color: var(--text-primary) !important;
-  border-color: var(--border-hairline);
+  border-color: rgba(22, 24, 29, 0.16);
   font-weight: 600;
 }
 
+.nav-tab.active svg {
+  color: var(--accent-primary);
+}
+
 .nav-tab:not(.active):hover {
-  background-color: var(--surface-subtle);
+  background-color: rgba(234, 228, 215, 0.65);
   color: var(--text-primary);
+}
+
+@media (min-width: 1024px) {
+  #main-nav-bar.sidebar-collapsed {
+    width: 72px;
+  }
+
+  #main-nav-bar.sidebar-collapsed .sidebar-label {
+    display: none;
+  }
+
+  #main-nav-bar.sidebar-collapsed .nav-tab,
+  #main-nav-bar.sidebar-collapsed #sidebar-collapse-btn {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #main-nav-bar.sidebar-collapsed #sidebar-collapse-icon {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes tabPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-panel-enter {
+  animation: tabPanelEnter 180ms var(--ease-folio) both;
 }
 
 /* Custom Warm Limestone Scrollbar */
@@ -317,6 +357,7 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .landing-enter,
   .landing-enter-delayed,
+  .tab-panel-enter,
   .scan-laser,
   .animate-spin {
     animation: none !important;

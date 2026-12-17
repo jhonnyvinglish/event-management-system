@@ -4,7 +4,7 @@
 Full-stack campus event discovery, registration, standard fixed fee ticketing, simulated UPI QR checkout, door QR attendance verification, faculty analytics, neural turnout prediction, feedback sentiment classification, and System Usability Scale (SUS) portal for the Department of Computer Science & Engineering (KLS VDIT Haliyal).
 
 ## Core Architecture
-- **Backend:** FastAPI + SQLite (`backend/app.py`, `backend/database.py`)
+- **Backend:** FastAPI + SQLite (`backend/app.py`, `backend/database.py`) + Cloud Firestore Enterprise Dual-Write Sync (`backend/firebase_service.py`, `firebase.json`, `firestore.rules`, `firestore.indexes.json`)
 - **Frontend:** Vanilla JS SPA (`static/index.html`, `static/js/app.js`, `static/css/style.css`) with Tailwind CSS CDN, Chart.js, and `html5-qrcode`
 - **Services:** `backend/ai_service.py`, `backend/qr_service.py`, `backend/pricing_engine.py`, `backend/upi_service.py`, `backend/notification_service.py`, `backend/export_service.py`
 - **ML Assets:** NumPy MLP neural models & weights under `ml/saved_models/` seeded from CSV datasets in `dataset/`

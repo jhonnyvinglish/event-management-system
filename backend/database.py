@@ -10,8 +10,15 @@ import csv
 import json
 import secrets
 import threading
+import bcrypt
 from typing import Optional
 from datetime import datetime, timedelta
+
+from .firebase_service import (
+    sync_document as _fb_sync_document,
+    sync_sqlite_query_to_firestore as _fb_sync_query,
+    trigger_async_backfill as _fb_trigger_async_backfill,
+)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "backend", "event_system.db")
@@ -302,11 +309,13 @@ def compute_realtime_event_status(
       - Ongoing:   start_dt <= now < start_dt + duration_hours (started and duration still active)
       - Upcoming:  now < start_dt
     """
+    fb = (fallback_status or "Upcoming").strip().title()
+    if fb == "Cancelled":
+        return "Cancelled"
     start_dt = parse_event_datetime(start_date, time_str)
     end_dt = compute_end_datetime(start_date, time_str, duration_hours)
     if start_dt is None or end_dt is None:
-        fb = (fallback_status or "Upcoming").strip().title()
-        return fb if fb in ("Ongoing", "Upcoming", "Completed") else "Upcoming"
+        return fb if fb in ("Ongoing", "Upcoming", "Completed", "Cancelled") else "Upcoming"
 
     if now is None:
         ref_now = datetime.now()
@@ -322,7 +331,7 @@ def compute_realtime_event_status(
     return "Upcoming"
 
 
-def sync_all_event_statuses(cursor, conn=None, now: datetime = None) -> int:
+def sync_all_event_statuses(cursor, conn=None, now: datetime = None, sync_firestore: bool = True) -> int:
     """Refresh stored event statuses and end_dates in SQLite using the current real-time clock."""
     cursor.execute("""
     SELECT event_id, date, start_date, end_date, time, duration_hours, event_duration, status
@@ -350,12 +359,15 @@ def sync_all_event_statuses(cursor, conn=None, now: datetime = None) -> int:
             """, (live_status, computed_end, r["event_id"]))
             changed += 1
 
-    if changed > 0 and conn is not None:
-        conn.commit()
+    if changed > 0:
+        if conn is not None:
+            conn.commit()
+        if sync_firestore:
+            _fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events")
     return changed
 
 
-def sync_user_to_er_entity(cursor, user_row: dict):
+def sync_user_to_er_entity(cursor, user_row: dict, sync_firestore: bool = True):
     """Mirror a user record into its ER entity table (admins, staff, or students)."""
     if not user_row or not user_row.get("usn"):
         return
@@ -423,6 +435,16 @@ def sync_user_to_er_entity(cursor, user_row: dict):
             department = excluded.department
         """, (usn, name, effective_year, dob, effective_addr, email, department, created_at))
 
+    # Mirror ER user and role entity document into Cloud Firestore when configured
+    if sync_firestore:
+        _fb_sync_query(cursor, "users", "usn", "SELECT * FROM users WHERE usn = ?", (usn,))
+        if role == "admin":
+            _fb_sync_query(cursor, "admins", "admin_id", "SELECT * FROM admins WHERE admin_id = ?", (usn,))
+        elif role in ("faculty", "staff"):
+            _fb_sync_query(cursor, "staff", "staff_id", "SELECT * FROM staff WHERE staff_id = ?", (usn,))
+        elif role == "student":
+            _fb_sync_query(cursor, "students", "usn", "SELECT * FROM students WHERE usn = ?", (usn,))
+
 
 def get_default_admin_id(cursor) -> str:
     """Return the primary Admin identifier in admins for fallback Created-by attribution."""
@@ -453,7 +475,8 @@ def sync_event_er_relationships(
     end_date: str = None,
     duration_hours: int = None,
     admin_id: str = None,
-    created_at: str = None
+    created_at: str = None,
+    sync_firestore: bool = True,
 ):
     """Synchronize Event ER attributes (start_date, end_date, event_duration) and Created-by Admin link."""
     cursor.execute("SELECT date, time, duration_hours, start_date, end_date, event_duration, created_by_admin_id FROM events WHERE event_id = ?", (event_id,))
@@ -484,8 +507,12 @@ def sync_event_er_relationships(
         admin_id = excluded.admin_id
     """, (event_id, resolved_admin, ts))
 
+    if sync_firestore:
+        _fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events WHERE event_id = ?", (event_id,))
+        _fb_sync_query(cursor, "created_by", "event_id", "SELECT * FROM created_by WHERE event_id = ?", (event_id,))
 
-def sync_registration_to_joined_by(cursor, reg_id: str, event_id: str, usn: str, joined_at: str = None):
+
+def sync_registration_to_joined_by(cursor, reg_id: str, event_id: str, usn: str, joined_at: str = None, sync_firestore: bool = True):
     """Mirror a registration into the ER joined_by table linking Event to Student, Staff, or Admin."""
     cursor.execute(
         "SELECT usn, name, email, password, department, year, role, created_at, post, dob, address FROM users WHERE usn = ?",
@@ -494,7 +521,7 @@ def sync_registration_to_joined_by(cursor, reg_id: str, event_id: str, usn: str,
     user_row = cursor.fetchone()
     role = (user_row["role"] if user_row else "student").strip().lower()
     if user_row:
-        sync_user_to_er_entity(cursor, dict(user_row))
+        sync_user_to_er_entity(cursor, dict(user_row), sync_firestore=sync_firestore)
 
     student_usn = None
     staff_id = None
@@ -536,12 +563,16 @@ def sync_registration_to_joined_by(cursor, reg_id: str, event_id: str, usn: str,
         joined_at = excluded.joined_at
     """, (reg_id, event_id, usn, participant_type, student_usn, staff_id, admin_id, ts))
 
+    if sync_firestore:
+        _fb_sync_query(cursor, "registrations", "reg_id", "SELECT * FROM registrations WHERE reg_id = ?", (reg_id,))
+        _fb_sync_query(cursor, "joined_by", "reg_id", "SELECT * FROM joined_by WHERE reg_id = ?", (reg_id,))
+
 
 def backfill_er_model(cursor, conn):
     """Idempotently backfill existing users, events, and registrations into ER entity and relationship tables."""
     cursor.execute("SELECT usn, name, email, password, department, year, role, created_at, post, dob, address FROM users")
     for row in cursor.fetchall():
-        sync_user_to_er_entity(cursor, dict(row))
+        sync_user_to_er_entity(cursor, dict(row), sync_firestore=False)
 
     cursor.execute("SELECT event_id, date, time, duration_hours, start_date, end_date, event_duration, created_by_admin_id FROM events")
     for evt in cursor.fetchall():
@@ -555,14 +586,15 @@ def backfill_er_model(cursor, conn):
             start_date=s_date,
             end_date=e_date,
             duration_hours=dur,
-            admin_id=evt["created_by_admin_id"]
+            admin_id=evt["created_by_admin_id"],
+            sync_firestore=False,
         )
 
     cursor.execute("SELECT reg_id, event_id, usn, registered_at FROM registrations")
     for reg in cursor.fetchall():
-        sync_registration_to_joined_by(cursor, reg["reg_id"], reg["event_id"], reg["usn"], reg["registered_at"])
+        sync_registration_to_joined_by(cursor, reg["reg_id"], reg["event_id"], reg["usn"], reg["registered_at"], sync_firestore=False)
 
-    sync_all_event_statuses(cursor, conn)
+    sync_all_event_statuses(cursor, conn, sync_firestore=False)
     conn.commit()
 
 def init_db():
@@ -599,7 +631,9 @@ def init_db():
         ("post", "TEXT DEFAULT ''"),
         ("dob", "TEXT DEFAULT ''"),
         ("address", "TEXT DEFAULT ''"),
-        ("college", "TEXT DEFAULT ''")
+        ("college", "TEXT DEFAULT ''"),
+        ("email_opt_in", "INTEGER DEFAULT 1"),
+        ("in_app_opt_in", "INTEGER DEFAULT 1"),
     ]:
         try:
             cursor.execute(f"ALTER TABLE users ADD COLUMN {col_def[0]} {col_def[1]}")
@@ -660,10 +694,17 @@ def init_db():
         token TEXT PRIMARY KEY,
         usn TEXT NOT NULL,
         role TEXT NOT NULL,
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        last_used_at TEXT NOT NULL
     )
     """)
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_sessions_usn ON sessions(usn)")
+    # Add last_used_at column if migrating from older schema
+    cursor.execute("PRAGMA table_info(sessions)")
+    columns = [row[1] for row in cursor.fetchall()]
+    if "last_used_at" not in columns:
+        cursor.execute("ALTER TABLE sessions ADD COLUMN last_used_at TEXT NOT NULL DEFAULT ''")
+        cursor.execute("UPDATE sessions SET last_used_at = created_at WHERE last_used_at = ''")
 
     # Persistent App Settings Table (stores generated HMAC secret, etc.)
     cursor.execute("""
@@ -722,7 +763,8 @@ def init_db():
         event_duration INTEGER DEFAULT 4,
         min_tickets_per_user INTEGER DEFAULT 1,
         max_tickets_per_user INTEGER DEFAULT 20,
-        created_by_admin_id TEXT REFERENCES admins(admin_id)
+        created_by_admin_id TEXT REFERENCES admins(admin_id),
+        version INTEGER DEFAULT 1
     )
     """)
 
@@ -734,7 +776,9 @@ def init_db():
         ("event_duration", "INTEGER DEFAULT 4"),
         ("min_tickets_per_user", "INTEGER DEFAULT 1"),
         ("max_tickets_per_user", "INTEGER DEFAULT 20"),
-        ("created_by_admin_id", "TEXT REFERENCES admins(admin_id)")
+        ("created_by_admin_id", "TEXT REFERENCES admins(admin_id)"),
+        ("created_by_usn", "TEXT DEFAULT ''"),
+        ("version", "INTEGER DEFAULT 1")
     ]:
         try:
             cursor.execute(f"ALTER TABLE events ADD COLUMN {col_def[0]} {col_def[1]}")
@@ -812,10 +856,87 @@ def init_db():
         payment_status TEXT DEFAULT 'Success',
         payment_gateway TEXT DEFAULT 'UPI',
         payment_timestamp TEXT NOT NULL,
+        razorpay_order_id TEXT DEFAULT '',
+        razorpay_payment_id TEXT DEFAULT '',
+        payment_method TEXT DEFAULT '',
+        refund_id TEXT DEFAULT '',
+        refund_status TEXT DEFAULT 'None',
+        refund_amount REAL DEFAULT 0.0,
         FOREIGN KEY(event_id) REFERENCES events(event_id),
         FOREIGN KEY(usn) REFERENCES users(usn)
     )
     """)
+
+    for col_def in [
+        ("razorpay_order_id", "TEXT DEFAULT ''"),
+        ("razorpay_payment_id", "TEXT DEFAULT ''"),
+        ("payment_method", "TEXT DEFAULT ''"),
+        ("refund_id", "TEXT DEFAULT ''"),
+        ("refund_status", "TEXT DEFAULT 'None'"),
+        ("refund_amount", "REAL DEFAULT 0.0"),
+    ]:
+        try:
+            cursor.execute(f"ALTER TABLE payments ADD COLUMN {col_def[0]} {col_def[1]}")
+        except Exception:
+            pass
+
+    # 5b. Razorpay Payment Orders & Transactions Table
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS payment_orders (
+        internal_order_id TEXT PRIMARY KEY,
+        razorpay_order_id TEXT UNIQUE,
+        razorpay_payment_id TEXT DEFAULT '',
+        razorpay_signature TEXT DEFAULT '',
+        usn TEXT NOT NULL,
+        event_id TEXT NOT NULL,
+        primary_ticket_id TEXT DEFAULT '',
+        ticket_ids_json TEXT DEFAULT '[]',
+        ticket_type TEXT NOT NULL DEFAULT 'Standard',
+        quantity INTEGER NOT NULL DEFAULT 1,
+        unit_price REAL NOT NULL DEFAULT 0.0,
+        amount_paise INTEGER NOT NULL DEFAULT 0,
+        payment_amount REAL NOT NULL DEFAULT 0.0,
+        currency TEXT NOT NULL DEFAULT 'INR',
+        payment_method TEXT DEFAULT '',
+        payment_status TEXT NOT NULL DEFAULT 'Pending',
+        gateway_mode TEXT NOT NULL DEFAULT 'test',
+        receipt TEXT DEFAULT '',
+        id_doc_id TEXT,
+        id_doc_type TEXT,
+        college TEXT DEFAULT '',
+        member_doc_ids_json TEXT DEFAULT '[]',
+        fulfilled INTEGER NOT NULL DEFAULT 0,
+        refund_status TEXT NOT NULL DEFAULT 'None',
+        refund_id TEXT DEFAULT '',
+        refund_amount REAL DEFAULT 0.0,
+        refunded_at TEXT DEFAULT '',
+        failure_reason TEXT DEFAULT '',
+        notes_json TEXT DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        completed_at TEXT DEFAULT '',
+        updated_at TEXT NOT NULL
+    )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_payment_orders_rzp_oid ON payment_orders(razorpay_order_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_payment_orders_rzp_pid ON payment_orders(razorpay_payment_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_payment_orders_usn ON payment_orders(usn)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_payment_orders_event ON payment_orders(event_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_payment_orders_status ON payment_orders(payment_status)")
+
+    # 5c. Razorpay Webhook Idempotency Log
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS razorpay_webhook_events (
+        event_key TEXT PRIMARY KEY,
+        event_type TEXT NOT NULL,
+        razorpay_order_id TEXT DEFAULT '',
+        razorpay_payment_id TEXT DEFAULT '',
+        payload_hash TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'processed',
+        received_at TEXT NOT NULL
+    )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_rzp_webhook_oid ON razorpay_webhook_events(razorpay_order_id)")
 
     # 6. Registrations Table
     cursor.execute("""
@@ -836,6 +957,10 @@ def init_db():
         id_doc_id TEXT,
         id_doc_type TEXT,
         college TEXT DEFAULT '',
+        order_id TEXT DEFAULT '',
+        razorpay_order_id TEXT DEFAULT '',
+        razorpay_payment_id TEXT DEFAULT '',
+        payment_method TEXT DEFAULT '',
         FOREIGN KEY(event_id) REFERENCES events(event_id),
         FOREIGN KEY(usn) REFERENCES users(usn)
     )
@@ -848,12 +973,17 @@ def init_db():
         ("admin_id", "TEXT"),
         ("id_doc_id", "TEXT"),
         ("id_doc_type", "TEXT"),
-        ("college", "TEXT DEFAULT ''")
+        ("college", "TEXT DEFAULT ''"),
+        ("order_id", "TEXT DEFAULT ''"),
+        ("razorpay_order_id", "TEXT DEFAULT ''"),
+        ("razorpay_payment_id", "TEXT DEFAULT ''"),
+        ("payment_method", "TEXT DEFAULT ''"),
     ]:
         try:
             cursor.execute(f"ALTER TABLE registrations ADD COLUMN {col_def[0]} {col_def[1]}")
         except Exception:
             pass
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_registrations_order_id ON registrations(order_id)")
 
     # ER Relationship Table: Created by (Event -> Admin)
     cursor.execute("""
@@ -891,18 +1021,71 @@ def init_db():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_joined_by_staff ON joined_by(staff_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_joined_by_admin ON joined_by(admin_id)")
 
-    # 4. Notifications Table
+    # 4. Notifications & Real-Time Broadcast Messages
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS broadcast_messages (
+        message_id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        sender_id TEXT NOT NULL,
+        sender_name TEXT DEFAULT '',
+        sender_role TEXT NOT NULL,
+        target_audience TEXT NOT NULL,
+        event_id TEXT DEFAULT '',
+        target_department TEXT DEFAULT 'All',
+        target_user_ids_json TEXT DEFAULT '[]',
+        delivery_channel TEXT NOT NULL DEFAULT 'both',
+        scheduled_at TEXT DEFAULT '',
+        created_at TEXT NOT NULL,
+        sent_at TEXT DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'sent',
+        recipients_count INTEGER DEFAULT 0,
+        in_app_count INTEGER DEFAULT 0,
+        email_sent_count INTEGER DEFAULT 0,
+        email_failed_count INTEGER DEFAULT 0,
+        archived_at TEXT DEFAULT ''
+    )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_broadcast_status ON broadcast_messages(status)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_broadcast_event ON broadcast_messages(event_id)")
+
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS notifications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        notification_id TEXT DEFAULT '',
+        message_id TEXT DEFAULT '',
         usn TEXT NOT NULL,
+        sender_id TEXT DEFAULT '',
+        sender_name TEXT DEFAULT '',
+        sender_role TEXT DEFAULT '',
+        event_id TEXT DEFAULT '',
         title TEXT NOT NULL,
         message TEXT NOT NULL,
         type TEXT DEFAULT 'info',
         is_read INTEGER DEFAULT 0,
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        read_at TEXT DEFAULT ''
     )
     """)
+    for col_def in [
+        ("notification_id", "TEXT DEFAULT ''"),
+        ("message_id", "TEXT DEFAULT ''"),
+        ("sender_id", "TEXT DEFAULT ''"),
+        ("sender_name", "TEXT DEFAULT ''"),
+        ("sender_role", "TEXT DEFAULT ''"),
+        ("event_id", "TEXT DEFAULT ''"),
+        ("read_at", "TEXT DEFAULT ''"),
+    ]:
+        try:
+            cursor.execute(f"ALTER TABLE notifications ADD COLUMN {col_def[0]} {col_def[1]}")
+        except Exception:
+            pass
+    try:
+        cursor.execute("UPDATE notifications SET notification_id = 'NOTIF-' || id WHERE COALESCE(notification_id, '') = ''")
+    except Exception:
+        pass
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_notif_usn ON notifications(usn)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_notif_msg ON notifications(message_id)")
 
     # 5. Feedback Table
     cursor.execute("""
@@ -982,12 +1165,47 @@ def init_db():
         delivery_mode TEXT NOT NULL,
         status TEXT DEFAULT 'sent',
         error_detail TEXT DEFAULT '',
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        dedup_key TEXT DEFAULT '',
+        provider TEXT DEFAULT '',
+        provider_message_id TEXT DEFAULT '',
+        retry_count INTEGER DEFAULT 0,
+        next_retry_at TEXT DEFAULT '',
+        html_body TEXT DEFAULT ''
     )
     """)
+    for col_def in [
+        ("dedup_key", "TEXT DEFAULT ''"),
+        ("provider", "TEXT DEFAULT ''"),
+        ("provider_message_id", "TEXT DEFAULT ''"),
+        ("retry_count", "INTEGER DEFAULT 0"),
+        ("next_retry_at", "TEXT DEFAULT ''"),
+        ("html_body", "TEXT DEFAULT ''"),
+    ]:
+        try:
+            cursor.execute(f"ALTER TABLE email_logs ADD COLUMN {col_def[0]} {col_def[1]}")
+        except Exception:
+            pass
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_logs_usn ON email_logs(usn)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_logs_event ON email_logs(event_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_logs_type ON email_logs(email_type)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_logs_dedup ON email_logs(dedup_key)")
+
+    # 10. Password Reset Challenges Table (Forgot Password)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS password_resets (
+        reset_id TEXT PRIMARY KEY,
+        usn TEXT NOT NULL,
+        email TEXT NOT NULL,
+        code_hash TEXT NOT NULL,
+        attempts INTEGER DEFAULT 0,
+        max_attempts INTEGER DEFAULT 5,
+        used INTEGER DEFAULT 0,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        FOREIGN KEY (usn) REFERENCES users (usn) ON DELETE CASCADE
+    )
+    """)
 
     # Remove deprecated waitlist table if present
     cursor.execute("DROP TABLE IF EXISTS event_waitlist")
@@ -996,6 +1214,15 @@ def init_db():
 
     # Seed initial data if tables are empty
     seed_data(cursor, conn)
+
+    # Upgrade any legacy plaintext passwords in users/admins to bcrypt hashes (leaving OAuth sentinels untouched)
+    cursor.execute("SELECT usn, password FROM users")
+    for pw_row in cursor.fetchall():
+        raw_pw = (pw_row["password"] or "").strip()
+        if raw_pw and not raw_pw.startswith(("$2a$", "$2b$", "$2y$", "!google_oauth")) and raw_pw != "google_oauth_verified":
+            hashed_pw = bcrypt.hashpw(raw_pw.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+            cursor.execute("UPDATE users SET password = ? WHERE usn = ?", (hashed_pw, pw_row["usn"]))
+    conn.commit()
 
     # Normalize any legacy 'Faculty CSE' labels to 'CSE'
     cursor.execute("UPDATE users SET department = 'CSE' WHERE LOWER(TRIM(COALESCE(department, ''))) IN ('faculty cse', 'cse faculty')")
@@ -1047,103 +1274,56 @@ def init_db():
     backfill_er_model(cursor, conn)
     conn.close()
 
-def seed_data(cursor, conn):
-    # Seed Admin User
-    cursor.execute("SELECT COUNT(*) FROM users WHERE usn = 'ADMIN01'")
-    if cursor.fetchone()[0] == 0:
-        cursor.execute("""
-        INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider)
-        VALUES ('ADMIN01', 'Event Administrator', 'admin@klsvdit.edu.in', 'admin123', 'AI & ML', 0, 'Administration;Event Coordination', 'admin', datetime('now'), 'email')
-        """)
-    else:
-        cursor.execute("UPDATE users SET name = 'Event Administrator', password = 'admin123', role = 'admin' WHERE usn = 'ADMIN01'")
+    if os.environ.get("FIREBASE_AUTO_SYNC_ON_STARTUP", "true").strip().lower() not in ("0", "false", "no"):
+        _fb_trigger_async_backfill(get_connection)
 
-    # Seed Predetermined Google Admin (DB only: faculty@klsvdit.edu.in / admin@01)
-    cursor.execute("SELECT COUNT(*) FROM users WHERE usn = 'FACULTY01'")
-    if cursor.fetchone()[0] == 0:
+def _bcrypt_hash_password(raw_password: str) -> str:
+    return bcrypt.hashpw(raw_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def seed_data(cursor, conn):
+    # Seed Predetermined Admin Account (faculty@klsvdit.edu.in) without clobbering existing password hashes
+    cursor.execute("SELECT usn, password FROM users WHERE usn = 'FACULTY01'")
+    fac_row = cursor.fetchone()
+    if not fac_row:
         cursor.execute("""
         INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid)
-        VALUES ('FACULTY01', 'Faculty Coordinator', 'faculty@klsvdit.edu.in', 'admin@01', 'CSE', 0, 'Administration;Teaching;Research;Symposium', 'admin', datetime('now'), 'google', 'FACULTY01')
-        """)
+        VALUES ('FACULTY01', 'Faculty Coordinator', 'faculty@klsvdit.edu.in', ?, 'CSE', 0, 'Administration;Teaching;Research;Symposium', 'admin', datetime('now'), 'google', 'FACULTY01')
+        """, (_bcrypt_hash_password("admin@01"),))
     else:
+        existing_pw = (fac_row["password"] or "").strip()
+        new_pw = existing_pw if existing_pw.startswith(("$2a$", "$2b$", "$2y$")) else _bcrypt_hash_password(existing_pw or "admin@01")
         cursor.execute("""
         UPDATE users
         SET name = 'Faculty Coordinator',
             email = 'faculty@klsvdit.edu.in',
-            password = 'admin@01',
+            password = ?,
             role = 'admin',
             auth_provider = 'google',
             uid = COALESCE(NULLIF(uid, ''), 'FACULTY01')
         WHERE usn = 'FACULTY01'
-        """)
+        """, (new_pw,))
 
-    # Seed Public Demo Faculty Account for UI quick-login button
-    cursor.execute("SELECT COUNT(*) FROM users WHERE usn = 'FACULTY02'")
-    if cursor.fetchone()[0] == 0:
+    # Seed Predetermined Student Account (2vd24ci059@klsvdit.edu.in) without clobbering existing password hashes
+    cursor.execute("SELECT usn, password FROM users WHERE usn = '2VD24CI059'")
+    stu_row = cursor.fetchone()
+    if not stu_row:
         cursor.execute("""
         INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid)
-        VALUES ('FACULTY02', 'Department Coordinator', 'coordinator@klsvdit.edu.in', 'faculty123', 'CSE', 0, 'Teaching;Research;Symposium', 'faculty', datetime('now'), 'email', 'FACULTY02')
-        """)
+        VALUES ('2VD24CI059', 'Student User A', '2vd24ci059@klsvdit.edu.in', ?, 'AI & ML', 3, 'Deep Learning;Neural Networks;Python;Web Dev', 'student', datetime('now'), 'google', '2VD24CI059')
+        """, (_bcrypt_hash_password("vedak2547"),))
     else:
-        cursor.execute("""
-        UPDATE users
-        SET name = 'Department Coordinator',
-            email = 'coordinator@klsvdit.edu.in',
-            password = 'faculty123',
-            role = 'faculty',
-            auth_provider = 'email'
-        WHERE usn = 'FACULTY02'
-        """)
-
-    # Seed External Participant
-    cursor.execute("SELECT COUNT(*) FROM users WHERE usn = 'PARTICIPANT01'")
-    if cursor.fetchone()[0] == 0:
-        cursor.execute("""
-        INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider)
-        VALUES ('PARTICIPANT01', 'External Participant', 'participant@gmail.com', 'part123', 'External', 0, 'Technology;Webinars;Hackathons', 'participant', datetime('now'), 'email')
-        """)
-    else:
-        cursor.execute("UPDATE users SET name = 'External Participant', password = 'part123', role = 'participant' WHERE usn = 'PARTICIPANT01'")
-
-    # Seed Campus Email Demo Student
-    cursor.execute("SELECT COUNT(*) FROM users WHERE LOWER(email) = 'student@klsvdit.edu.in'")
-    if cursor.fetchone()[0] == 0:
-        cursor.execute("""
-        INSERT OR IGNORE INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid)
-        VALUES ('STU01', 'Campus Student Demo', 'student@klsvdit.edu.in', 'pass123', 'AI & ML', 2, 'Python;AI;Web Dev', 'student', datetime('now'), 'email', 'STU01')
-        """)
-
-    # Seed Students from CSV
-    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'student'")
-    if cursor.fetchone()[0] == 0:
-        students_csv = os.path.join(DATASET_DIR, "students_dataset.csv")
-        if os.path.exists(students_csv):
-            with open(students_csv, "r", encoding="utf-8") as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    cursor.execute("""
-                    INSERT OR IGNORE INTO users (usn, name, email, department, year, interests, role)
-                    VALUES (?, ?, ?, ?, ?, ?, 'student')
-                    """, (row["usn"], row["name"], row["email"], row["department"], int(row["year"]), row["interests"]))
-            print("[DB] Seeded students from dataset.")
-
-    # Seed Predetermined Google Student Account (DB only: 2vd24ci059@klsvdit.edu.in / vedak2547)
-    cursor.execute("SELECT COUNT(*) FROM users WHERE usn = '2VD24CI059'")
-    if cursor.fetchone()[0] == 0:
-        cursor.execute("""
-        INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid)
-        VALUES ('2VD24CI059', 'Student User A', '2vd24ci059@klsvdit.edu.in', 'vedak2547', 'AI & ML', 3, 'Deep Learning;Neural Networks;Python;Web Dev', 'student', datetime('now'), 'google', '2VD24CI059')
-        """)
-    else:
+        existing_pw = (stu_row["password"] or "").strip()
+        new_pw = existing_pw if existing_pw.startswith(("$2a$", "$2b$", "$2y$")) else _bcrypt_hash_password(existing_pw or "vedak2547")
         cursor.execute("""
         UPDATE users
         SET email = '2vd24ci059@klsvdit.edu.in',
-            password = 'vedak2547',
+            password = ?,
             role = 'student',
             auth_provider = 'google',
             uid = COALESCE(NULLIF(uid, ''), '2VD24CI059')
         WHERE usn = '2VD24CI059'
-        """)
+        """, (new_pw,))
 
     # Seed Events from CSV
     cursor.execute("SELECT COUNT(*) FROM events")
@@ -1234,14 +1414,17 @@ def check_user_exists(identifier: str) -> bool:
     """Check whether a user with given USN or email already exists in the database."""
     return get_user_by_identifier(identifier) is not None
 
-def save_db_session(token: str, usn: str, role: str):
+def save_db_session(token: str, usn: str, role: str, created_at: str = None, last_used_at: str = None):
     """Persist an authenticated session token in SQLite."""
     conn = get_connection()
     cursor = conn.cursor()
+    now = datetime.now().isoformat()
+    created = created_at or now
+    last_used = last_used_at or now
     cursor.execute("""
-    INSERT OR REPLACE INTO sessions (token, usn, role, created_at)
-    VALUES (?, ?, ?, ?)
-    """, (token, usn, role, datetime.now().isoformat()))
+    INSERT OR REPLACE INTO sessions (token, usn, role, created_at, last_used_at)
+    VALUES (?, ?, ?, ?, ?)
+    """, (token, usn, role, created, last_used))
     conn.commit()
     conn.close()
 
@@ -1252,7 +1435,7 @@ def get_db_session(token: str):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-    SELECT u.*
+    SELECT u.*, s.created_at as session_created_at, s.last_used_at as session_last_used_at
     FROM sessions s
     JOIN users u ON s.usn = u.usn
     WHERE s.token = ?

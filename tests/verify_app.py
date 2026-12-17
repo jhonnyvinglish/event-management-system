@@ -297,28 +297,27 @@ def run_tests():
     print("[PASS] 18. Server-Side RBAC Middleware: Blocked non-faculty/guest from Admin, Dashboard Analytics, SUS Summary, & Turnout Simulator (HTTP 403)")
 
     # 19. RBAC & VERIFICATION TEST: Participant-Only Google Sign-In (Blocked for Student & Faculty)
-    # A. Student and Faculty portals must reject Google Sign-In across inspect, challenge, and auth (HTTP 403)
+    # A. Student and Faculty portals must reject Google Sign-In across OAuth login and ID-token auth (HTTP 403)
     for blocked_role, sample_email in [
         ("student", f"stu.blocked.{uuid.uuid4().hex[:4]}@klsvdit.edu.in"),
         ("faculty", f"fac.blocked.{uuid.uuid4().hex[:4]}@klsvdit.edu.in"),
         ("admin", "faculty@klsvdit.edu.in"),
         ("staff", "coordinator@klsvdit.edu.in"),
     ]:
-        r_insp = client.post("/api/auth/google/inspect", json={"email": sample_email, "role": blocked_role})
-        assert r_insp.status_code == 403, f"Expected 403 on inspect for {blocked_role}, got {r_insp.status_code}"
-        r_chal = client.post("/api/auth/google/challenge", json={"email": sample_email, "role": blocked_role})
-        assert r_chal.status_code == 403, f"Expected 403 on challenge for {blocked_role}, got {r_chal.status_code}"
+        r_login = client.get(f"/api/auth/google/login?role={blocked_role}", follow_redirects=False)
+        assert r_login.status_code == 403, f"Expected 403 on google/login for {blocked_role}, got {r_login.status_code}"
         r_auth = client.post("/api/auth/google", json={"email": sample_email, "name": "Blocked User", "role": blocked_role})
         assert r_auth.status_code == 403, f"Expected 403 on google auth for {blocked_role}, got {r_auth.status_code}"
 
-    # B. Cross-portal bypass check: existing Student or Faculty accounts cannot sign in via Participant Google portal
-    for campus_email in ("faculty@klsvdit.edu.in", "2vd24ci059@klsvdit.edu.in", "coordinator@klsvdit.edu.in"):
-        spoof_inspect = client.post("/api/auth/google/inspect", json={"email": campus_email, "role": "participant"})
-        assert spoof_inspect.status_code == 200 and spoof_inspect.json()["allowed"] is False
-        spoof_chal = client.post("/api/auth/google/challenge", json={"email": campus_email, "role": "participant"})
-        assert spoof_chal.status_code == 403
-        spoof_auth = client.post("/api/auth/google", json={"email": campus_email, "role": "participant"})
-        assert spoof_auth.status_code == 403
+    # B. Local Mode endpoints & password/OTP bypasses must be completely removed
+    assert client.post("/api/auth/google/inspect", json={"email": "guest@gmail.com", "role": "participant"}).status_code == 404
+    assert client.post("/api/auth/google/challenge", json={"email": "guest@gmail.com", "role": "participant"}).status_code == 404
+    assert client.post("/api/auth/google", json={
+        "email": f"part.unverified.{uuid.uuid4().hex[:4]}@gmail.com",
+        "name": "Unverified Guest",
+        "role": "participant",
+        "password": "anypassword"
+    }).status_code == 401
 
     # C. Predetermined DB-only credentials still authenticate via standard credential login (/api/auth/login)
     assert client.post("/api/auth/login", json={"identifier": "faculty@klsvdit.edu.in", "password": "wrongpassword", "role": "faculty"}).status_code == 401
@@ -327,10 +326,20 @@ def run_tests():
     stu_cred_ok = client.post("/api/auth/login", json={"identifier": "2vd24ci059@klsvdit.edu.in", "password": "vedak2547", "role": "student"})
     assert stu_cred_ok.status_code == 200 and stu_cred_ok.json()["user"]["role"] == "student"
 
-    # Ensure predetermined DB-only credentials/emails and student/faculty Google options are NOT exposed in website HTML/JS
+    # Ensure predetermined DB-only credentials/emails, student/faculty Google options, and Local Mode prompt are NOT exposed in website HTML/JS
     home_html = client.get("/").text
     app_js = client.get("/static/js/app.js").text
-    for sensitive in ("admin@01", "vedak2547", "faculty@klsvdit.edu.in", "2vd24ci059@klsvdit.edu.in", "Continue with Google (Student)", "Continue with Google (Faculty)"):
+    for sensitive in (
+        "admin@01",
+        "vedak2547",
+        "faculty@klsvdit.edu.in",
+        "2vd24ci059@klsvdit.edu.in",
+        "Continue with Google (Student)",
+        "Continue with Google (Faculty)",
+        "Local Mode",
+        "Verify Ownership & Sign In",
+        "goog-step-password",
+    ):
         assert sensitive not in home_html, f"Disallowed text '{sensitive}' found in index.html!"
         assert sensitive not in app_js, f"Disallowed text '{sensitive}' found in app.js!"
     assert 'id="google-auth-section"' in home_html and "Continue with Google (Participant)" in home_html
@@ -339,78 +348,46 @@ def run_tests():
     demo_fac = client.post("/api/auth/login", json={"identifier": "coordinator@klsvdit.edu.in", "password": "faculty123", "role": "faculty"})
     assert demo_fac.status_code == 200 and demo_fac.json()["user"]["role"] == "faculty"
 
-    # D. Unverified Participant Google login still blocked (401); Verified Participant via Challenge OTP succeeds
-    unverified_part = client.post("/api/auth/google", json={
-        "email": f"part.unverified.{uuid.uuid4().hex[:4]}@gmail.com",
-        "name": "Unverified Guest",
-        "role": "participant"
-    })
-    assert unverified_part.status_code == 401
-
-    new_goog_email = f"guest.goog.{uuid.uuid4().hex[:6]}@gmail.com"
-    inspect_part = client.post("/api/auth/google/inspect", json={"email": new_goog_email, "role": "participant"})
-    assert inspect_part.status_code == 200 and inspect_part.json()["allowed"] is True
-    assert inspect_part.json()["verification_method"] == "email_otp"
-
-    chal_res = client.post("/api/auth/google/challenge", json={"email": new_goog_email, "role": "participant"})
-    assert chal_res.status_code == 200
-    chal_data = chal_res.json()
-    assert "challenge_id" in chal_data and "dev_code" in chal_data
-
-    bad_otp_res = client.post("/api/auth/google", json={
-        "email": new_goog_email,
-        "name": "Google Verified Participant",
-        "role": "participant",
-        "challenge_id": chal_data["challenge_id"],
-        "verification_code": "000000"
-    })
-    assert bad_otp_res.status_code == 401
-
-    goog_res = client.post("/api/auth/google", json={
-        "email": new_goog_email,
-        "name": "Google Verified Participant",
-        "role": "participant",
-        "challenge_id": chal_data["challenge_id"],
-        "verification_code": chal_data["dev_code"],
-        "confirm_registration": True
-    })
-    assert goog_res.status_code == 200, f"Participant Google challenge signup failed: {goog_res.text}"
-    goog_data = goog_res.json()
-    assert goog_data["user"]["role"] == "participant"
-    assert goog_data["user"]["auth_provider"] == "google"
-
-    # Replay of consumed challenge & static sentinel password login must fail
-    replay_otp = client.post("/api/auth/google", json={
-        "email": new_goog_email,
-        "role": "participant",
-        "challenge_id": chal_data["challenge_id"],
-        "verification_code": chal_data["dev_code"]
-    })
-    assert replay_otp.status_code == 401
-    static_pw_login = client.post("/api/auth/login", json={
-        "identifier": new_goog_email,
-        "password": "google_oauth_verified"
-    })
-    assert static_pw_login.status_code == 401
-
-    # E. Hybrid Real Google OAuth (GOOGLE_CLIENT_ID configured) Verification for Participant Only
+    # D. Real Google OAuth 2.0 Authorization Code Flow + ngrok/localhost callback URI + ID-token verification
     import time as _time
+    import urllib.parse as _up
     import backend.app as _app_mod
     orig_client_id = os.environ.get("GOOGLE_CLIENT_ID")
+    orig_client_secret = os.environ.get("GOOGLE_CLIENT_SECRET")
+    orig_app_base = os.environ.get("APP_BASE_URL")
     orig_fetcher = _app_mod._fetch_google_tokeninfo
+    orig_exchanger = _app_mod._exchange_google_auth_code
     try:
         os.environ["GOOGLE_CLIENT_ID"] = "test-client-id.apps.googleusercontent.com"
-        cfg_res = client.get("/api/auth/google/config")
-        assert cfg_res.status_code == 200 and cfg_res.json()["oauth_enabled"] is True
+        os.environ["GOOGLE_CLIENT_SECRET"] = "test-client-secret"
+        os.environ.pop("APP_BASE_URL", None)
 
-        # Student/Faculty still blocked even when GOOGLE_CLIENT_ID is enabled
-        assert client.post("/api/auth/google", json={"credential": "hdr.pay.sig", "role": "student"}).status_code == 403
-        assert client.post("/api/auth/google", json={"credential": "hdr.pay.sig", "role": "faculty"}).status_code == 403
+        # 1) Config supports both localhost and ngrok forwarded headers
+        cfg_local = client.get("/api/auth/google/config")
+        assert cfg_local.status_code == 200 and cfg_local.json()["oauth_enabled"] is True
+        assert cfg_local.json()["mode"] == "google_oauth"
+        cfg_ngrok = client.get(
+            "/api/auth/google/config",
+            headers={"X-Forwarded-Host": "scholar-afloat-overlay.ngrok-free.dev", "X-Forwarded-Proto": "https"}
+        )
+        assert cfg_ngrok.status_code == 200
+        assert cfg_ngrok.json()["redirect_uri"] == "https://scholar-afloat-overlay.ngrok-free.dev/api/auth/google/callback"
 
-        # Missing credential token rejected when OAuth enabled for participant
-        no_cred = client.post("/api/auth/google", json={"email": new_goog_email, "role": "participant"})
-        assert no_cred.status_code == 401
+        # 2) /api/auth/google/login redirects to Google OAuth 2.0 consent screen with ngrok callback & state cookie
+        login_res = client.get(
+            "/api/auth/google/login?role=participant",
+            headers={"X-Forwarded-Host": "scholar-afloat-overlay.ngrok-free.dev", "X-Forwarded-Proto": "https"},
+            follow_redirects=False,
+        )
+        assert login_res.status_code == 302
+        loc = login_res.headers.get("location", "")
+        assert loc.startswith("https://accounts.google.com/o/oauth2/v2/auth?"), f"Unexpected redirect: {loc}"
+        parsed_q = _up.parse_qs(_up.urlparse(loc).query)
+        assert parsed_q["client_id"][0] == "test-client-id.apps.googleusercontent.com"
+        assert parsed_q["redirect_uri"][0] == "https://scholar-afloat-overlay.ngrok-free.dev/api/auth/google/callback"
+        oauth_state = parsed_q["state"][0]
 
+        # 3) /api/auth/google/callback exchanges code, verifies id_token, creates Participant session without password
         oauth_part_email = f"oauth.guest.{uuid.uuid4().hex[:5]}@gmail.com"
         fake_claims = {
             "aud": "test-client-id.apps.googleusercontent.com",
@@ -422,29 +399,48 @@ def run_tests():
             "exp": str(int(_time.time()) + 300)
         }
         _app_mod._fetch_google_tokeninfo = lambda _tok: dict(fake_claims)
+        _app_mod._exchange_google_auth_code = lambda _code, _ruri: {"id_token": "hdr.pay.sig", "access_token": "ya29.mock"}
 
-        # New OAuth participant gets confirmation step first (requires_registration=True)
-        step1 = client.post("/api/auth/google", json={"credential": "hdr.pay.sig", "role": "participant"})
-        assert step1.status_code == 200 and step1.json().get("requires_registration") is True
-        signup_tok = step1.json()["signup_token"]
+        cb_res = client.get(
+            f"/api/auth/google/callback?code=mock-auth-code&state={_up.quote(oauth_state)}",
+            cookies=login_res.cookies,
+            follow_redirects=False,
+        )
+        assert cb_res.status_code == 302
+        cb_loc = cb_res.headers.get("location", "")
+        assert cb_loc.startswith("/?google_auth_success=1#auth_token="), f"Unexpected callback redirect: {cb_loc}"
+        issued_tok = _up.unquote(cb_loc.split("#auth_token=", 1)[1])
+        me_oauth = client.get("/api/auth/me", headers={"Authorization": f"Bearer {issued_tok}"})
+        assert me_oauth.status_code == 200
+        goog_user = me_oauth.json()
+        assert goog_user["email"] == oauth_part_email and goog_user["role"] == "participant" and goog_user["auth_provider"] == "google"
 
-        # Confirm registration completes with verified signup_token
-        step2 = client.post("/api/auth/google", json={
-            "signup_token": signup_tok,
-            "email": oauth_part_email,
-            "name": "OAuth Verified Participant",
-            "role": "participant",
-            "confirm_registration": True
+        # 4) Existing campus Student/Faculty accounts cannot sign in via Google OAuth callback or POST /api/auth/google
+        for campus_email in ("faculty@klsvdit.edu.in", "2vd24ci059@klsvdit.edu.in", "coordinator@klsvdit.edu.in"):
+            _app_mod._fetch_google_tokeninfo = lambda _tok, em=campus_email: {**fake_claims, "email": em}
+            assert client.post("/api/auth/google", json={"credential": "hdr.pay.sig", "role": "participant"}).status_code == 403
+
+        # 5) POST /api/auth/google with verified credential signs in existing Participant without password
+        _app_mod._fetch_google_tokeninfo = lambda _tok: dict(fake_claims)
+        post_ok = client.post("/api/auth/google", json={"credential": "hdr.pay.sig", "role": "participant"})
+        assert post_ok.status_code == 200 and post_ok.json()["user"]["email"] == oauth_part_email
+
+        # Static sentinel password login must fail
+        static_pw_login = client.post("/api/auth/login", json={
+            "identifier": oauth_part_email,
+            "password": "google_oauth_verified"
         })
-        assert step2.status_code == 200 and step2.json()["user"]["role"] == "participant" and step2.json()["user"]["auth_provider"] == "google"
+        assert static_pw_login.status_code == 401
     finally:
         _app_mod._fetch_google_tokeninfo = orig_fetcher
-        if orig_client_id is None:
-            os.environ.pop("GOOGLE_CLIENT_ID", None)
-        else:
-            os.environ["GOOGLE_CLIENT_ID"] = orig_client_id
+        _app_mod._exchange_google_auth_code = orig_exchanger
+        for k, orig in [("GOOGLE_CLIENT_ID", orig_client_id), ("GOOGLE_CLIENT_SECRET", orig_client_secret), ("APP_BASE_URL", orig_app_base)]:
+            if orig is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = orig
 
-    print(f"[PASS] 19. Participant-Only Google Sign-In & RBAC Guards: Blocked Student/Faculty Google auth (403) while verifying Participant OTP & OAuth flows (uid={goog_data['user']['uid']})")
+    print(f"[PASS] 19. Participant-Only Google OAuth 2.0 & RBAC Guards: Verified real OAuth flow (ngrok + localhost) & Local Mode removal (uid={goog_user['uid']})")
 
     # 20. Real-time Session Destruction & Invalidation Test
     fac_login_res = client.post("/api/auth/login", json={"identifier": fac_usn, "password": "facultypass123", "role": "faculty"})
@@ -1880,8 +1876,99 @@ def run_tests():
 
     print("[PASS] 40. Public Schedule Teaser API & Warm Limestone Folio UI Audit verified")
 
+    # 41. Firebase Cloud Firestore Enterprise Dual-Write Sync & Security Rules Audit
+    import backend.firebase_service as _fb_mod
+
+    class _FakeDocSnap:
+        def __init__(self, doc_ref, data):
+            self.reference = doc_ref
+            self._data = data
+            self.id = doc_ref.doc_id
+            self.exists = data is not None
+        def to_dict(self):
+            return dict(self._data) if self._data is not None else None
+
+    class _FakeDocRef:
+        def __init__(self, store, col, doc_id):
+            self._store = store
+            self._col = col
+            self.doc_id = str(doc_id)
+        def set(self, payload, merge=True):
+            bucket = self._store.setdefault(self._col, {})
+            if merge and self.doc_id in bucket:
+                bucket[self.doc_id].update(dict(payload))
+            else:
+                bucket[self.doc_id] = dict(payload)
+        def delete(self):
+            self._store.get(self._col, {}).pop(self.doc_id, None)
+
+    class _FakeQuery:
+        def __init__(self, store, col, field, value):
+            self._store = store
+            self._col = col
+            self._field = field
+            self._value = value
+        def stream(self):
+            bucket = self._store.get(self._col, {})
+            return [
+                _FakeDocSnap(_FakeDocRef(self._store, self._col, did), dict(doc))
+                for did, doc in list(bucket.items())
+                if doc.get(self._field) == self._value
+            ]
+
+    class _FakeCollection:
+        def __init__(self, store, col):
+            self._store = store
+            self._col = col
+        def document(self, doc_id):
+            return _FakeDocRef(self._store, self._col, doc_id)
+        def where(self, field, op, value):
+            assert op == "=="
+            return _FakeQuery(self._store, self._col, field, value)
+
+    class _FakeFirestoreClient:
+        def __init__(self):
+            self.store = {}
+        def collection(self, col):
+            return _FakeCollection(self.store, col)
+
+    # RBAC: non-admin/guest blocked from manual Firebase sync trigger
+    assert client.post("/api/admin/firebase/sync").status_code == 403
+    assert client.post("/api/admin/firebase/sync", headers=student_headers).status_code == 403
+
+    fake_fs = _FakeFirestoreClient()
+    _fb_mod.set_firestore_client_for_testing(fake_fs)
+    try:
+        fb_status_res = client.get("/api/system/firebase-status")
+        assert fb_status_res.status_code == 200
+        fb_status = fb_status_res.json()
+        assert fb_status["connected"] is True and fb_status["edition"] in ("standard", "enterprise")
+
+        sync_res = client.post("/api/admin/firebase/sync", headers=admin_headers)
+        assert sync_res.status_code == 200, f"Firebase admin sync failed: {sync_res.text}"
+        sync_body = sync_res.json()
+        assert sync_body["success"] is True and sync_body["total_synced"] > 0
+
+        # Ensure sensitive local fields are never mirrored into Firestore
+        for u_doc in fake_fs.store.get("users", {}).values():
+            assert "password" not in u_doc
+        for a_doc in fake_fs.store.get("admins", {}).values():
+            assert "password" not in a_doc
+        assert "auth_hmac_secret" not in fake_fs.store.get("app_settings", {})
+        for d_doc in fake_fs.store.get("id_documents", {}).values():
+            assert "file_path" not in d_doc
+
+        # Verify Firestore rules and config files exist
+        assert os.path.isfile(os.path.join(BASE_DIR, "firebase.json"))
+        assert os.path.isfile(os.path.join(BASE_DIR, "firestore.rules"))
+        assert os.path.isfile(os.path.join(BASE_DIR, "firestore.indexes.json"))
+    finally:
+        _fb_mod.set_firestore_client_for_testing(None)
+
+    print(f"[PASS] 41. Firebase Cloud Firestore Enterprise Dual-Write Sync & Security Rules verified ({sync_body['total_synced']} docs synced)")
+
     print("=" * 70)
-    print("ALL 40 AUTOMATED TESTS PASSED SUCCESSFULLY! (100% SUCCESS RATE)")
+    print("ALL 41 AUTOMATED TESTS PASSED SUCCESSFULLY! (100% SUCCESS RATE)")
     print("=" * 70)
 
 if __name__ == "__main__":

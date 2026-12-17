@@ -1,0 +1,942 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following Cloud Firestore
+// Enterprise Edition (database: campus-events-db, asia-south1)
+// data structures for the KLS VDIT Campus Events System.
+//
+// Primary writes are performed by the FastAPI backend using the
+// Firebase Admin / Google Cloud Firestore Python SDK (service
+// account credentials, which bypasses rules). These rules lock
+// down direct client SDK access with default-deny, PII isolation,
+// strict RBAC via Firebase Auth custom claims, and schema/bounds
+// validation if Firebase Auth client access is enabled.
+//
+// Collection: events
+// Document ID: {eventId} (matches event_id)
+// Fields:
+//   - event_id: string (required, immutable, 1..64 chars)
+//   - title: string (required, 1..150 chars)
+//   - category: string (required, 1..60 chars)
+//   - department: string (required, 1..60 chars)
+//   - venue: string (required, 1..120 chars)
+//   - venue_capacity: int (required, 1..50000)
+//   - date: string (required, 1..30 chars)
+//   - time: string (required, 1..30 chars)
+//   - day_of_week: string|null (optional, 0..20 chars)
+//   - duration_hours: int (required, 1..168)
+//   - fee: number (required, 0..100000)
+//   - speaker_tier: string|null (optional, 0..60 chars)
+//   - tags: string|null (optional, 0..300 chars)
+//   - status: string (required, in ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'])
+//   - registered_count: int (required, 0..venue_capacity)
+//   - actual_turnout: int (required, 0..venue_capacity)
+//   - description: string|null (optional, 0..5000 chars)
+//   - pricing_model: string (required, in ['FIXED'])
+//   - base_price: number (required, 0..100000)
+//   - start_date: string|null (optional, 0..30 chars)
+//   - end_date: string|null (optional, 0..30 chars)
+//   - event_duration: int|null (optional, 1..168)
+//   - created_by_admin_id: string|null (optional, 0..64 chars)
+//   - created_by_usn: string|null (optional, 0..64 chars)
+//   - min_tickets_per_user: int (required, 1..50)
+//   - max_tickets_per_user: int (required, min_tickets_per_user..100)
+//   - version: int (required, >= 1, non-decreasing on update)
+//   - _synced_at: string|null (optional, backend sync metadata, 0..40 chars)
+//
+// Collection: users
+// Document ID: {usn} (matches usn)
+// Fields (PII - owner or admin read only; password never stored):
+//   - usn: string (required, immutable, 1..40 chars)
+//   - name: string (required, 1..120 chars)
+//   - email: string (required, valid email, <= 160 chars)
+//   - department: string (required, 1..80 chars)
+//   - year: int (required, 0..10)
+//   - interests: string|null (optional, 0..500 chars)
+//   - role: string (required, in ['student', 'participant', 'faculty', 'staff', 'admin'], immutable for non-admins)
+//   - auth_provider: string|null (optional, in ['email', 'google'], immutable for non-admins)
+//   - uid: string|null (optional, 1..128 chars; required == auth.uid on client create, immutable for non-admins)
+//   - post: string|null (optional, 0..100 chars)
+//   - dob: string|null (optional, 0..30 chars)
+//   - address: string|null (optional, 0..300 chars)
+//   - college: string|null (optional, 0..120 chars)
+//   - email_opt_in: bool|int|null (optional, bool or 0..1)
+//   - in_app_opt_in: bool|int|null (optional, bool or 0..1)
+//   - created_at: timestamp|string|null (optional, immutable)
+//   - _synced_at: string|null (optional, backend sync metadata, 0..40 chars)
+//
+// Collection: registrations
+// Document ID: {regId} (matches reg_id)
+// Fields (admin-only writes; owner or admin/faculty read):
+//   - reg_id: string (required, immutable, 1..64 chars)
+//   - event_id: string (required, immutable, 1..64 chars)
+//   - usn: string (required, immutable, 1..40 chars)
+//   - uid: string|null (optional, 1..128 chars)
+//   - registered_at: timestamp|string (required, immutable)
+//   - qr_token: string (required, 1..256 chars)
+//   - attended: bool|int|null (optional, bool or 0..1)
+//   - attended_at: timestamp|string|null (optional)
+//   - payment_status: string|null (optional, in ['Free', 'Paid', 'Pending', 'PENDING', 'Success', 'SUCCESS', 'Failed', 'FAILED', 'Captured', 'Authorized', 'Refunded'])
+//   - amount_paid: number|null (optional, 0..100000)
+//   - participant_type: string|null (optional, 1..40 chars)
+//   - student_usn: string|null (optional, 0..40 chars)
+//   - staff_id: string|null (optional, 0..64 chars)
+//   - admin_id: string|null (optional, 0..64 chars)
+//   - id_doc_id: string|null (optional, 0..64 chars)
+//   - id_doc_type: string|null (optional, in ['college_id', 'aadhaar', 'pan', 'govt_id'])
+//   - college: string|null (optional, 0..120 chars)
+//   - order_id: string|null (optional, 0..64 chars)
+//   - razorpay_order_id: string|null (optional, 0..64 chars)
+//   - razorpay_payment_id: string|null (optional, 0..64 chars)
+//   - payment_method: string|null (optional, 0..40 chars)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: upi_orders
+// Document ID: {orderId} (matches order_id)
+// Fields (admin-only writes; owner or admin/faculty read):
+//   - order_id: string (required, immutable, 1..64 chars)
+//   - event_id: string (required, immutable, 1..64 chars)
+//   - usn: string (required, immutable, 1..40 chars)
+//   - uid: string|null (optional, 1..128 chars)
+//   - ticket_type: string (required, 1..60 chars)
+//   - quantity: int (required, 1..100)
+//   - unit_price: number (required, 0..1000000)
+//   - subtotal: number (required, 0..1000000)
+//   - discount_amount: number|null (optional, 0..1000000)
+//   - total_amount: number (required, 0..1000000)
+//   - currency: string|null (optional, in ['INR'])
+//   - upi_intent_uri: string (required, 1..2048 chars)
+//   - qr_data_uri: string (required, 1..65536 chars)
+//   - gateway: string|null (optional, 0..80 chars)
+//   - payment_status: string|null (optional, in ['PENDING', 'SUCCESS', 'FAILED', 'EXPIRED'])
+//   - utr_number: string|null (optional, 0..64 chars)
+//   - id_doc_id: string|null (optional, 0..64 chars)
+//   - id_doc_type: string|null (optional, in ['college_id', 'aadhaar', 'pan', 'govt_id'])
+//   - college: string|null (optional, 0..120 chars)
+//   - member_doc_ids: list|null (optional, max 20 doc_id strings 1..64 chars)
+//   - created_at: timestamp|string (required, immutable)
+//   - expires_at: timestamp|string (required)
+//   - completed_at: timestamp|string|null (optional)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: payments
+// Document ID: {paymentId} (matches payment_id)
+// Fields (admin-only writes; owner or admin/faculty read):
+//   - payment_id: string (required, immutable, 1..64 chars)
+//   - reg_id: string|null (optional, 0..64 chars)
+//   - event_id: string (required, immutable, 1..64 chars)
+//   - usn: string (required, immutable, 1..40 chars)
+//   - uid: string|null (optional, 1..128 chars)
+//   - upi_id: string (required, 1..120 chars)
+//   - upi_ref_id: string (required, 1..120 chars)
+//   - base_amount: number (required, 0..1000000)
+//   - discount_amount: number|null (optional, 0..1000000)
+//   - final_amount: number (required, 0..1000000)
+//   - pricing_model_applied: string (required, 1..60 chars)
+//   - pricing_breakdown_json: string (required, 1..8192 chars)
+//   - payment_status: string|null (optional, in ['PENDING', 'SUCCESS', 'FAILED', 'Pending', 'Success', 'Failed'])
+//   - payment_gateway: string|null (optional, 0..60 chars)
+//   - payment_timestamp: timestamp|string (required, immutable)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: id_documents
+// Document ID: {docId} (matches doc_id)
+// Fields (admin-only writes; owner or admin/faculty read; file_path stripped/forbidden):
+//   - doc_id: string (required, immutable, 1..64 chars)
+//   - usn: string (required, immutable, 1..40 chars)
+//   - uid: string|null (optional, 1..128 chars)
+//   - role: string (required, in ['student', 'participant', 'faculty', 'staff', 'admin'])
+//   - doc_type: string (required, in ['college_id', 'aadhaar', 'pan', 'govt_id'])
+//   - original_filename: string (required, 1..160 chars)
+//   - mime_type: string (required, in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+//   - file_size: int (required, 1..10485760)
+//   - uploaded_at: timestamp|string (required, immutable)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: feedback
+// Document ID: {feedbackId} (matches feedback_id)
+// Fields (owner or admin/faculty read; owner create; immutable after creation):
+//   - feedback_id: string (required, 1..64 chars)
+//   - event_id: string (required, 1..64 chars)
+//   - usn: string (required, 1..40 chars)
+//   - uid: string|null (required == auth.uid on client create, 1..128 chars)
+//   - rating: int (required, 1..5)
+//   - review_text: string (required, 1..2000 chars)
+//   - sentiment: string|null (optional, 0..30 chars)
+//   - polarity: number|null (optional, -1.0..1.0)
+//   - aspect: string|null (optional, 0..60 chars)
+//   - created_at: timestamp|string (required)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: sus_evaluations
+// Document ID: {evalId}
+// Fields (owner or admin/faculty read; owner create; immutable after creation):
+//   - id: int|string|null (optional)
+//   - usn: string (required, 1..40 chars)
+//   - uid: string|null (required == auth.uid on client create, 1..128 chars)
+//   - q1..q10: int (required, each 1..5)
+//   - sus_score: number (required, 0.0..100.0)
+//   - created_at: timestamp|string (required)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: notifications
+// Document ID: {notifId}
+// Fields (owner or admin/faculty read; owner is_read/read_at-only update; admin manage):
+//   - id: int|string|null (optional, immutable)
+//   - notification_id: string|null (optional, 0..64 chars)
+//   - message_id: string|null (optional, 0..64 chars)
+//   - usn: string (required, immutable, 1..40 chars)
+//   - recipient_id: string|null (optional, 0..128 chars)
+//   - uid: string|null (optional, 1..128 chars)
+//   - sender_id: string|null (optional, 0..64 chars)
+//   - sender_name: string|null (optional, 0..120 chars)
+//   - sender_role: string|null (optional, 0..32 chars)
+//   - event_id: string|null (optional, 0..64 chars)
+//   - title: string (required, 1..200 chars)
+//   - message: string (required, 1..5000 chars)
+//   - type: string (required, in ['info', 'success', 'warning', 'error', 'alert', 'announcement', 'broadcast', 'ticket_confirmation', 'event_alert', 'attendance_confirmed'])
+//   - is_read: bool|int (required, bool or 0..1)
+//   - created_at: timestamp|string (required, immutable)
+//   - read_at: timestamp|string|null (optional, empty or <= 40 chars)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Collection: broadcast_messages
+// Document ID: {messageId} (matches message_id)
+// Fields (admin/faculty read; admin-only create/update/delete; students/participants denied):
+//   - message_id: string (required, immutable, 1..64 chars)
+//   - title: string (required, 1..200 chars)
+//   - content: string (required, 1..5000 chars)
+//   - sender_id: string (required, 1..64 chars)
+//   - sender_name: string|null (optional, 0..120 chars)
+//   - sender_role: string (required, in ['admin', 'faculty', 'staff', 'system'])
+//   - target_audience: string (required, in ['all_students', 'all_participants', 'all_users', 'faculty', 'event_registered', 'event_attended', 'individual_users'])
+//   - event_id: string|null (optional, 0..64 chars)
+//   - target_department: string|null (optional, 0..80 chars)
+//   - target_user_ids: list|null (optional, max 20 strings 1..160 chars)
+//   - delivery_channel: string (required, in ['both', 'in_app', 'email'])
+//   - scheduled_at: timestamp|string|null (optional, empty or <= 40 chars)
+//   - created_at: timestamp|string (required, immutable)
+//   - sent_at: timestamp|string|null (optional, empty or <= 40 chars)
+//   - status: string (required, in ['sending', 'scheduled', 'sent', 'partial', 'failed', 'archived', 'deleted'])
+//   - recipients_count: int|null (optional, 0..100000)
+//   - in_app_count: int|null (optional, 0..100000)
+//   - email_sent_count: int|null (optional, 0..100000)
+//   - email_failed_count: int|null (optional, 0..100000)
+//   - archived_at: timestamp|string|null (optional, empty or <= 40 chars)
+//   - _synced_at: string|null (optional, 0..40 chars)
+//
+// Backend-only operational collections (Admin SDK only; all client access denied):
+//   - admins/{id}, staff/{id}, students/{id}, created_by/{id}, joined_by/{id},
+//     email_logs/{id}, password_resets/{id}, registration_slots/{id},
+//     sessions/{id}, app_settings/{id}, google_verifications/{id}
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller holds a valid Firebase Auth token
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Trusted RBAC derived strictly from Firebase Auth custom claims
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin'
+      );
+    }
+
+    function isFaculty() {
+      return isAuthenticated() && (
+        request.auth.token.faculty == true ||
+        request.auth.token.role in ['faculty', 'staff']
+      );
+    }
+
+    function isAdminOrFaculty() {
+      return isAdmin() || isFaculty();
+    }
+
+    // Check if user owns the resource by document ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user owns the existing document via uid, trusted usn claim, or recipient_id
+    function isDocOwner() {
+      return isAuthenticated() && (
+        ('uid' in resource.data && resource.data.uid is string && resource.data.uid == request.auth.uid) ||
+        ('usn' in request.auth.token && 'usn' in resource.data && resource.data.usn is string && resource.data.usn == request.auth.token.usn) ||
+        ('recipient_id' in resource.data && resource.data.recipient_id is string && (
+          resource.data.recipient_id == request.auth.uid ||
+          ('usn' in request.auth.token && resource.data.recipient_id == request.auth.token.usn)
+        ))
+      );
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Schema helpers
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // String & format validators
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 3 &&
+             email.size() <= 160 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidTimestampOrDateString(val) {
+      return val is timestamp ||
+             (val is string && val.size() >= 1 && val.size() <= 40);
+    }
+
+    function isValidNullableDateValue(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidTimestampOrDateString(data[field]);
+    }
+
+    function isValidNullableDateOrEmpty(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             data[field] is timestamp ||
+             (data[field] is string && data[field].size() <= 40);
+    }
+
+    function isValidIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidNullableIntInRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             isValidIntInRange(data[field], minVal, maxVal);
+    }
+
+    function isValidNullableNumberInRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidBoolOrBinaryFlag(val) {
+      return val is bool || (val is int && val in [0, 1]);
+    }
+
+    function isValidIdAt(listVal, idx) {
+      return listVal.size() <= idx ||
+             (listVal[idx] is string && listVal[idx].size() >= 1 && listVal[idx].size() <= 64);
+    }
+
+    function isValidDocIdList(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is list &&
+              data[field].size() <= 20 &&
+              isValidIdAt(data[field], 0) &&
+              isValidIdAt(data[field], 1) &&
+              isValidIdAt(data[field], 2) &&
+              isValidIdAt(data[field], 3) &&
+              isValidIdAt(data[field], 4) &&
+              isValidIdAt(data[field], 5) &&
+              isValidIdAt(data[field], 6) &&
+              isValidIdAt(data[field], 7) &&
+              isValidIdAt(data[field], 8) &&
+              isValidIdAt(data[field], 9) &&
+              isValidIdAt(data[field], 10) &&
+              isValidIdAt(data[field], 11) &&
+              isValidIdAt(data[field], 12) &&
+              isValidIdAt(data[field], 13) &&
+              isValidIdAt(data[field], 14) &&
+              isValidIdAt(data[field], 15) &&
+              isValidIdAt(data[field], 16) &&
+              isValidIdAt(data[field], 17) &&
+              isValidIdAt(data[field], 18) &&
+              isValidIdAt(data[field], 19));
+    }
+
+    function isValidTargetUserIdAt(listVal, idx) {
+      return listVal.size() <= idx ||
+             (listVal[idx] is string && listVal[idx].size() >= 1 && listVal[idx].size() <= 160);
+    }
+
+    function isValidTargetUserIdList(data, field) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is list &&
+              data[field].size() <= 20 &&
+              isValidTargetUserIdAt(data[field], 0) &&
+              isValidTargetUserIdAt(data[field], 1) &&
+              isValidTargetUserIdAt(data[field], 2) &&
+              isValidTargetUserIdAt(data[field], 3) &&
+              isValidTargetUserIdAt(data[field], 4) &&
+              isValidTargetUserIdAt(data[field], 5) &&
+              isValidTargetUserIdAt(data[field], 6) &&
+              isValidTargetUserIdAt(data[field], 7) &&
+              isValidTargetUserIdAt(data[field], 8) &&
+              isValidTargetUserIdAt(data[field], 9) &&
+              isValidTargetUserIdAt(data[field], 10) &&
+              isValidTargetUserIdAt(data[field], 11) &&
+              isValidTargetUserIdAt(data[field], 12) &&
+              isValidTargetUserIdAt(data[field], 13) &&
+              isValidTargetUserIdAt(data[field], 14) &&
+              isValidTargetUserIdAt(data[field], 15) &&
+              isValidTargetUserIdAt(data[field], 16) &&
+              isValidTargetUserIdAt(data[field], 17) &&
+              isValidTargetUserIdAt(data[field], 18) &&
+              isValidTargetUserIdAt(data[field], 19));
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidEvent(data) {
+      let allowed = [
+        'event_id', 'title', 'category', 'department', 'venue',
+        'venue_capacity', 'date', 'time', 'day_of_week', 'duration_hours',
+        'fee', 'speaker_tier', 'tags', 'status', 'registered_count',
+        'actual_turnout', 'description', 'pricing_model', 'base_price',
+        'start_date', 'end_date', 'event_duration', 'created_by_admin_id',
+        'created_by_usn', 'min_tickets_per_user', 'max_tickets_per_user',
+        'version', '_synced_at'
+      ];
+      let required = [
+        'event_id', 'title', 'category', 'department', 'venue',
+        'venue_capacity', 'date', 'time', 'duration_hours', 'fee',
+        'status', 'registered_count', 'actual_turnout', 'pricing_model',
+        'base_price', 'min_tickets_per_user', 'max_tickets_per_user', 'version'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.event_id is string && data.event_id.size() >= 1 && data.event_id.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.department is string && data.department.size() >= 1 && data.department.size() <= 60 &&
+             data.venue is string && data.venue.size() >= 1 && data.venue.size() <= 120 &&
+             isValidIntInRange(data.venue_capacity, 1, 50000) &&
+             data.date is string && data.date.size() >= 1 && data.date.size() <= 30 &&
+             data.time is string && data.time.size() >= 1 && data.time.size() <= 30 &&
+             isValidNullableString(data, 'day_of_week', 0, 20) &&
+             isValidIntInRange(data.duration_hours, 1, 168) &&
+             data.fee is number && data.fee >= 0 && data.fee <= 100000 &&
+             isValidNullableString(data, 'speaker_tier', 0, 60) &&
+             isValidNullableString(data, 'tags', 0, 300) &&
+             data.status is string && data.status in ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'] &&
+             isValidIntInRange(data.registered_count, 0, data.venue_capacity) &&
+             isValidIntInRange(data.actual_turnout, 0, data.venue_capacity) &&
+             isValidNullableString(data, 'description', 0, 5000) &&
+             data.pricing_model is string && data.pricing_model in ['FIXED'] &&
+             data.base_price is number && data.base_price >= 0 && data.base_price <= 100000 &&
+             isValidNullableString(data, 'start_date', 0, 30) &&
+             isValidNullableString(data, 'end_date', 0, 30) &&
+             (!('event_duration' in data) || data.event_duration == null || isValidIntInRange(data.event_duration, 1, 168)) &&
+             isValidNullableString(data, 'created_by_admin_id', 0, 64) &&
+             isValidNullableString(data, 'created_by_usn', 0, 64) &&
+             isValidIntInRange(data.min_tickets_per_user, 1, 50) &&
+             isValidIntInRange(data.max_tickets_per_user, data.min_tickets_per_user, 100) &&
+             data.version is int && data.version >= 1 &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidUser(data) {
+      let allowed = [
+        'usn', 'name', 'email', 'department', 'year', 'interests',
+        'role', 'auth_provider', 'uid', 'post', 'dob', 'address',
+        'college', 'email_opt_in', 'in_app_opt_in', 'created_at', '_synced_at'
+      ];
+      let required = ['usn', 'name', 'email', 'department', 'year', 'role'];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             isValidEmail(data.email) &&
+             data.department is string && data.department.size() >= 1 && data.department.size() <= 80 &&
+             isValidIntInRange(data.year, 0, 10) &&
+             isValidNullableString(data, 'interests', 0, 500) &&
+             data.role is string && data.role in ['student', 'participant', 'faculty', 'staff', 'admin'] &&
+             (!('auth_provider' in data) || data.auth_provider == null ||
+              (data.auth_provider is string && data.auth_provider in ['email', 'google'])) &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             isValidNullableString(data, 'post', 0, 100) &&
+             isValidNullableString(data, 'dob', 0, 30) &&
+             isValidNullableString(data, 'address', 0, 300) &&
+             isValidNullableString(data, 'college', 0, 120) &&
+             (!('email_opt_in' in data) || data.email_opt_in == null || isValidBoolOrBinaryFlag(data.email_opt_in)) &&
+             (!('in_app_opt_in' in data) || data.in_app_opt_in == null || isValidBoolOrBinaryFlag(data.in_app_opt_in)) &&
+             isValidNullableDateValue(data, 'created_at') &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidRegistration(data) {
+      let allowed = [
+        'reg_id', 'event_id', 'usn', 'uid', 'registered_at', 'qr_token',
+        'attended', 'attended_at', 'payment_status', 'amount_paid',
+        'participant_type', 'student_usn', 'staff_id', 'admin_id',
+        'id_doc_id', 'id_doc_type', 'college', 'order_id', 'razorpay_order_id',
+        'razorpay_payment_id', 'payment_method', '_synced_at'
+      ];
+      let required = ['reg_id', 'event_id', 'usn', 'registered_at', 'qr_token'];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.reg_id is string && data.reg_id.size() >= 1 && data.reg_id.size() <= 64 &&
+             data.event_id is string && data.event_id.size() >= 1 && data.event_id.size() <= 64 &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             isValidTimestampOrDateString(data.registered_at) &&
+             data.qr_token is string && data.qr_token.size() >= 1 && data.qr_token.size() <= 256 &&
+             (!('attended' in data) || data.attended == null || isValidBoolOrBinaryFlag(data.attended)) &&
+             isValidNullableDateValue(data, 'attended_at') &&
+             (!('payment_status' in data) || data.payment_status == null ||
+              (data.payment_status is string && data.payment_status in ['Free', 'Paid', 'Pending', 'PENDING', 'Success', 'SUCCESS', 'Failed', 'FAILED', 'Captured', 'Authorized', 'Refunded'])) &&
+             isValidNullableNumberInRange(data, 'amount_paid', 0, 100000) &&
+             isValidNullableString(data, 'participant_type', 1, 40) &&
+             isValidNullableString(data, 'student_usn', 0, 40) &&
+             isValidNullableString(data, 'staff_id', 0, 64) &&
+             isValidNullableString(data, 'admin_id', 0, 64) &&
+             isValidNullableString(data, 'id_doc_id', 0, 64) &&
+             (!('id_doc_type' in data) || data.id_doc_type == null ||
+              (data.id_doc_type is string && data.id_doc_type in ['college_id', 'aadhaar', 'pan', 'govt_id'])) &&
+             isValidNullableString(data, 'college', 0, 120) &&
+             isValidNullableString(data, 'order_id', 0, 64) &&
+             isValidNullableString(data, 'razorpay_order_id', 0, 64) &&
+             isValidNullableString(data, 'razorpay_payment_id', 0, 64) &&
+             isValidNullableString(data, 'payment_method', 0, 40) &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidUpiOrder(data) {
+      let allowed = [
+        'order_id', 'event_id', 'usn', 'uid', 'ticket_type', 'quantity',
+        'unit_price', 'subtotal', 'discount_amount', 'total_amount',
+        'currency', 'upi_intent_uri', 'qr_data_uri', 'gateway',
+        'payment_status', 'utr_number', 'id_doc_id', 'id_doc_type',
+        'college', 'member_doc_ids', 'created_at', 'expires_at',
+        'completed_at', '_synced_at'
+      ];
+      let required = [
+        'order_id', 'event_id', 'usn', 'ticket_type', 'quantity',
+        'unit_price', 'subtotal', 'total_amount', 'upi_intent_uri',
+        'qr_data_uri', 'created_at', 'expires_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.order_id is string && data.order_id.size() >= 1 && data.order_id.size() <= 64 &&
+             data.event_id is string && data.event_id.size() >= 1 && data.event_id.size() <= 64 &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             data.ticket_type is string && data.ticket_type.size() >= 1 && data.ticket_type.size() <= 60 &&
+             isValidIntInRange(data.quantity, 1, 100) &&
+             data.unit_price is number && data.unit_price >= 0 && data.unit_price <= 1000000 &&
+             data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 1000000 &&
+             isValidNullableNumberInRange(data, 'discount_amount', 0, 1000000) &&
+             data.total_amount is number && data.total_amount >= 0 && data.total_amount <= 1000000 &&
+             (!('currency' in data) || data.currency == null || (data.currency is string && data.currency in ['INR'])) &&
+             data.upi_intent_uri is string && data.upi_intent_uri.size() >= 1 && data.upi_intent_uri.size() <= 2048 &&
+             data.qr_data_uri is string && data.qr_data_uri.size() >= 1 && data.qr_data_uri.size() <= 65536 &&
+             isValidNullableString(data, 'gateway', 0, 80) &&
+             (!('payment_status' in data) || data.payment_status == null ||
+              (data.payment_status is string && data.payment_status in ['PENDING', 'SUCCESS', 'FAILED', 'EXPIRED'])) &&
+             isValidNullableString(data, 'utr_number', 0, 64) &&
+             isValidNullableString(data, 'id_doc_id', 0, 64) &&
+             (!('id_doc_type' in data) || data.id_doc_type == null ||
+              (data.id_doc_type is string && data.id_doc_type in ['college_id', 'aadhaar', 'pan', 'govt_id'])) &&
+             isValidNullableString(data, 'college', 0, 120) &&
+             isValidDocIdList(data, 'member_doc_ids') &&
+             isValidTimestampOrDateString(data.created_at) &&
+             isValidTimestampOrDateString(data.expires_at) &&
+             isValidNullableDateValue(data, 'completed_at') &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidPayment(data) {
+      let allowed = [
+        'payment_id', 'reg_id', 'event_id', 'usn', 'uid', 'upi_id',
+        'upi_ref_id', 'base_amount', 'discount_amount', 'final_amount',
+        'pricing_model_applied', 'pricing_breakdown_json', 'payment_status',
+        'payment_gateway', 'payment_timestamp', '_synced_at'
+      ];
+      let required = [
+        'payment_id', 'event_id', 'usn', 'upi_id', 'upi_ref_id',
+        'base_amount', 'final_amount', 'pricing_model_applied',
+        'pricing_breakdown_json', 'payment_timestamp'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.payment_id is string && data.payment_id.size() >= 1 && data.payment_id.size() <= 64 &&
+             isValidNullableString(data, 'reg_id', 0, 64) &&
+             data.event_id is string && data.event_id.size() >= 1 && data.event_id.size() <= 64 &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             data.upi_id is string && data.upi_id.size() >= 1 && data.upi_id.size() <= 120 &&
+             data.upi_ref_id is string && data.upi_ref_id.size() >= 1 && data.upi_ref_id.size() <= 120 &&
+             data.base_amount is number && data.base_amount >= 0 && data.base_amount <= 1000000 &&
+             isValidNullableNumberInRange(data, 'discount_amount', 0, 1000000) &&
+             data.final_amount is number && data.final_amount >= 0 && data.final_amount <= 1000000 &&
+             data.pricing_model_applied is string && data.pricing_model_applied.size() >= 1 && data.pricing_model_applied.size() <= 60 &&
+             data.pricing_breakdown_json is string && data.pricing_breakdown_json.size() >= 1 && data.pricing_breakdown_json.size() <= 8192 &&
+             (!('payment_status' in data) || data.payment_status == null ||
+              (data.payment_status is string && data.payment_status in ['PENDING', 'SUCCESS', 'FAILED', 'Pending', 'Success', 'Failed'])) &&
+             isValidNullableString(data, 'payment_gateway', 0, 60) &&
+             isValidTimestampOrDateString(data.payment_timestamp) &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidIdDocument(data) {
+      let allowed = [
+        'doc_id', 'usn', 'uid', 'role', 'doc_type', 'original_filename',
+        'mime_type', 'file_size', 'uploaded_at', '_synced_at'
+      ];
+      let required = [
+        'doc_id', 'usn', 'role', 'doc_type', 'original_filename',
+        'mime_type', 'file_size', 'uploaded_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.doc_id is string && data.doc_id.size() >= 1 && data.doc_id.size() <= 64 &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             data.role is string && data.role in ['student', 'participant', 'faculty', 'staff', 'admin'] &&
+             data.doc_type is string && data.doc_type in ['college_id', 'aadhaar', 'pan', 'govt_id'] &&
+             data.original_filename is string && data.original_filename.size() >= 1 && data.original_filename.size() <= 160 &&
+             data.mime_type is string && data.mime_type in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] &&
+             isValidIntInRange(data.file_size, 1, 10485760) &&
+             isValidTimestampOrDateString(data.uploaded_at) &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidFeedback(data) {
+      let allowed = [
+        'feedback_id', 'event_id', 'usn', 'uid', 'rating', 'review_text',
+        'sentiment', 'polarity', 'aspect', 'created_at', '_synced_at'
+      ];
+      let required = ['feedback_id', 'event_id', 'usn', 'rating', 'review_text', 'created_at'];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.feedback_id is string && data.feedback_id.size() >= 1 && data.feedback_id.size() <= 64 &&
+             data.event_id is string && data.event_id.size() >= 1 && data.event_id.size() <= 64 &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             isValidIntInRange(data.rating, 1, 5) &&
+             data.review_text is string && data.review_text.size() >= 1 && data.review_text.size() <= 2000 &&
+             isValidNullableString(data, 'sentiment', 0, 30) &&
+             isValidNullableNumberInRange(data, 'polarity', -1.0, 1.0) &&
+             isValidNullableString(data, 'aspect', 0, 60) &&
+             isValidTimestampOrDateString(data.created_at) &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidSusEvaluation(data) {
+      let allowed = [
+        'id', 'usn', 'uid',
+        'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10',
+        'sus_score', 'created_at', '_synced_at'
+      ];
+      let required = [
+        'usn', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10',
+        'sus_score', 'created_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             (!('id' in data) || data.id == null || (data.id is int && data.id >= 1) || (data.id is string && data.id.size() >= 1 && data.id.size() <= 64)) &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             isValidIntInRange(data.q1, 1, 5) &&
+             isValidIntInRange(data.q2, 1, 5) &&
+             isValidIntInRange(data.q3, 1, 5) &&
+             isValidIntInRange(data.q4, 1, 5) &&
+             isValidIntInRange(data.q5, 1, 5) &&
+             isValidIntInRange(data.q6, 1, 5) &&
+             isValidIntInRange(data.q7, 1, 5) &&
+             isValidIntInRange(data.q8, 1, 5) &&
+             isValidIntInRange(data.q9, 1, 5) &&
+             isValidIntInRange(data.q10, 1, 5) &&
+             data.sus_score is number && data.sus_score >= 0.0 && data.sus_score <= 100.0 &&
+             isValidTimestampOrDateString(data.created_at) &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidNotification(data) {
+      let allowed = [
+        'id', 'notification_id', 'message_id', 'usn', 'recipient_id', 'uid',
+        'sender_id', 'sender_name', 'sender_role', 'event_id',
+        'title', 'message', 'type', 'is_read', 'created_at', 'read_at',
+        '_synced_at'
+      ];
+      let required = ['usn', 'title', 'message', 'type', 'is_read', 'created_at'];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             (!('id' in data) || data.id == null || (data.id is int && data.id >= 1) || (data.id is string && data.id.size() >= 1 && data.id.size() <= 64)) &&
+             isValidNullableString(data, 'notification_id', 0, 64) &&
+             isValidNullableString(data, 'message_id', 0, 64) &&
+             data.usn is string && data.usn.size() >= 1 && data.usn.size() <= 40 &&
+             isValidNullableString(data, 'recipient_id', 0, 128) &&
+             isValidNullableString(data, 'uid', 1, 128) &&
+             isValidNullableString(data, 'sender_id', 0, 64) &&
+             isValidNullableString(data, 'sender_name', 0, 120) &&
+             isValidNullableString(data, 'sender_role', 0, 32) &&
+             isValidNullableString(data, 'event_id', 0, 64) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 5000 &&
+             data.type is string && data.type in [
+               'info', 'success', 'warning', 'error', 'alert', 'announcement',
+               'broadcast', 'ticket_confirmation', 'event_alert', 'attendance_confirmed'
+             ] &&
+             isValidBoolOrBinaryFlag(data.is_read) &&
+             isValidTimestampOrDateString(data.created_at) &&
+             isValidNullableDateOrEmpty(data, 'read_at') &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    function isValidBroadcastMessage(data) {
+      let allowed = [
+        'message_id', 'title', 'content', 'sender_id', 'sender_name',
+        'sender_role', 'target_audience', 'event_id', 'target_department',
+        'target_user_ids', 'delivery_channel', 'scheduled_at', 'created_at',
+        'sent_at', 'status', 'recipients_count', 'in_app_count',
+        'email_sent_count', 'email_failed_count', 'archived_at', '_synced_at'
+      ];
+      let required = [
+        'message_id', 'title', 'content', 'sender_id', 'sender_role',
+        'target_audience', 'delivery_channel', 'created_at', 'status'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+             hasRequiredFields(required) &&
+             data.message_id is string && data.message_id.size() >= 1 && data.message_id.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 5000 &&
+             data.sender_id is string && data.sender_id.size() >= 1 && data.sender_id.size() <= 64 &&
+             isValidNullableString(data, 'sender_name', 0, 120) &&
+             data.sender_role is string && data.sender_role in ['admin', 'faculty', 'staff', 'system'] &&
+             data.target_audience is string && data.target_audience in [
+               'all_students', 'all_participants', 'all_users', 'faculty',
+               'event_registered', 'event_attended', 'individual_users'
+             ] &&
+             isValidNullableString(data, 'event_id', 0, 64) &&
+             isValidNullableString(data, 'target_department', 0, 80) &&
+             isValidTargetUserIdList(data, 'target_user_ids') &&
+             data.delivery_channel is string && data.delivery_channel in ['both', 'in_app', 'email'] &&
+             isValidNullableDateOrEmpty(data, 'scheduled_at') &&
+             isValidTimestampOrDateString(data.created_at) &&
+             isValidNullableDateOrEmpty(data, 'sent_at') &&
+             data.status is string && data.status in [
+               'sending', 'scheduled', 'sent', 'partial', 'failed', 'archived', 'deleted'
+             ] &&
+             isValidNullableIntInRange(data, 'recipients_count', 0, 100000) &&
+             isValidNullableIntInRange(data, 'in_app_count', 0, 100000) &&
+             isValidNullableIntInRange(data, 'email_sent_count', 0, 100000) &&
+             isValidNullableIntInRange(data, 'email_failed_count', 0, 100000) &&
+             isValidNullableDateOrEmpty(data, 'archived_at') &&
+             isValidNullableString(data, '_synced_at', 0, 40);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Events Catalog: Authenticated read; Admin/Faculty write with strict bounds
+    match /events/{eventId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdminOrFaculty() &&
+                       isValidEvent(request.resource.data) &&
+                       request.resource.data.event_id == eventId;
+      allow update: if isAdminOrFaculty() &&
+                       isValidEvent(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['event_id']) &&
+                       request.resource.data.version >= resource.data.version;
+      allow delete: if isAdminOrFaculty();
+    }
+
+    // 2. Users (PII): Owner or Admin read only; no self-escalation; immutable role/uid for non-admins
+    match /users/{usn} {
+      allow read: if isAdmin() || isDocOwner();
+      allow create: if isAuthenticated() &&
+                       isValidUser(request.resource.data) &&
+                       request.resource.data.usn == usn &&
+                       (
+                         isAdmin() ||
+                         (
+                           'uid' in request.resource.data &&
+                           request.resource.data.uid is string &&
+                           request.resource.data.uid == request.auth.uid &&
+                           request.resource.data.role in ['student', 'participant'] &&
+                           !('_synced_at' in request.resource.data)
+                         )
+                       );
+      allow update: if isAuthenticated() &&
+                       isValidUser(request.resource.data) &&
+                       (
+                         (isAdmin() && areImmutableFieldsUnchanged(['usn', 'created_at'])) ||
+                         (isDocOwner() && areImmutableFieldsUnchanged(['usn', 'uid', 'role', 'auth_provider', 'created_at', '_synced_at']))
+                       );
+      allow delete: if isAdmin();
+    }
+
+    // 3. Registrations, UPI Orders, Payments, ID Documents: Owner or Admin/Faculty read; Admin-only writes
+    match /registrations/{regId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAdmin() &&
+                       isValidRegistration(request.resource.data) &&
+                       request.resource.data.reg_id == regId;
+      allow update: if isAdmin() &&
+                       isValidRegistration(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['reg_id', 'event_id', 'usn', 'registered_at']);
+      allow delete: if isAdmin();
+    }
+
+    match /upi_orders/{orderId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAdmin() &&
+                       isValidUpiOrder(request.resource.data) &&
+                       request.resource.data.order_id == orderId;
+      allow update: if isAdmin() &&
+                       isValidUpiOrder(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['order_id', 'event_id', 'usn', 'created_at']) &&
+                       (!('payment_status' in resource.data) ||
+                        resource.data.payment_status == 'PENDING' ||
+                        request.resource.data.payment_status == resource.data.payment_status);
+      allow delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAdmin() &&
+                       isValidPayment(request.resource.data) &&
+                       request.resource.data.payment_id == paymentId;
+      allow update: if isAdmin() &&
+                       isValidPayment(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['payment_id', 'event_id', 'usn', 'payment_timestamp']);
+      allow delete: if isAdmin();
+    }
+
+    match /id_documents/{docId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAdmin() &&
+                       isValidIdDocument(request.resource.data) &&
+                       request.resource.data.doc_id == docId;
+      allow update: if isAdmin() &&
+                       isValidIdDocument(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['doc_id', 'usn', 'uploaded_at']);
+      allow delete: if isAdmin();
+    }
+
+    // 4. Feedback & SUS Evaluations: Owner or Admin/Faculty read; owner create; immutable after creation
+    match /feedback/{feedbackId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAuthenticated() &&
+                       isValidFeedback(request.resource.data) &&
+                       request.resource.data.feedback_id == feedbackId &&
+                       'uid' in request.resource.data &&
+                       request.resource.data.uid is string &&
+                       request.resource.data.uid == request.auth.uid &&
+                       !('_synced_at' in request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /sus_evaluations/{evalId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAuthenticated() &&
+                       isValidSusEvaluation(request.resource.data) &&
+                       'uid' in request.resource.data &&
+                       request.resource.data.uid is string &&
+                       request.resource.data.uid == request.auth.uid &&
+                       !('_synced_at' in request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // 5. Notifications: Owner or Admin/Faculty read; Owner is_read/read_at-only update; Admin manage
+    match /notifications/{notifId} {
+      allow read: if isAdminOrFaculty() || isDocOwner();
+      allow create: if isAdmin() &&
+                       isValidNotification(request.resource.data);
+      allow update: if isValidNotification(request.resource.data) &&
+                       (
+                         (isAdmin() && areImmutableFieldsUnchanged(['id', 'usn', 'created_at'])) ||
+                         (isDocOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_read', 'read_at']))
+                       );
+      allow delete: if isAdmin();
+    }
+
+    // 6. Broadcast Messages: Admin/Faculty read only; Admin-only write/delete (students/participants denied)
+    match /broadcast_messages/{messageId} {
+      allow read: if isAdminOrFaculty();
+      allow create: if isAdmin() &&
+                       isValidBroadcastMessage(request.resource.data) &&
+                       request.resource.data.message_id == messageId;
+      allow update: if isAdmin() &&
+                       isValidBroadcastMessage(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['message_id', 'created_at']);
+      allow delete: if isAdmin();
+    }
+
+    // 7. Backend-Only Operational Collections (FastAPI Admin SDK only; bypasses rules)
+    match /admins/{id} { allow read, write: if false; }
+    match /staff/{id} { allow read, write: if false; }
+    match /students/{id} { allow read, write: if false; }
+    match /created_by/{id} { allow read, write: if false; }
+    match /joined_by/{id} { allow read, write: if false; }
+    match /email_logs/{id} { allow read, write: if false; }
+    match /password_resets/{id} { allow read, write: if false; }
+    match /registration_slots/{id} { allow read, write: if false; }
+    match /sessions/{id} { allow read, write: if false; }
+    match /app_settings/{id} { allow read, write: if false; }
+    match /google_verifications/{id} { allow read, write: if false; }
+
+    // Default Deny catch-all for all other paths & subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

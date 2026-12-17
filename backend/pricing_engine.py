@@ -4,10 +4,13 @@ KLS VDIT Event Management System - Department of CSE (AI & ML)
 
 Computes fixed server-side ticket totals directly from each event's base entry fee
 with no dynamic pricing tiers or bulk/group discount rules.
+
+Uses Decimal for all monetary calculations to avoid floating-point precision errors.
 """
 
 from datetime import datetime
 from typing import Optional, Dict, Any, Union
+from decimal import Decimal, ROUND_HALF_UP
 from pydantic import BaseModel, Field, ConfigDict
 
 from .database import get_connection
@@ -79,11 +82,16 @@ def calculate_current_price(
             raise ValueError(f"Event with ID '{event_id}' not found.")
 
         event = dict(event_row)
-        unit_price = round(float(event.get("fee", 0.0) or event.get("base_price", 0.0) or 0.0), 2)
-        subtotal = round(unit_price * quantity, 2)
-        total_amount = max(0.0, subtotal)
+        # Use Decimal for all monetary calculations to avoid floating-point precision errors
+        fee = event.get("fee", 0) or event.get("base_price", 0) or 0
+        # Defensive check: ensure fee/base_price is not negative (should be validated at create/update)
+        if fee < 0:
+            fee = 0
+        unit_price = Decimal(str(fee)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        subtotal = (unit_price * quantity).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        total_amount = max(Decimal('0'), subtotal)
 
-        if total_amount == 0.0:
+        if total_amount == 0:
             summary_text = f"Free Event Admission ({quantity} ticket{'s' if quantity > 1 else ''})"
         else:
             summary_text = (
@@ -100,16 +108,16 @@ def calculate_current_price(
             "ticket_type": "Standard",
             "tier_applied": "Standard",
             "booking_date": booking_date_iso,
-            "base_event_fee": unit_price,
-            "unit_price": unit_price,
-            "subtotal": subtotal,
+            "base_event_fee": float(unit_price),
+            "unit_price": float(unit_price),
+            "subtotal": float(subtotal),
             "min_group_size": 1,
             "group_discount_applied": False,
             "group_discount_pct": 0.0,
             "group_discount_amount": 0.0,
-            "total_amount": total_amount,
+            "total_amount": float(total_amount),
             "currency": "INR",
-            "is_free": total_amount == 0.0,
+            "is_free": total_amount == 0,
             "rule_id": None,
             "rule_name": "Standard Entry Fee",
             "breakdown_summary": summary_text

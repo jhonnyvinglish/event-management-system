@@ -7,9 +7,10 @@
 
   <!-- Tailwind CSS Engine -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js & QR Scanner -->
+  <!-- Chart.js, QR Scanner & Razorpay Standard Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
   <script>
     tailwind.config = {
@@ -47,11 +48,14 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col space-y-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 h-16 bg-[#F5F2EB]/95 backdrop-blur-sm border-b border-[rgba(22,24,29,0.12)] px-6 lg:px-8 flex items-center" role="banner">
-    <div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-40 h-16 bg-[#F5F2EB]/95 backdrop-blur-sm border-b border-[rgba(22,24,29,0.12)] px-4 sm:px-6 lg:px-8 flex items-center" role="banner">
+    <div id="header-inner" class="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
 
-      <!-- Flat Geometric Folio Seal + Wordmark -->
+      <!-- Mobile Drawer Trigger + Flat Geometric Folio Seal + Wordmark -->
       <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="mobile-sidebar-toggle" onclick="toggleMobileSidebar()" class="hidden lg:hidden h-8 w-8 items-center justify-center rounded-[8px] bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#484D58] hover:text-[#16181D] border border-[rgba(22,24,29,0.14)] transition-colors shrink-0" aria-label="Toggle workspace navigation" aria-controls="main-nav-bar" aria-expanded="false">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
         <svg class="w-5 h-5 shrink-0 text-[#16181D]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <rect x="2" y="2" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
           <path d="M5.5 7H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -76,19 +80,30 @@
 
           <!-- Notification Bell -->
           <div class="relative">
-            <button type="button" onclick="toggleNotifications()" class="relative h-8 w-8 flex items-center justify-center text-[#484D58] hover:text-[#16181D] bg-[#FCFBF7] hover:bg-[#EAE4D7] rounded-[8px] transition-colors border border-[rgba(22,24,29,0.14)]" aria-label="View notifications">
+            <button type="button" id="notif-bell-btn" onclick="toggleNotifications()" class="relative h-8 min-w-[32px] px-2 flex items-center justify-center gap-1 text-[#484D58] hover:text-[#16181D] bg-[#FCFBF7] hover:bg-[#EAE4D7] rounded-[8px] transition-colors border border-[rgba(22,24,29,0.14)]" aria-label="View notifications" aria-controls="notif-dropdown" aria-expanded="false">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-              <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-[#C2410C] rounded-full ring-2 ring-[#FCFBF7]"></span>
+              <span id="notif-badge" class="hidden min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center text-[10px] font-semibold mono-font bg-[#C2410C] text-[#FCFBF7] rounded-full tabular-nums">0</span>
             </button>
 
             <!-- Dropdown Menu -->
             <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-[#FCFBF7] border border-[rgba(22,24,29,0.16)] rounded-[12px] shadow-lg z-50 overflow-hidden">
-              <div class="px-4 py-3 bg-[#EAE4D7] border-b border-[rgba(22,24,29,0.12)] flex items-center justify-between">
-                <span class="text-xs font-semibold text-[#16181D]">Campus Notifications</span>
-                <span id="notif-count" class="text-xs bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] font-mono px-2 py-0.5 rounded-[4px] tabular-nums">0</span>
+              <div class="px-4 py-3 bg-[#EAE4D7] border-b border-[rgba(22,24,29,0.12)] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="notif-stream-dot" class="w-2 h-2 rounded-full bg-[#15803D]" title="Real-time notification stream active"></span>
+                  <span class="text-xs font-semibold text-[#16181D]">Notifications</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="notif-filter-all-btn" onclick="setNotificationDropdownFilter('all')" class="text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#16181D] text-[#FCFBF7]">All</button>
+                  <button type="button" id="notif-filter-unread-btn" onclick="setNotificationDropdownFilter('unread')" class="text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)]">Unread</button>
+                  <span id="notif-count" class="text-xs bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)] font-mono px-1.5 py-0.5 rounded-[4px] tabular-nums">0</span>
+                </div>
               </div>
               <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-[rgba(22,24,29,0.08)] text-sm">
                 <!-- Loaded dynamically -->
+              </div>
+              <div class="px-3 py-2 bg-[#FAF8F3] border-t border-[rgba(22,24,29,0.1)] flex items-center justify-between gap-2">
+                <button type="button" onclick="markAllNotificationsAsRead()" class="text-xs font-medium text-[#1D4ED8] hover:underline">Mark all read</button>
+                <button type="button" onclick="openNotificationsHistoryModal()" class="text-xs font-medium text-[#16181D] hover:underline">View full history</button>
               </div>
             </div>
           </div>
@@ -120,40 +135,52 @@
     </div>
   </header>
 
-  <!-- Navigation Tabs (Revealed only after Sign In) -->
-  <div id="main-nav-bar" class="hidden bg-[#F5F2EB]/95 border-b border-[rgba(22,24,29,0.12)] sticky top-16 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <nav class="flex space-x-1.5 py-2 overflow-x-auto" aria-label="Workspace navigation">
-        <button type="button" onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-          <span>Dashboard</span>
-        </button>
-        <button type="button" onclick="switchTab('explore')" id="tab-btn-explore" class="nav-tab active px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>Events</span>
-        </button>
-        <button type="button" onclick="switchTab('tickets')" id="tab-btn-tickets" class="nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
-          <span>Tickets</span>
-        </button>
-        <button type="button" onclick="switchTab('admin')" id="tab-btn-admin" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
-          <span>Admin</span>
-        </button>
-        <button type="button" onclick="switchTab('registrations')" id="tab-btn-registrations" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
-          <span>Registrations &amp; Attendance</span>
-        </button>
-        <button type="button" onclick="switchTab('analytics')" id="tab-btn-analytics" class="hidden nav-tab px-3.5 py-1.5 text-xs font-medium rounded-[8px] flex items-center space-x-2 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-          <span>Analytics</span>
-        </button>
-      </nav>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 top-16 z-20 bg-[#16181D]/35 backdrop-blur-[1px] lg:hidden" aria-hidden="true"></div>
+
+  <!-- Fixed Collapsible Workspace Sidebar (Revealed only after Sign In) -->
+  <aside id="main-nav-bar" class="hidden fixed top-16 left-0 bottom-0 z-30 w-64 bg-[#FAF8F3] border-r border-[rgba(22,24,29,0.12)] flex flex-col justify-between transition-[width,transform] duration-200 -translate-x-full lg:translate-x-0" aria-label="Workspace navigation">
+    <nav class="p-3 space-y-1 overflow-y-auto flex-1">
+      <button type="button" onclick="switchTab('dashboard')" id="tab-btn-dashboard" title="Dashboard" class="hidden nav-tab w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span class="sidebar-label truncate">Dashboard</span>
+      </button>
+      <button type="button" onclick="switchTab('explore')" id="tab-btn-explore" title="Events" class="nav-tab active w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span class="sidebar-label truncate">Events</span>
+      </button>
+      <button type="button" onclick="switchTab('tickets')" id="tab-btn-tickets" title="Tickets" class="nav-tab w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+        <span class="sidebar-label truncate">Tickets</span>
+      </button>
+      <button type="button" onclick="switchTab('admin')" id="tab-btn-admin" title="Admin" class="hidden nav-tab w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+        <span class="sidebar-label truncate">Admin</span>
+      </button>
+      <button type="button" onclick="switchTab('registrations')" id="tab-btn-registrations" title="Registrations &amp; Attendance" class="hidden nav-tab w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>
+        <span class="sidebar-label truncate">Registrations &amp; Attendance</span>
+      </button>
+      <button type="button" onclick="switchTab('analytics')" id="tab-btn-analytics" title="Analytics" class="hidden nav-tab w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span class="sidebar-label truncate">Analytics</span>
+      </button>
+      <button type="button" onclick="switchTab('broadcasts')" id="tab-btn-broadcasts" title="Broadcast Messages" class="hidden nav-tab w-full h-10 px-3 text-[13px] font-medium rounded-[8px] flex items-center gap-3 whitespace-nowrap">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <span class="sidebar-label truncate">Broadcast Messages</span>
+      </button>
+    </nav>
+
+    <div class="p-3 border-t border-[rgba(22,24,29,0.12)] shrink-0 hidden lg:block">
+      <button type="button" id="sidebar-collapse-btn" onclick="toggleDesktopSidebar()" title="Collapse or expand sidebar" aria-label="Collapse or expand sidebar" aria-expanded="true" class="w-full h-9 px-3 rounded-[8px] text-xs font-medium text-[#484D58] hover:text-[#16181D] hover:bg-[#EAE4D7]/70 flex items-center gap-3 transition-colors whitespace-nowrap">
+        <svg id="sidebar-collapse-icon" class="w-4 h-4 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span class="sidebar-label truncate">Collapse sidebar</span>
+      </button>
     </div>
-  </div>
+  </aside>
 
   <!-- PRE-AUTH LANDING GATE (Architectural Hall Schedule & Perforated Pass Board) -->
-  <section id="preauth-gate" class="min-h-[calc(100vh-64px)] flex items-center py-10 lg:py-14 px-6 lg:px-8">
+  <section id="preauth-gate" class="min-h-[calc(100vh-64px)] flex items-center py-10 lg:py-14 px-6 lg:px-8 overflow-x-hidden">
     <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
       <!-- Left Architectural Ledger Column (5 Cols) -->
@@ -352,7 +379,8 @@
   </section>
 
   <!-- MAIN APP CONTAINER (Hidden until authenticated) -->
-  <main id="main-content" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" role="main">
+  <main id="main-content" class="hidden lg:pl-64 transition-[padding] duration-200 min-h-[calc(100vh-64px)]" role="main">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
 
     <!-- RBAC Unauthorized Alert Banner -->
     <div id="unauthorized-banner" class="hidden mb-6 p-4 rounded-[12px] bg-[#FFF4EE] border border-[#C2410C]/35 text-[#9A3412] flex items-start justify-between">
@@ -568,9 +596,110 @@
     </section>
 
     <!-- ============================================================= -->
-    <!-- TAB 2: MY TICKETS & PASSES                                    -->
+    <!-- TAB 2: MY TICKETS, PAYMENT HISTORY & ADMIN TICKETS MANAGEMENT -->
     <!-- ============================================================= -->
     <section id="tab-tickets" class="hidden space-y-6">
+      <!-- Admin Ticket Sales, Payment History & Refunds Panel (Faculty/Admin Only) -->
+      <div id="admin-tickets-panel" class="hidden bento-card p-6 rounded-[12px] space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[rgba(22,24,29,0.12)] pb-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-xl font-semibold text-[#16181D]">Tickets &amp; Razorpay Payment Ledger</h2>
+              <span id="admin-pay-mode-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30">
+                Razorpay Checkout
+              </span>
+            </div>
+            <p class="text-xs text-[#484D58] mt-1">Monitor verified ticket sales, payment states, transaction IDs, and issue authorized refunds.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="admin-pay-collected-badge" class="text-xs mono-font font-semibold text-[#15803D] bg-[#F0FDF4] border border-[#15803D]/30 px-2.5 py-1.5 rounded-[8px] tabular-nums">Collected: ₹0.00</span>
+            <button type="button" onclick="loadAdminPayments()" class="h-9 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] border border-[rgba(22,24,29,0.14)] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Summary KPI Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 bg-[#EAE4D7]/55 rounded-[10px] p-3">
+          <div class="px-3 py-2">
+            <span class="block text-xs text-[#5D626E]">Total Tickets Sold</span>
+            <span id="admin-pay-kpi-sold" class="text-xl mono-font font-semibold text-[#16181D] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 sm:border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Successful Payments</span>
+            <span id="admin-pay-kpi-captured" class="text-xl mono-font font-semibold text-[#15803D] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 sm:border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Pending Payments</span>
+            <span id="admin-pay-kpi-pending" class="text-xl mono-font font-semibold text-[#A16207] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 lg:border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Failed Payments</span>
+            <span id="admin-pay-kpi-failed" class="text-xl mono-font font-semibold text-[#C2410C] tabular-nums">0</span>
+          </div>
+          <div class="px-3 py-2 sm:border-l border-[rgba(22,24,29,0.1)]">
+            <span class="block text-xs text-[#5D626E]">Refunded Payments</span>
+            <span id="admin-pay-kpi-refunded" class="text-xl mono-font font-semibold text-[#1D4ED8] tabular-nums">0</span>
+          </div>
+        </div>
+
+        <!-- Filters: Event, Status, Date Range, Search -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-3">
+            <label for="admin-pay-event-filter" class="block text-xs font-medium text-[#484D58] mb-1">Event</label>
+            <select id="admin-pay-event-filter" onchange="loadAdminPayments()" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+              <option value="all">All Events</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="admin-pay-status-filter" class="block text-xs font-medium text-[#484D58] mb-1">Payment Status</label>
+            <select id="admin-pay-status-filter" onchange="loadAdminPayments()" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+              <option value="all">All Statuses</option>
+              <option value="Captured">Captured (Paid)</option>
+              <option value="Pending">Pending</option>
+              <option value="Authorized">Authorized</option>
+              <option value="Failed">Failed</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label for="admin-pay-date-from" class="block text-xs font-medium text-[#484D58] mb-1">From Date</label>
+            <input type="date" id="admin-pay-date-from" onchange="loadAdminPayments()" class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+          </div>
+          <div class="lg:col-span-2">
+            <label for="admin-pay-date-to" class="block text-xs font-medium text-[#484D58] mb-1">To Date</label>
+            <input type="date" id="admin-pay-date-to" onchange="loadAdminPayments()" class="w-full h-9 text-xs px-2.5 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+          </div>
+          <div class="lg:col-span-3">
+            <label for="admin-pay-search" class="block text-xs font-medium text-[#484D58] mb-1">Search Transaction / Attendee</label>
+            <input type="text" id="admin-pay-search" oninput="debouncedLoadAdminPayments()" placeholder="Payment ID, order ID, name, or USN" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Transaction History Table -->
+        <div class="overflow-x-auto border-y border-[rgba(22,24,29,0.12)]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#EAE4D7] text-[#484D58] font-medium text-xs border-b border-[rgba(22,24,29,0.12)]">
+              <tr>
+                <th class="py-2.5 px-3">Student / Participant</th>
+                <th class="py-2.5 px-3">Event</th>
+                <th class="py-2.5 px-3">Ticket Price</th>
+                <th class="py-2.5 px-3">Payment Amount</th>
+                <th class="py-2.5 px-3">Transaction ID</th>
+                <th class="py-2.5 px-3">Method</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Payment Date</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-pay-table-body" class="divide-y divide-[rgba(22,24,29,0.08)]">
+              <tr><td colspan="9" class="text-center py-6 text-[#5D626E]">Loading payment transactions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[rgba(22,24,29,0.12)] pb-4">
         <div>
           <h2 class="text-xl font-semibold text-[#16181D]">Registered Events &amp; Passes</h2>
@@ -944,12 +1073,147 @@
       </div>
     </section>
 
+    <!-- ============================================================= -->
+    <!-- TAB 6: BROADCAST MESSAGES & ANNOUNCEMENTS (Admin / Faculty)   -->
+    <!-- ============================================================= -->
+    <section id="tab-broadcasts" class="hidden space-y-6">
+      <div class="bento-card p-6 rounded-[12px] space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[rgba(22,24,29,0.12)] pb-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-xl font-semibold text-[#16181D]">Broadcast Messages &amp; Announcements</h2>
+              <span id="broadcast-email-status-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30">
+                Checking email provider...
+              </span>
+            </div>
+            <p class="text-xs text-[#484D58] mt-1">Dispatch instant real-time announcements to logged-in users and verified transactional emails.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="broadcast-scope-badge" class="text-xs font-medium px-2.5 py-1 rounded-[6px] bg-[#EAE4D7] text-[#16181D]">Admin Full Scope</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Broadcast Message Composer -->
+          <form onsubmit="handleBroadcastComposerSubmit(event)" class="lg:col-span-5 space-y-4 p-5 rounded-[10px] bg-[#EAE4D7]/45">
+            <h3 class="text-sm font-semibold text-[#16181D]">Compose Announcement</h3>
+
+            <div>
+              <label for="bc-panel-title" class="block text-xs font-medium text-[#484D58] mb-1">Message Title</label>
+              <input type="text" id="bc-panel-title" required maxlength="180" placeholder="e.g. Tomorrow's AI Workshop starts at 9:30 AM" class="w-full h-9 text-xs px-3 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="bc-panel-audience" class="block text-xs font-medium text-[#484D58] mb-1">Target Audience</label>
+                <select id="bc-panel-audience" onchange="onBroadcastAudienceChange()" class="w-full h-9 text-xs px-2.5 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                  <option value="event_registered">Students Registered for Event</option>
+                  <option value="event_attended">Students Attending Event</option>
+                  <option value="individual_users">Individual Registered Users</option>
+                  <option value="all_students" data-admin-only="true">All Students (Admin Only)</option>
+                  <option value="all_participants" data-admin-only="true">All Participants (Admin Only)</option>
+                  <option value="faculty" data-admin-only="true">Faculty Members (Admin Only)</option>
+                  <option value="all_users" data-admin-only="true">All Users (Admin Only)</option>
+                </select>
+              </div>
+              <div>
+                <label for="bc-panel-channel" class="block text-xs font-medium text-[#484D58] mb-1">Delivery Channel</label>
+                <select id="bc-panel-channel" class="w-full h-9 text-xs px-2.5 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                  <option value="both">Both Email &amp; In-App Alert</option>
+                  <option value="in_app">In-App Notification Only</option>
+                  <option value="email">Email Notification Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="bc-panel-event" class="block text-xs font-medium text-[#484D58] mb-1">Target Event</label>
+                <select id="bc-panel-event" onchange="loadBroadcastIndividualRecipients()" class="w-full h-9 text-xs px-2.5 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                  <option value="all">Select Event...</option>
+                </select>
+              </div>
+              <div>
+                <label for="bc-panel-dept" class="block text-xs font-medium text-[#484D58] mb-1">Department Filter</label>
+                <select id="bc-panel-dept" class="w-full h-9 text-xs px-2.5 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+                  <option value="All">All Departments</option>
+                  <option value="AI & ML">AI &amp; ML</option>
+                  <option value="CSE">CSE</option>
+                  <option value="ECE">ECE</option>
+                  <option value="MECH">MECH</option>
+                  <option value="CIVIL">CIVIL</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="bc-panel-recipients-wrap" class="hidden space-y-2 pt-3 border-t border-[rgba(22,24,29,0.1)]">
+              <label for="bc-panel-recipient-search" class="block text-xs font-medium text-[#16181D]">Select Individual Recipients</label>
+              <input type="text" id="bc-panel-recipient-search" oninput="loadBroadcastIndividualRecipients()" placeholder="Search USN, name, or email" class="w-full h-8 text-xs px-2.5 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[6px] focus:outline-none">
+              <div id="bc-panel-recipients-list" class="max-h-32 overflow-y-auto space-y-1 text-xs">
+                <p class="text-[#5D626E]">Select an event or search to pick recipients.</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="bc-panel-content" class="block text-xs font-medium text-[#484D58] mb-1">Announcement Content</label>
+              <textarea id="bc-panel-content" required rows="4" maxlength="4000" placeholder="Write announcement instructions, schedule update, or venue details..." class="w-full text-xs p-3 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <label for="bc-panel-schedule" class="block text-xs font-medium text-[#484D58] mb-1">Schedule Send (Optional)</label>
+              <input type="datetime-local" id="bc-panel-schedule" class="w-full h-9 text-xs px-3 bg-[#FCFBF7] border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+              <span class="block text-[11px] text-[#5D626E] mt-1">Leave blank to deliver immediately in real time.</span>
+            </div>
+
+            <button type="submit" id="bc-panel-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+              Send Broadcast Announcement
+            </button>
+          </form>
+
+          <!-- Right: Sent & Scheduled Message History + Delivery Status -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-[#16181D]">Broadcast History &amp; Delivery Status</h3>
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-xs text-[#484D58]">
+                  <input type="checkbox" id="bc-show-archived" onchange="loadBroadcastHistoryPanel()" class="rounded border-[rgba(22,24,29,0.2)]">
+                  <span>Show archived</span>
+                </label>
+                <button type="button" onclick="loadBroadcastHistoryPanel()" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border-y border-[rgba(22,24,29,0.12)] max-h-[540px] overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#EAE4D7] text-[#484D58] font-medium text-xs border-b border-[rgba(22,24,29,0.12)] sticky top-0 z-10">
+                  <tr>
+                    <th class="py-2.5 px-3">Announcement</th>
+                    <th class="py-2.5 px-3">Audience &amp; Event</th>
+                    <th class="py-2.5 px-3">Channel</th>
+                    <th class="py-2.5 px-3">Delivery</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="broadcast-history-table-body" class="divide-y divide-[rgba(22,24,29,0.08)]">
+                  <tr><td colspan="6" class="text-center py-6 text-[#5D626E]">Loading broadcast history...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </div>
   </main>
 
   <!-- ============================================================= -->
   <!-- MODAL: DIGITAL TICKET PASS                                    -->
   <!-- ============================================================= -->
-  <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="ticket-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 text-center relative border-b border-[rgba(22,24,29,0.12)]">
         <button type="button" onclick="closeTicketModal()" class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close ticket modal">
@@ -973,11 +1237,15 @@
         </div>
 
         <div class="flex space-x-2">
-          <button type="button" onclick="window.print()" class="flex-1 h-9 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center justify-center gap-1.5">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
-            <span>Print / Save Pass</span>
+          <button type="button" onclick="downloadActiveTicketPass()" class="flex-1 h-9 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Download Ticket</span>
           </button>
-          <button type="button" onclick="closeTicketModal()" class="h-9 px-4 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
+          <button type="button" onclick="window.print()" class="h-9 px-3 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors inline-flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Print</span>
+          </button>
+          <button type="button" onclick="closeTicketModal()" class="h-9 px-3 bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#484D58] hover:text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors">
             Close
           </button>
         </div>
@@ -988,7 +1256,7 @@
   <!-- ============================================================= -->
   <!-- MODAL: EVENT BOOKING & PASS RESERVATION                       -->
   <!-- ============================================================= -->
-  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[92vh]">
       <!-- Header -->
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 sm:p-6 relative border-b border-[rgba(22,24,29,0.12)] shrink-0">
@@ -1078,7 +1346,7 @@
               <span>Upload Person #1 ID Image (PNG / JPG / WEBP, max 5 MB)</span>
             </button>
 
-            <div id="booking-id-preview-wrap" class="hidden py-2 px-3 border-l-2 border-[#15803D] bg-[#F0FDF4] flex items-center justify-between gap-3">
+            <div id="booking-id-preview-wrap" class="hidden py-2 px-3 rounded-[8px] border border-[#15803D]/25 bg-[#F0FDF4] flex items-center justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
                 <img id="booking-id-preview-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Uploaded ID Preview" class="w-12 h-12 rounded-[6px] object-cover border border-[rgba(22,24,29,0.12)] shrink-0 bg-[#FCFBF7]">
                 <div class="min-w-0">
@@ -1126,9 +1394,9 @@
           Select pass quantity to view standard event pricing.
         </p>
 
-        <button type="button" id="booking-submit-btn" onclick="proceedToUPIPayment()" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center space-x-2">
+        <button type="button" id="booking-submit-btn" onclick="proceedToPayment()" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center space-x-2">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span id="booking-btn-text">Proceed to UPI Payment</span>
+          <span id="booking-btn-text">Pay with Razorpay</span>
           <span id="booking-btn-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
         </button>
       </div>
@@ -1136,54 +1404,119 @@
   </div>
 
   <!-- ============================================================= -->
-  <!-- MODAL: LOCKED UPI PAYMENT HANDSHAKE                           -->
+  <!-- MODAL: RAZORPAY PAYMENT STATUS, CONFIRMATION & RETRY          -->
   <!-- ============================================================= -->
-  <div id="upi-payment-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="payment-status-modal" role="dialog" aria-modal="true" aria-labelledby="payment-status-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
-      <div class="bg-[#EAE4D7] text-[#16181D] p-5 text-center relative border-b border-[rgba(22,24,29,0.12)]">
-        <button type="button" onclick="closeUPIModal()" class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close UPI payment modal">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
+        <div>
+          <span id="payment-status-badge" class="text-xs font-medium px-2 py-0.5 rounded-[4px] bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30">Pending Verification</span>
+          <h3 id="payment-status-title" class="text-base font-semibold text-[#16181D] mt-1">Razorpay Payment Status</h3>
+        </div>
+        <button type="button" onclick="closePaymentStatusModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close payment status modal">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
-        <h3 class="text-base font-semibold text-[#16181D]">Scan with Any UPI App</h3>
-        <p class="text-xs text-[#5D626E] mt-0.5">PhonePe · Google Pay · Paytm · BHIM</p>
       </div>
 
-      <div class="p-6 text-center space-y-4">
+      <div class="p-6 space-y-4">
         <div class="pb-3 border-b border-[rgba(22,24,29,0.12)] flex items-center justify-between">
-          <div class="text-left">
-            <span class="text-xs text-[#5D626E] block">Payable Amount</span>
-            <span id="upi-locked-amount" class="text-2xl font-semibold text-[#16181D] mono-font tabular-nums">₹0.00</span>
+          <div>
+            <span class="text-xs text-[#5D626E] block">Order Amount</span>
+            <span id="pay-modal-amount" class="text-2xl font-semibold text-[#16181D] mono-font tabular-nums">₹0.00</span>
           </div>
           <div class="text-right">
-            <span class="text-xs mono-font text-[#5D626E] block">Pay within 5:00</span>
-            <span id="upi-timer" class="text-xs mono-font font-semibold text-[#C2410C] tabular-nums">05:00</span>
+            <span class="text-xs mono-font text-[#5D626E] block" id="pay-modal-timer-label">Order Window</span>
+            <span id="pay-modal-timer" class="text-xs mono-font font-semibold text-[#854D0E] tabular-nums">05:00</span>
           </div>
         </div>
 
-        <img id="upi-qr-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="UPI QR Code" class="w-48 h-48 mx-auto object-contain bg-[#FCFBF7] p-2.5 rounded-[10px] border border-[rgba(22,24,29,0.14)] inline-block">
+        <p id="pay-modal-message" class="text-xs text-[#484D58] leading-relaxed">
+          Complete your transaction in the Razorpay Checkout window. Verification happens automatically on our server.
+        </p>
 
-        <div class="space-y-1 text-xs">
-          <p class="text-[#484D58]"><span class="text-[#5D626E]">Payee VPA:</span> <span id="upi-payee-vpa" class="mono-font text-[#1D4ED8] font-medium">klsvdit.events@upi</span></p>
-          <p class="text-[#5D626E] text-xs">Merchant: <span class="text-[#484D58]">KLS VDIT Campus Events</span> · MCC: 8220</p>
-          <p class="text-xs mono-font text-[#5D626E]">Order ID: <span id="upi-order-id-display" class="text-[#16181D]">ORD-...</span></p>
+        <div class="rounded-[10px] bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.12)] p-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#5D626E]">Event</span>
+            <span id="pay-modal-event" class="font-medium text-[#16181D] text-right truncate max-w-[220px]">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#5D626E]">Internal Order ID</span>
+            <span id="pay-modal-order-id" class="mono-font text-[#16181D]">-</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[#5D626E]">Razorpay Order ID</span>
+            <span id="pay-modal-rzp-order-id" class="mono-font text-[#1D4ED8]">-</span>
+          </div>
+          <div id="pay-modal-payment-id-row" class="hidden flex items-center justify-between gap-2">
+            <span class="text-[#5D626E]">Transaction / Payment ID</span>
+            <span id="pay-modal-rzp-payment-id" class="mono-font text-[#15803D] font-medium">-</span>
+          </div>
+          <div id="pay-modal-method-row" class="hidden flex items-center justify-between gap-2">
+            <span class="text-[#5D626E]">Payment Method</span>
+            <span id="pay-modal-method" class="mono-font text-[#16181D] uppercase">-</span>
+          </div>
         </div>
 
-        <div class="space-y-2 pt-2">
-          <a id="upi-app-link" href="#" class="w-full h-9 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] font-medium text-xs rounded-[8px] border border-[rgba(22,24,29,0.14)] transition-colors flex items-center justify-center space-x-2">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-            <span>Open in UPI App</span>
-          </a>
-
-          <button type="button" onclick="confirmSimulatedUPIPayment()" id="upi-confirm-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center space-x-2">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Simulate Gateway Confirmation</span>
-            <span id="upi-verify-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+        <!-- Pending / Recovery Actions -->
+        <div id="pay-modal-pending-actions" class="space-y-2 pt-1">
+          <button type="button" id="pay-reopen-checkout-btn" onclick="reopenActiveRazorpayCheckout()" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+            Open Razorpay Checkout
+          </button>
+          <button type="button" id="pay-recheck-status-btn" onclick="recheckActiveRazorpayOrderStatus(true)" class="w-full h-9 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] border border-[rgba(22,24,29,0.14)] font-medium text-xs rounded-[8px] transition-colors">
+            Check Actual Payment Status
           </button>
         </div>
 
-        <button type="button" onclick="cancelUPIPayment()" class="w-full text-xs text-[#5D626E] hover:text-[#9A3412] transition-colors">
-          Cancel transaction and return
+        <!-- Success Confirmation Actions -->
+        <div id="pay-modal-success-actions" class="hidden space-y-2 pt-1">
+          <button type="button" onclick="downloadLatestConfirmedTicket()" class="w-full h-10 bg-[#15803D] hover:bg-[#166534] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+            Download Confirmed Ticket
+          </button>
+          <button type="button" onclick="viewLatestConfirmedTicket()" class="w-full h-9 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+            View Digital QR Pass
+          </button>
+        </div>
+
+        <!-- Failure Retry Actions -->
+        <div id="pay-modal-failed-actions" class="hidden space-y-2 pt-1">
+          <button type="button" id="pay-retry-btn" onclick="retryFailedPaymentSafely()" class="w-full h-10 bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors">
+            Check &amp; Retry Payment Safely
+          </button>
+          <button type="button" onclick="closePaymentStatusModal()" class="w-full h-9 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] border border-[rgba(22,24,29,0.14)] font-medium text-xs rounded-[8px] transition-colors">
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- MODAL: ADMIN REFUND CONFIRMATION                              -->
+  <!-- ============================================================= -->
+  <div id="refund-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="refund-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[#C2410C]/40 shadow-2xl">
+      <div class="bg-[#FFF4EE] text-[#16181D] p-5 flex items-center justify-between border-b border-[#C2410C]/20">
+        <h3 id="refund-modal-title" class="text-base font-semibold text-[#16181D]">Issue Razorpay Refund</h3>
+        <button type="button" onclick="closeRefundModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close refund modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="refund-modal-summary" class="text-xs text-[#484D58] leading-relaxed">
+          Confirm refund via Razorpay API?
+        </p>
+        <div>
+          <label for="refund-reason-input" class="block text-xs font-medium text-[#484D58] mb-1">Refund Reason (logged in Razorpay &amp; Audit Ledger)</label>
+          <input type="text" id="refund-reason-input" value="Requested by administrator" maxlength="200" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/60 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeRefundModal()" class="h-9 px-4 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] text-xs font-medium rounded-[8px] transition-colors">
+            Cancel
+          </button>
+          <button type="button" id="refund-confirm-submit-btn" onclick="submitRazorpayRefund()" class="h-9 px-4 bg-[#C2410C] hover:bg-[#9A3412] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors">
+            Confirm Refund
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1220,7 +1553,7 @@
   <!-- ============================================================= -->
   <!-- MODAL: PARTICIPANT FEEDBACK                                  -->
   <!-- ============================================================= -->
-  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
         <h3 id="feedback-modal-title" class="text-base font-semibold text-[#16181D]">Submit Event Feedback</h3>
@@ -1275,7 +1608,7 @@
   <!-- ============================================================= -->
   <!-- MODAL: CREATE / EDIT EVENT (Admin)                            -->
   <!-- ============================================================= -->
-  <div id="create-event-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="create-event-modal" role="dialog" aria-modal="true" aria-labelledby="ce-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-xl w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[92vh]">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)] shrink-0">
         <h3 id="ce-modal-title" class="text-base font-semibold text-[#16181D]">Create Campus Event</h3>
@@ -1286,6 +1619,7 @@
 
       <form id="create-event-form" onsubmit="handleCreateEvent(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="ce-event-id" value="">
+        <input type="hidden" id="ce-version" value="1">
         <div>
           <label for="ce-title" class="block text-xs font-medium text-[#484D58] mb-1">Event Title</label>
           <input type="text" id="ce-title" required placeholder="e.g. Generative AI & LLM Workshop" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px]">
@@ -1369,6 +1703,7 @@
               <option value="Upcoming">Upcoming</option>
               <option value="Ongoing">Ongoing</option>
               <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
             </select>
             <span id="ce-realtime-status-hint" class="block text-xs mono-font text-[#5D626E] mt-1">Computed from real-time clock</span>
           </div>
@@ -1389,10 +1724,10 @@
   <!-- ============================================================= -->
   <!-- MODAL: CONFIRM DELETE EVENT (Admin)                           -->
   <!-- ============================================================= -->
-  <div id="delete-event-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="delete-event-modal" role="dialog" aria-modal="true" aria-labelledby="delete-event-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
-        <h3 class="text-base font-semibold text-[#16181D]">Delete Event</h3>
+        <h3 id="delete-event-modal-title" class="text-base font-semibold text-[#16181D]">Delete Event</h3>
         <button type="button" onclick="closeDeleteEventModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close delete confirmation modal">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -1417,10 +1752,10 @@
   <!-- ============================================================= -->
   <!-- MODAL: BROADCAST ALERT                                        -->
   <!-- ============================================================= -->
-  <div id="broadcast-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="broadcast-modal" role="dialog" aria-modal="true" aria-labelledby="broadcast-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
-        <h3 class="text-base font-semibold text-[#16181D]">Broadcast Notification</h3>
+        <h3 id="broadcast-modal-title" class="text-base font-semibold text-[#16181D]">Broadcast Notification</h3>
         <button type="button" onclick="closeBroadcastModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close broadcast modal">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -1467,10 +1802,10 @@
   <!-- ============================================================= -->
   <!-- MODAL: SYSTEM USABILITY SCALE (SUS) EVALUATION                -->
   <!-- ============================================================= -->
-  <div id="sus-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="sus-modal" role="dialog" aria-modal="true" aria-labelledby="sus-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[rgba(22,24,29,0.16)] shadow-2xl">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 sticky top-0 z-10 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
-        <h3 class="text-base font-semibold text-[#16181D]">System Usability Scale (SUS) Evaluation</h3>
+        <h3 id="sus-modal-title" class="text-base font-semibold text-[#16181D]">System Usability Scale (SUS) Evaluation</h3>
         <button type="button" onclick="closeSUSModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close SUS modal">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -1503,11 +1838,11 @@
   <!-- ============================================================= -->
   <!-- MODAL: CREATE ACCOUNT INSIDE ADMIN PANEL                      -->
   <!-- ============================================================= -->
-  <div id="create-account-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="create-account-modal" role="dialog" aria-modal="true" aria-labelledby="create-account-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[90vh]">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)] shrink-0">
         <div>
-          <h3 class="text-base font-semibold text-[#16181D]">Create Account inside Admin</h3>
+          <h3 id="create-account-modal-title" class="text-base font-semibold text-[#16181D]">Create Account inside Admin</h3>
           <p class="text-xs text-[#5D626E] mt-0.5">Provision new Admin, Faculty, Staff, or Student credentials</p>
         </div>
         <button type="button" onclick="closeCreateAccountModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close create account modal">
@@ -1597,10 +1932,10 @@
   <!-- ============================================================= -->
   <!-- MODAL: DELETE ACCOUNT CONFIRMATION                            -->
   <!-- ============================================================= -->
-  <div id="delete-account-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="delete-account-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-md w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl">
       <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)]">
-        <h3 class="text-base font-semibold text-[#16181D]">Delete Account</h3>
+        <h3 id="delete-account-modal-title" class="text-base font-semibold text-[#16181D]">Delete Account</h3>
         <button type="button" onclick="closeDeleteAccountModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close delete account modal">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -1623,9 +1958,48 @@
   </div>
 
   <!-- ============================================================= -->
+  <!-- MODAL: STUDENT / USER FULL NOTIFICATION HISTORY & PREFERENCES -->
+  <!-- ============================================================= -->
+  <div id="notifications-history-modal" role="dialog" aria-modal="true" aria-labelledby="notif-history-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#FCFBF7] rounded-[16px] max-w-2xl w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="bg-[#EAE4D7] text-[#16181D] p-5 flex items-center justify-between border-b border-[rgba(22,24,29,0.12)] shrink-0">
+        <div>
+          <h3 id="notif-history-modal-title" class="text-base font-semibold text-[#16181D]">Notification History &amp; Preferences</h3>
+          <p class="text-xs text-[#5D626E] mt-0.5">Read announcements, navigate to events, and manage your email alert preferences.</p>
+        </div>
+        <button type="button" onclick="closeNotificationsHistoryModal()" class="w-8 h-8 flex items-center justify-center text-[#5D626E] hover:text-[#16181D] rounded-[8px]" aria-label="Close notification history modal">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 bg-[#FAF8F3] border-b border-[rgba(22,24,29,0.1)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <button type="button" id="notif-hist-filter-all" onclick="setNotificationHistoryFilter('all')" class="h-8 px-3 text-xs font-medium rounded-[8px] bg-[#16181D] text-[#FCFBF7]">All Messages</button>
+          <button type="button" id="notif-hist-filter-unread" onclick="setNotificationHistoryFilter('unread')" class="h-8 px-3 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.14)]">Unread Only</button>
+          <button type="button" onclick="markAllNotificationsAsRead()" class="h-8 px-3 text-xs font-medium rounded-[8px] bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D]">Mark All Read</button>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-[#484D58]">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="pref-email-opt-in" onchange="saveNotificationPreferences()" class="rounded border-[rgba(22,24,29,0.2)]">
+            <span>Email Alerts</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="pref-in-app-opt-in" onchange="saveNotificationPreferences()" class="rounded border-[rgba(22,24,29,0.2)]">
+            <span>In-App Popups</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="notif-history-list" class="p-5 space-y-3 overflow-y-auto flex-1">
+        <p class="text-xs text-[#5D626E] text-center py-6">Loading notifications...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
   <!-- MODAL: AUTHENTICATION & RBAC (STUDENT / FACULTY / PARTICIPANTS) -->
   <!-- ============================================================= -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" class="hidden fixed inset-0 z-50 bg-[#16181D]/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-[#FCFBF7] rounded-[16px] max-w-lg w-full overflow-hidden border border-[rgba(22,24,29,0.16)] shadow-2xl flex flex-col max-h-[92vh]">
 
       <!-- Modal Header -->
@@ -1677,136 +2051,9 @@
       <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
 
         <!-- Alert Notification Box -->
-        <div id="auth-alert" class="hidden p-3 border-l-2 text-xs font-medium flex items-center justify-between gap-2">
+        <div id="auth-alert" class="hidden p-3 rounded-[10px] border text-xs font-medium flex items-center justify-between gap-2">
           <span id="auth-alert-text" class="flex-1"></span>
           <button id="auth-alert-action" type="button" class="hidden shrink-0 px-2.5 py-1 rounded-[6px] text-xs font-medium bg-[#FCFBF7] hover:bg-[#EAE4D7] text-[#16181D] border border-[rgba(22,24,29,0.16)] transition-colors"></button>
-        </div>
-
-        <!-- GOOGLE IDENTITY VERIFICATION PANEL (Participants only) -->
-        <div id="google-verify-panel" class="hidden space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-[rgba(22,24,29,0.12)]">
-            <div class="flex items-center gap-2">
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              <div>
-                <h4 class="text-xs font-semibold text-[#16181D]">Verify Your Google Account</h4>
-                <p id="goog-mode-subtitle" class="text-xs text-[#5D626E]">Identity verification required before signing in</p>
-              </div>
-            </div>
-            <button type="button" id="goog-back-btn" onclick="cancelGoogleVerifyFlow()" class="h-7 px-2.5 text-xs font-medium text-[#484D58] hover:text-[#16181D] bg-[#EAE4D7] hover:bg-[#E2DACB] rounded-[6px] transition-colors">
-              Back
-            </button>
-          </div>
-
-          <div id="goog-oauth-slot" class="hidden space-y-3">
-            <p class="text-xs text-[#484D58]">Choose and authenticate your Google account with Google Sign-In below.</p>
-            <div id="google-gsi-button-render" class="flex justify-center min-h-[40px]"></div>
-          </div>
-
-          <!-- Step 1: Enter Google Email -->
-          <form id="goog-step-email" onsubmit="inspectGoogleEmail(event)" class="space-y-3">
-            <div>
-              <label for="goog-input-email" class="block text-xs font-medium text-[#484D58] mb-1.5">Google Email Address</label>
-              <div class="relative">
-                <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                <input type="email" id="goog-input-email" required placeholder="Enter your Google email to verify" class="w-full h-9 text-xs pl-8 pr-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
-              </div>
-              <p id="goog-portal-policy-hint" class="text-xs text-[#5D626E] mt-1.5">We check your email domain and account status before verifying access.</p>
-            </div>
-            <button type="submit" id="goog-inspect-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
-              <span id="goog-inspect-label">Continue with Email Verification</span>
-              <span id="goog-inspect-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
-            </button>
-          </form>
-
-          <!-- Step 2A: Password Verification -->
-          <form id="goog-step-password" onsubmit="completeGoogleVerifyPassword(event)" class="hidden space-y-3">
-            <div class="flex items-center justify-between py-2 px-3 rounded-[8px] bg-[#EAE4D7]/70">
-              <div class="min-w-0">
-                <p id="goog-pwd-user-name" class="text-xs font-medium text-[#16181D] truncate">Account Name</p>
-                <p id="goog-pwd-user-email" class="text-xs mono-font text-[#1D4ED8] truncate">user@gmail.com</p>
-              </div>
-              <button type="button" onclick="resetGoogleToEmailStep()" class="text-xs text-[#484D58] hover:text-[#16181D] ml-2 shrink-0">Change</button>
-            </div>
-            <div>
-              <label for="goog-input-password" class="block text-xs font-medium text-[#484D58] mb-1.5">Confirm Account Password</label>
-              <div class="relative">
-                <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <input type="password" id="goog-input-password" required placeholder="Enter password to verify ownership" class="w-full h-9 text-xs pl-8 pr-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
-              </div>
-            </div>
-            <button type="submit" id="goog-pwd-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
-              <span id="goog-pwd-submit-label">Verify Ownership &amp; Sign In</span>
-              <span id="goog-pwd-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
-            </button>
-          </form>
-
-          <!-- Step 2B: 6-Digit Verification Challenge -->
-          <form id="goog-step-challenge" onsubmit="submitGoogleVerifiedChallenge(event)" class="hidden space-y-3">
-            <div class="flex items-center justify-between py-2 px-3 rounded-[8px] bg-[#EAE4D7]/70">
-              <div class="min-w-0">
-                <p id="goog-chal-heading" class="text-xs font-medium text-[#16181D]">Verify Identity</p>
-                <p id="goog-chal-email" class="text-xs mono-font text-[#1D4ED8] truncate">user@gmail.com</p>
-              </div>
-              <button type="button" onclick="resetGoogleToEmailStep()" class="text-xs text-[#484D58] hover:text-[#16181D] ml-2 shrink-0">Change</button>
-            </div>
-
-            <div id="goog-otp-section" class="space-y-2.5">
-              <div id="goog-dev-code-banner" class="hidden py-2 px-3 rounded-[8px] bg-[#EAE4D7] text-xs text-[#16181D] flex items-center justify-between">
-                <span>Local Verification Code: <strong id="goog-dev-code-value" class="mono-font text-[#15803D] tracking-wider">------</strong></span>
-                <span class="text-xs text-[#5D626E]">Expires in 5m</span>
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="goog-input-otp" class="text-xs font-medium text-[#484D58]">6-Digit Verification Code</label>
-                  <button type="button" onclick="resendGoogleChallenge()" class="text-xs text-[#1D4ED8] hover:underline">Resend code</button>
-                </div>
-                <input type="text" id="goog-input-otp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] mono-font tracking-widest focus:outline-none">
-              </div>
-            </div>
-
-            <div id="goog-profile-section" class="hidden space-y-3 pt-2 border-t border-[rgba(22,24,29,0.12)]">
-              <div>
-                <label for="goog-input-name" class="block text-xs font-medium text-[#484D58] mb-1.5">Full Legal Name</label>
-                <input type="text" id="goog-input-name" placeholder="e.g. Aarav Sharma" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="goog-input-usn" id="goog-label-usn" class="block text-xs font-medium text-[#484D58] mb-1.5">Visitor Pass ID (Optional)</label>
-                  <input type="text" id="goog-input-usn" placeholder="e.g. PRT-1042" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none uppercase">
-                </div>
-                <div>
-                  <label for="goog-input-dept" class="block text-xs font-medium text-[#484D58] mb-1.5">Department</label>
-                  <select id="goog-input-dept" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
-                    <option value="AI & ML">AI &amp; ML</option>
-                    <option value="CSE">CSE</option>
-                    <option value="ECE">ECE</option>
-                    <option value="MECH">MECH</option>
-                    <option value="CIVIL">CIVIL</option>
-                    <option value="External">External / Guest</option>
-                  </select>
-                </div>
-              </div>
-              <div id="goog-year-row">
-                <label for="goog-input-year" class="block text-xs font-medium text-[#484D58] mb-1.5">Year of Study</label>
-                <select id="goog-input-year" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] rounded-[8px] focus:outline-none">
-                  <option value="1">1st Year</option>
-                  <option value="2">2nd Year</option>
-                  <option value="3">3rd Year</option>
-                  <option value="4">4th Year</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" id="goog-chal-submit-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
-              <span id="goog-chal-submit-label">Verify &amp; Complete Sign-In</span>
-              <span id="goog-chal-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
-            </button>
-          </form>
         </div>
 
         <div id="standard-auth-section" class="space-y-4">
@@ -1854,7 +2101,10 @@
             </div>
 
             <div>
-              <label for="auth-input-password" class="block text-xs font-medium text-[#484D58] mb-1.5">Password</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="auth-input-password" class="block text-xs font-medium text-[#484D58]">Password</label>
+                <button type="button" id="forgot-password-link" onclick="openForgotPasswordView()" class="text-xs font-medium text-[#1D4ED8] hover:underline">Forgot password?</button>
+              </div>
               <div class="relative">
                 <svg class="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#5D626E] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <input type="password" id="auth-input-password" required placeholder="Enter password" class="w-full h-9 text-xs pl-8 pr-10 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
@@ -1915,18 +2165,69 @@
             </button>
           </form>
 
-          <!-- Quick Demo Credentials -->
-          <div class="pt-3 border-t border-[rgba(22,24,29,0.12)]">
-            <span class="text-xs font-normal text-[#5D626E] block mb-2 text-center" id="quick-login-heading">Quick demo sign-in</span>
-            <div id="quick-login-container" class="grid grid-cols-2 gap-2">
-              <!-- Rendered by JS per portal -->
-            </div>
-          </div>
-
           <div id="auth-toggle-row" class="text-center pt-1">
             <span id="auth-toggle-prompt" class="text-xs text-[#5D626E]">New user</span>
             <button type="button" id="auth-toggle-btn" onclick="toggleAuthMode()" class="text-xs font-medium text-[#1D4ED8] hover:underline ml-1">Create Account</button>
           </div>
+        </div>
+
+        <!-- FORGOT PASSWORD PANEL -->
+        <div id="forgot-password-panel" class="hidden space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-[rgba(22,24,29,0.12)]">
+            <div>
+              <h4 class="text-xs font-semibold text-[#16181D]">Reset Account Password</h4>
+              <p class="text-xs text-[#5D626E]">Verify your email or USN with a 6-digit reset code</p>
+            </div>
+            <button type="button" onclick="closeForgotPasswordView()" class="h-7 px-2.5 text-xs font-medium text-[#484D58] hover:text-[#16181D] bg-[#EAE4D7] hover:bg-[#E2DACB] rounded-[6px] transition-colors">
+              Back to Sign in
+            </button>
+          </div>
+
+          <form id="fp-step-request" onsubmit="requestPasswordReset(event)" class="space-y-3">
+            <div>
+              <label for="fp-input-ident" class="block text-xs font-medium text-[#484D58] mb-1.5">Registered Email Address or USN</label>
+              <input type="text" id="fp-input-ident" required placeholder="e.g. faculty@klsvdit.edu.in or 2VD24CI059" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+            </div>
+            <button type="submit" id="fp-request-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
+              <span id="fp-request-label">Send 6-Digit Reset Code</span>
+              <span id="fp-request-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+          </form>
+
+          <form id="fp-step-confirm" onsubmit="submitPasswordReset(event)" class="hidden space-y-3">
+            <div class="py-2 px-3 rounded-[8px] bg-[#EAE4D7]/70 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-[#16181D]">Reset Code Sent</p>
+                <p id="fp-target-email" class="text-xs mono-font text-[#1D4ED8] truncate">user@klsvdit.edu.in</p>
+              </div>
+              <button type="button" onclick="resetForgotPasswordStep()" class="text-xs text-[#484D58] hover:text-[#16181D] shrink-0">Change</button>
+            </div>
+
+            <div id="fp-dev-code-banner" class="hidden py-2 px-3 rounded-[8px] bg-[#EAE4D7] text-xs text-[#16181D] flex items-center justify-between">
+              <span>Reset Code: <strong id="fp-dev-code-value" class="mono-font text-[#15803D] font-semibold tabular-nums">------</strong></span>
+              <span class="text-xs text-[#5D626E]">Expires in 10m</span>
+            </div>
+
+            <div>
+              <label for="fp-input-code" class="block text-xs font-medium text-[#484D58] mb-1.5">6-Digit Reset Code</label>
+              <input type="text" id="fp-input-code" maxlength="6" inputmode="numeric" required placeholder="Enter 6-digit code" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] mono-font tabular-nums focus:outline-none">
+            </div>
+
+            <div>
+              <label for="fp-input-new-password" class="block text-xs font-medium text-[#484D58] mb-1.5">New Password (min 6 characters)</label>
+              <input type="password" id="fp-input-new-password" minlength="6" required placeholder="Enter new password" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+            </div>
+
+            <div>
+              <label for="fp-input-confirm-password" class="block text-xs font-medium text-[#484D58] mb-1.5">Confirm New Password</label>
+              <input type="password" id="fp-input-confirm-password" minlength="6" required placeholder="Re-enter new password" class="w-full h-9 text-xs px-3 bg-[#EAE4D7]/55 border border-[rgba(22,24,29,0.14)] text-[#16181D] placeholder-[#5D626E] rounded-[8px] focus:outline-none">
+            </div>
+
+            <button type="submit" id="fp-confirm-btn" class="w-full h-10 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] font-medium text-xs rounded-[8px] transition-colors flex items-center justify-center gap-2">
+              <span id="fp-confirm-label">Update Password</span>
+              <span id="fp-confirm-spinner" class="hidden"><svg class="w-3.5 h-3.5 animate-spin motion-reduce:animate-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            </button>
+          </form>
         </div>
 
       </div>
@@ -1935,6 +2236,6 @@
   </div>
 
   <!-- Scripts -->
-  <script src="/static/js/app.js?v=20261129a"></script>
+  <script src="/static/js/app.js?v=20261217d"></script>
 </body>
 </html>

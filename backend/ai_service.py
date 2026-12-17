@@ -12,11 +12,23 @@ import os
 import sys
 import json
 import math
+import hmac
+import hashlib
 import numpy as np
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ML_DIR = os.path.join(BASE_DIR, "ml")
 MODEL_DIR = os.path.join(ML_DIR, "saved_models")
+
+# Expected SHA256 hashes of model files (computed at training time)
+# These should be updated when models are retrained
+EXPECTED_MODEL_HASHES = {
+    "sentiment_nn_weights.json": os.environ.get("SENTIMENT_WEIGHTS_SHA256", ""),
+    "tfidf_vectorizer.json": os.environ.get("TFIDF_VECTORIZER_SHA256", ""),
+    "attendance_nn_weights.json": os.environ.get("ATTENDANCE_WEIGHTS_SHA256", ""),
+    "attendance_meta.json": os.environ.get("ATTENDANCE_META_SHA256", ""),
+    "recommendation_meta.json": os.environ.get("RECOMMENDATION_META_SHA256", ""),
+}
 
 # Add ml directory to sys.path so we can import neural_net classes
 if ML_DIR not in sys.path:
@@ -27,6 +39,27 @@ from neural_net import (
     DeepNeuralNetworkClassifier,
     DeepNeuralRegressor
 )
+
+def _verify_file_hash(filepath: str, expected_hash: str) -> bool:
+    """Verify file SHA256 hash matches expected value.
+    In production (PRODUCTION=true), verification is mandatory and will fail if no hash is configured.
+    In development, missing hash logs a warning but allows loading for development convenience.
+    """
+    is_production = os.environ.get("PRODUCTION", "false").lower() == "true"
+    
+    if not expected_hash:
+        if is_production:
+            print(f"[AI SERVICE] ERROR: Missing expected hash for {filepath}. Set environment variable for model hash.")
+            return False
+        else:
+            print(f"[AI SERVICE] WARNING: No expected hash configured for {filepath}. Skipping verification in development.")
+            return True
+    
+    if not os.path.exists(filepath):
+        return False
+    with open(filepath, "rb") as f:
+        file_hash = hashlib.sha256(f.read()).hexdigest()
+    return hmac.compare_digest(file_hash, expected_hash)
 
 class AIService:
     _instance = None
@@ -44,10 +77,16 @@ class AIService:
         sentiment_weights_path = os.path.join(MODEL_DIR, "sentiment_nn_weights.json")
         tfidf_path = os.path.join(MODEL_DIR, "tfidf_vectorizer.json")
 
+        if not _verify_file_hash(sentiment_weights_path, EXPECTED_MODEL_HASHES.get("sentiment_nn_weights.json", "")):
+            raise RuntimeError(f"Model integrity verification failed for {sentiment_weights_path}. Hash mismatch or missing expected hash.")
+        
         self.sentiment_model = DeepNeuralNetworkClassifier(input_dim=300, hidden1=96, hidden2=48, num_classes=3)
         if os.path.exists(sentiment_weights_path):
             self.sentiment_model.load(sentiment_weights_path)
             print("[AI SERVICE] Loaded Sentiment Neural Network weights.")
+
+        if not _verify_file_hash(tfidf_path, EXPECTED_MODEL_HASHES.get("tfidf_vectorizer.json", "")):
+            raise RuntimeError(f"Model integrity verification failed for {tfidf_path}. Hash mismatch or missing expected hash.")
 
         if os.path.exists(tfidf_path):
             with open(tfidf_path, "r", encoding="utf-8") as f:
@@ -60,10 +99,16 @@ class AIService:
         attendance_weights_path = os.path.join(MODEL_DIR, "attendance_nn_weights.json")
         attendance_meta_path = os.path.join(MODEL_DIR, "attendance_meta.json")
 
+        if not _verify_file_hash(attendance_weights_path, EXPECTED_MODEL_HASHES.get("attendance_nn_weights.json", "")):
+            raise RuntimeError(f"Model integrity verification failed for {attendance_weights_path}. Hash mismatch or missing expected hash.")
+
         self.attendance_model = DeepNeuralRegressor(input_dim=24, hidden1=48, hidden2=24)
         if os.path.exists(attendance_weights_path):
             self.attendance_model.load(attendance_weights_path)
             print("[AI SERVICE] Loaded Attendance Neural Regressor.")
+
+        if not _verify_file_hash(attendance_meta_path, EXPECTED_MODEL_HASHES.get("attendance_meta.json", "")):
+            raise RuntimeError(f"Model integrity verification failed for {attendance_meta_path}. Hash mismatch or missing expected hash.")
 
         if os.path.exists(attendance_meta_path):
             with open(attendance_meta_path, "r", encoding="utf-8") as f:
@@ -77,6 +122,9 @@ class AIService:
 
         # 3. Load Recommendation Metadata
         reco_meta_path = os.path.join(MODEL_DIR, "recommendation_meta.json")
+        if not _verify_file_hash(reco_meta_path, EXPECTED_MODEL_HASHES.get("recommendation_meta.json", "")):
+            raise RuntimeError(f"Model integrity verification failed for {reco_meta_path}. Hash mismatch or missing expected hash.")
+
         if os.path.exists(reco_meta_path):
             with open(reco_meta_path, "r", encoding="utf-8") as f:
                 self.reco_meta = json.load(f)
@@ -102,6 +150,11 @@ class AIService:
                 "polarity": 0.5,
                 "aspect": "General Feedback"
             }
+
+        # Input validation: limit text length to prevent DoS
+        MAX_TEXT_LENGTH = 10000
+        if len(text) > MAX_TEXT_LENGTH:
+            raise ValueError(f"Feedback text exceeds maximum length of {MAX_TEXT_LENGTH} characters")
 
         X = self.vectorizer.transform([text])
         probs = self.sentiment_model.predict_proba(X)[0]
@@ -149,9 +202,27 @@ class AIService:
         Uses Deep Neural Regressor to predict actual attendee count and turnout %.
         Also computes resource optimization metrics (seating utilization, catering buffer).
         """
+        # Input validation for numeric parameters
+        if venue_capacity <= 0 or venue_capacity > 10000:
+            raise ValueError("venue_capacity must be between 1 and 10000")
+        if registered_count < 0 or registered_count > venue_capacity:
+            raise ValueError("registered_count must be between 0 and venue_capacity")
+        if duration_hours <= 0 or duration_hours > 24:
+            raise ValueError("duration_hours must be between 1 and 24")
+        if fee < 0 or fee > 10000:
+            raise ValueError("fee must be between 0 and 10000")
+        
         categories = self.attendance_meta["categories"]
         days = self.attendance_meta["days"]
         speakers = self.attendance_meta["speakers"]
+        
+        # Validate categorical inputs
+        if category not in categories:
+            raise ValueError(f"Invalid category: {category}. Must be one of: {categories}")
+        if day_of_week not in days:
+            raise ValueError(f"Invalid day_of_week: {day_of_week}. Must be one of: {days}")
+        if speaker_tier not in speakers:
+            raise ValueError(f"Invalid speaker_tier: {speaker_tier}. Must be one of: {speakers}")
 
         cat_vec = [1.0 if category == c else 0.0 for c in categories]
         day_vec = [1.0 if day_of_week == d else 0.0 for d in days]

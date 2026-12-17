@@ -15,17 +15,23 @@ import base64
 import secrets
 import smtplib
 import threading
+import asyncio
 import urllib.request
 import urllib.parse
 import urllib.error
 from email.message import EmailMessage
+from dotenv import load_dotenv
+load_dotenv()
 from datetime import datetime, timedelta
 from typing import Optional, List
+from collections import defaultdict
 from fastapi import FastAPI, HTTPException, Depends, Query, Request, Response, Body, UploadFile, File, Form
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel, Field, ConfigDict
+import bcrypt
 
 from .database import (
     get_connection,
@@ -63,32 +69,66 @@ from .notification_service import (
     broadcast_notification,
     broadcast_to_registered_attendees,
     send_registration_confirmation_email,
+    dispatch_app_email,
     get_student_notifications,
     get_user_email_logs,
     mark_as_read,
+    mark_all_as_read,
+    get_public_email_status,
+    get_notification_broker,
+    publish_firestore_notification_snapshot,
+    create_and_dispatch_broadcast,
+    dispatch_due_scheduled_broadcasts,
+    get_broadcast_history,
+    update_broadcast_status,
+    notify_registered_users_on_event_change,
 )
 from .pricing_engine import (
     calculate_current_price,
     calculateCurrentPrice,
     PriceCalculationRequest
 )
-from .upi_service import (
-    create_upi_payment_order,
-    verify_and_fulfill_upi_payment,
+from .razorpay_service import (
+    get_public_razorpay_config,
+    create_razorpay_order,
+    verify_razorpay_checkout_payment,
+    sync_razorpay_order_status,
+    mark_razorpay_order_failed,
+    process_razorpay_webhook,
+    issue_razorpay_refund,
+    reconcile_paid_order,
+    get_user_payment_history,
+    get_admin_payment_transactions,
+    PaymentConfigurationError,
+    PaymentGatewayNetworkError,
+    PaymentVerificationError,
+    PaymentConflictError,
     PaymentTimeoutError,
-    DEFAULT_MERCHANT_VPA,
-    DEFAULT_PAYEE_NAME
+)
+from .firebase_service import (
+    get_firestore_status,
+    backfill_all_from_sqlite,
+    sync_document as fb_sync_document,
+    delete_document as fb_delete_document,
+    delete_firestore_by_field as fb_delete_by_field,
+    sync_sqlite_query_to_firestore as fb_sync_query,
+    start_firestore_realtime_listener,
 )
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-def _load_local_env():
+_ENV_FILE_MTIME: Optional[float] = None
+
+def _load_local_env(override: bool = False):
     """Load optional KEY=VALUE pairs from workspace .env without failing if absent."""
+    global _ENV_FILE_MTIME
     env_path = os.path.join(BASE_DIR, ".env")
     if not os.path.exists(env_path):
+        _ENV_FILE_MTIME = None
         return
     try:
+        _ENV_FILE_MTIME = os.path.getmtime(env_path)
         with open(env_path, "r", encoding="utf-8") as f:
             for raw_line in f:
                 line = raw_line.strip()
@@ -96,11 +136,28 @@ def _load_local_env():
                     continue
                 k, v = line.split("=", 1)
                 k = k.strip()
-                v = v.strip().strip('"').strip("'")
+                v = v.strip()
+                if len(v) >= 2 and v[0] == v[-1] and v[0] in ('"', "'"):
+                    v = v[1:-1]
                 if k:
-                    os.environ.setdefault(k, v)
+                    if override:
+                        os.environ[k] = v
+                    else:
+                        os.environ.setdefault(k, v)
     except Exception as exc:
         print(f"[ENV] Warning: failed to parse .env: {exc}")
+
+def _refresh_env_if_dotenv_changed():
+    """Reload .env automatically if created or modified after server startup."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.exists(env_path):
+        return
+    try:
+        mtime = os.path.getmtime(env_path)
+        if _ENV_FILE_MTIME is None or mtime != _ENV_FILE_MTIME:
+            _load_local_env(override=True)
+    except Exception:
+        pass
 
 _load_local_env()
 
@@ -129,13 +186,120 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
+# CORS Configuration - allow specific origins only when credentials are used
+ALLOWED_ORIGINS = [
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+    "https://klsvdit.edu.in",
+]
+
+# CSRF Middleware
+class CSRFMiddleware(BaseHTTPMiddleware):
+    """CSRF protection middleware for cookie-based authentication."""
+    def __init__(self, app, exempt_paths: list = None):
+        super().__init__(app)
+        self.exempt_paths = exempt_paths or [
+            "/api/auth/login",
+            "/api/auth/signup",
+            "/api/auth/google",
+            "/api/auth/google/callback",
+            "/api/auth/forgot-password/request",
+            "/api/auth/forgot-password/reset",
+            "/api/auth/sso/validate-domain",
+            "/api/auth/check-user",
+            "/api/events/public-schedule",
+            "/api/health",
+            "/docs",
+            "/redoc",
+            "/openapi.json",
+        ]
+    
+    async def dispatch(self, request: Request, call_next):
+        # Skip CSRF check for exempt paths
+        if request.url.path in self.exempt_paths:
+            return await call_next(request)
+        
+        # Skip for safe methods
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return await call_next(request)
+        
+        # Skip if using Bearer token auth (not cookie-based)
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            return await call_next(request)
+        
+        # Check CSRF token for cookie-based auth
+        csrf_token = request.headers.get("X-CSRF-Token")
+        session_token = request.cookies.get("session_token")
+        
+        if session_token and not csrf_token:
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "CSRF token required for cookie-based authentication. Provide X-CSRF-Token header."}
+            )
+        
+        # TODO: Validate CSRF token against session-stored token
+        # For now, just check presence
+        
+        return await call_next(request)
+
+app.add_middleware(CSRFMiddleware)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
 )
+
+# Rate Limiting for Auth Endpoints
+class AuthRateLimiter:
+    def __init__(self):
+        self.login_attempts = defaultdict(list)  # ip -> [timestamps]
+        self.signup_attempts = defaultdict(list)
+        self.reset_request_attempts = defaultdict(list)
+        self.max_login_per_minute = 5
+        self.max_signup_per_hour = 3
+        self.max_reset_request_per_hour = 2
+        self.window_seconds = 60
+
+    def _clean_old(self, attempts: list, window: int):
+        now = time.time()
+        while attempts and attempts[0] < now - window:
+            attempts.pop(0)
+
+    def check_login(self, ip: str) -> tuple[bool, int]:
+        self._clean_old(self.login_attempts[ip], self.window_seconds)
+        if len(self.login_attempts[ip]) >= self.max_login_per_minute:
+            return False, self.max_login_per_minute
+        self.login_attempts[ip].append(time.time())
+        return True, self.max_login_per_minute - len(self.login_attempts[ip])
+
+    def check_signup(self, ip: str) -> tuple[bool, int]:
+        self._clean_old(self.signup_attempts[ip], 3600)
+        if len(self.signup_attempts[ip]) >= self.max_signup_per_hour:
+            return False, self.max_signup_per_hour
+        self.signup_attempts[ip].append(time.time())
+        return True, self.max_signup_per_hour - len(self.signup_attempts[ip])
+
+    def check_reset_request(self, ip: str) -> tuple[bool, int]:
+        self._clean_old(self.reset_request_attempts[ip], 3600)
+        if len(self.reset_request_attempts[ip]) >= self.max_reset_request_per_hour:
+            return False, self.max_reset_request_per_hour
+        self.reset_request_attempts[ip].append(time.time())
+        return True, self.max_reset_request_per_hour - len(self.reset_request_attempts[ip])
+
+    def check_qr_scan(self, ip: str) -> tuple[bool, int]:
+        """Rate limit QR scan attempts - max 30 scans per minute per IP."""
+        window = 60
+        self._clean_old(self.login_attempts[ip], window)  # Reuse login_attempts dict
+        if len(self.login_attempts[ip]) >= 30:
+            return False, 30
+        self.login_attempts[ip].append(time.time())
+        return True, 30 - len(self.login_attempts[ip])
+
+auth_rate_limiter = AuthRateLimiter()
 
 # Active In-Memory Sessions (Token -> User Data), backed by SQLite `sessions` table
 ACTIVE_SESSIONS = {}
@@ -149,11 +313,8 @@ GUEST_USER = {
     "interests": "Python;AI"
 }
 
-# Explicit switchable fallback (unauthenticated by default)
-CURRENT_SESSION = {
-    "usn": "GUEST",
-    "role": "guest"
-}
+# NOTE: CURRENT_SESSION global removed - use per-request session resolution only
+# via Bearer token or query token. See resolve_session_user().
 
 # =====================================================================
 # PYDANTIC SCHEMAS
@@ -177,6 +338,15 @@ class LoginSchema(BaseModel):
     password: str
     role: Optional[str] = None  # Expected portal role: 'student', 'faculty', 'participant'
 
+class ForgotPasswordRequestSchema(BaseModel):
+    identifier: str
+    role: Optional[str] = None
+
+class ForgotPasswordResetSchema(BaseModel):
+    reset_id: str
+    code: str
+    new_password: str
+
 class GoogleAuthSchema(BaseModel):
     credential: Optional[str] = None
     token: Optional[str] = None
@@ -185,9 +355,6 @@ class GoogleAuthSchema(BaseModel):
     role: str = "participant"  # Google Sign-In is restricted to 'participant'
     google_id: Optional[str] = None
     avatar_url: Optional[str] = None
-    password: Optional[str] = None
-    challenge_id: Optional[str] = None
-    verification_code: Optional[str] = None
     signup_token: Optional[str] = None
     confirm_registration: bool = False
     usn: Optional[str] = None
@@ -198,14 +365,6 @@ class GoogleAuthSchema(BaseModel):
     dob: Optional[str] = ""
     address: Optional[str] = ""
     college: Optional[str] = ""
-
-class GoogleInspectSchema(BaseModel):
-    email: str
-    role: str = "participant"
-
-class GoogleChallengeSchema(BaseModel):
-    email: str
-    role: str = "participant"
 
 class SSOValidateSchema(BaseModel):
     email: str
@@ -235,6 +394,7 @@ class EventCreateSchema(BaseModel):
     min_tickets_per_user: int = 1
     max_tickets_per_user: int = 20
     created_by_admin_id: Optional[str] = None
+    version: Optional[int] = None  # For optimistic locking on update
 
 class FeedbackCreateSchema(BaseModel):
     rating: int
@@ -271,9 +431,21 @@ class AdminAccountCreateSchema(BaseModel):
 
 class BroadcastSchema(BaseModel):
     title: str
-    message: str
+    message: Optional[str] = None
+    content: Optional[str] = None
     department: str = "All"
     event_id: Optional[str] = Field(default=None, alias="eventId")
+    target_audience: str = Field(default="event_registered", alias="targetAudience")
+    target_user_ids: Optional[List[str]] = Field(default=None, alias="targetUserIds")
+    delivery_channel: str = Field(default="both", alias="deliveryChannel")
+    scheduled_at: Optional[str] = Field(default=None, alias="scheduledAt")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class NotificationPreferencesSchema(BaseModel):
+    email_opt_in: bool = Field(default=True, alias="emailOptIn")
+    in_app_opt_in: bool = Field(default=True, alias="inAppOptIn")
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -313,60 +485,119 @@ class RosterAttendanceMarkSchema(BaseModel):
 class UPIVerifySchema(BaseModel):
     order_id: str = Field(..., alias="orderId")
     utr_number: Optional[str] = Field(default=None, alias="utrNumber")
-    simulate_success: Optional[bool] = Field(default=True, alias="simulateSuccess")
 
     model_config = ConfigDict(populate_by_name=True)
+
+
+class RazorpayOrderCreateSchema(BaseModel):
+    event_id: str = Field(..., alias="eventId")
+    quantity: int = Field(default=1)
+    ticket_type: str = Field(default="Standard", alias="ticketType")
+    booking_date: Optional[str] = Field(default=None, alias="bookingDate")
+    slot_id: Optional[str] = Field(default=None, alias="slotId")
+    id_document_id: Optional[str] = Field(default=None, alias="idDocumentId")
+    id_doc_type: Optional[str] = Field(default=None, alias="idDocType")
+    member_doc_ids: Optional[List[str]] = Field(default=None, alias="memberDocIds")
+    college: Optional[str] = Field(default=None)
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class RazorpayVerifySchema(BaseModel):
+    internal_order_id: str = Field(..., alias="internalOrderId")
+    razorpay_order_id: str = Field(..., alias="razorpayOrderId")
+    razorpay_payment_id: str = Field(..., alias="razorpayPaymentId")
+    razorpay_signature: str = Field(..., alias="razorpaySignature")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class RazorpayFailSchema(BaseModel):
+    internal_order_id: str = Field(..., alias="internalOrderId")
+    razorpay_payment_id: Optional[str] = Field(default="", alias="razorpayPaymentId")
+    reason: Optional[str] = Field(default="Payment failed or cancelled by user.")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class RazorpayRefundSchema(BaseModel):
+    reason: Optional[str] = Field(default="Admin initiated refund")
 
 # =====================================================================
 # AUTHENTICATION & SESSION RESOLVER
 # =====================================================================
+# Session expiration: 24 hours absolute, 30 minutes idle
+SESSION_MAX_AGE_SECONDS = 24 * 60 * 60  # 24 hours
+SESSION_IDLE_TIMEOUT_SECONDS = 30 * 60  # 30 minutes
+
 def _issue_session(user_dict: dict) -> str:
     """Issues a session token stored in both in-memory cache and SQLite."""
     token = uuid.uuid4().hex
     clean_user = dict(user_dict)
     clean_user.pop("password", None)
+    now = datetime.now()
+    clean_user["session_created_at"] = now.isoformat()
+    clean_user["session_last_used_at"] = now.isoformat()
     ACTIVE_SESSIONS[token] = clean_user
-    save_db_session(token, clean_user["usn"], clean_user["role"])
+    save_db_session(token, clean_user["usn"], clean_user["role"], clean_user["session_created_at"], clean_user["session_last_used_at"])
     return token
 
 def _resolve_token(token: str) -> Optional[dict]:
-    """Resolves a session token from RAM cache or persistent SQLite store."""
+    """Resolves a session token from RAM cache or persistent SQLite store.
+    Validates session expiration (24h absolute, 30min idle).
+    """
     if not token:
         return None
     if token in ACTIVE_SESSIONS:
-        return ACTIVE_SESSIONS[token]
+        user = ACTIVE_SESSIONS[token]
+        if _is_session_expired(user):
+            ACTIVE_SESSIONS.pop(token, None)
+            delete_db_session(token)
+            return None
+        # Update last used time
+        user["session_last_used_at"] = datetime.now().isoformat()
+        return user
     db_user = get_db_session(token)
     if db_user:
+        if _is_session_expired(db_user):
+            delete_db_session(token)
+            return None
+        db_user["session_last_used_at"] = datetime.now().isoformat()
         ACTIVE_SESSIONS[token] = db_user
         return db_user
     return None
 
+def _is_session_expired(user: dict) -> bool:
+    """Check if session has expired (absolute or idle timeout)."""
+    try:
+        created_at = datetime.fromisoformat(user.get("session_created_at", ""))
+        last_used = datetime.fromisoformat(user.get("session_last_used_at", ""))
+        now = datetime.now()
+        if (now - created_at).total_seconds() > SESSION_MAX_AGE_SECONDS:
+            return True
+        if (now - last_used).total_seconds() > SESSION_IDLE_TIMEOUT_SECONDS:
+            return True
+    except (ValueError, TypeError):
+        # If timestamps are missing or invalid, treat as expired
+        return True
+    return False
+
 def resolve_session_user(request: Optional[Request] = None) -> dict:
-    """Resolves active authenticated user strictly from Bearer token or query token."""
+    """Resolves active authenticated user from Bearer Authorization header or HttpOnly session_token cookie."""
     if request:
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
             token = auth_header.split("Bearer ", 1)[1].strip()
             resolved = _resolve_token(token)
-            return resolved if resolved else dict(GUEST_USER)
+            if resolved:
+                return resolved
+        cookie_token = (request.cookies.get("session_token") or "").strip()
+        if cookie_token:
+            resolved = _resolve_token(cookie_token)
+            if resolved:
+                return resolved
 
-        token_param = request.query_params.get("token")
-        if token_param:
-            resolved = _resolve_token(token_param)
-            return resolved if resolved else dict(GUEST_USER)
-
-    if CURRENT_SESSION["usn"] == "GUEST":
-        return dict(GUEST_USER)
-
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM users WHERE usn = ?", (CURRENT_SESSION["usn"],))
-    row = cursor.fetchone()
-    conn.close()
-    if row:
-        u = dict(row)
-        u.pop("password", None)
-        return u
+    # No valid token provided - return guest user
     return dict(GUEST_USER)
 
 # Domain validation rules for RBAC
@@ -415,7 +646,79 @@ def validate_sso_domain(body: SSOValidateSchema):
     }
 
 def get_google_client_id() -> str:
+    _refresh_env_if_dotenv_changed()
     return os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+
+def get_google_client_secret() -> str:
+    _refresh_env_if_dotenv_changed()
+    return os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+
+def get_app_base_url() -> str:
+    _refresh_env_if_dotenv_changed()
+    return os.environ.get("APP_BASE_URL", "").strip().rstrip("/")
+
+def _is_allowed_oauth_origin(origin: str) -> bool:
+    """Validate OAuth origin against explicit allowlist (localhost, 127.0.0.1, ngrok tunnel, or APP_BASE_URL)."""
+    try:
+        parsed = urllib.parse.urlparse(origin.strip())
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return False
+    host = (parsed.hostname or "").lower()
+    allowed_hosts = {"localhost", "127.0.0.1", "scholar-afloat-overlay.ngrok-free.dev"}
+    app_base = get_app_base_url()
+    if app_base:
+        base_host = (urllib.parse.urlparse(app_base).hostname or "").lower()
+        if base_host:
+            allowed_hosts.add(base_host)
+    extra_origins = (os.environ.get("ALLOWED_OAUTH_ORIGINS") or "").strip()
+    for item in extra_origins.split(","):
+        h = (urllib.parse.urlparse(item.strip()).hostname or item.strip()).lower()
+        if h:
+            allowed_hosts.add(h)
+    return host in allowed_hosts
+
+def _is_production_mode() -> bool:
+    """Return True when the backend is explicitly running with PRODUCTION=true."""
+    return os.environ.get("PRODUCTION", "false").lower() == "true"
+
+def get_google_redirect_uri(request: Optional[Request] = None, origin_hint: Optional[str] = None) -> str:
+    """Resolve Google OAuth 2.0 callback URI. Requires explicit GOOGLE_REDIRECT_URI in production."""
+    _refresh_env_if_dotenv_changed()
+    explicit_uri = os.environ.get("GOOGLE_REDIRECT_URI", "").strip()
+    if explicit_uri:
+        return explicit_uri
+    
+    # In production, require explicit redirect URI
+    if _is_production_mode():
+        raise HTTPException(
+            status_code=500,
+            detail="GOOGLE_REDIRECT_URI environment variable must be set in production"
+        )
+    
+    base_url = get_app_base_url()
+    if base_url:
+        return f"{base_url}/api/auth/google/callback"
+    if origin_hint and _is_allowed_oauth_origin(origin_hint):
+        return f"{origin_hint.strip().rstrip('/')}/api/auth/google/callback"
+    if request is not None:
+        # Only use request headers in development with trusted proxy
+        trusted_proxy = os.environ.get("TRUSTED_PROXY_HEADER", "false").lower() == "true"
+        if trusted_proxy:
+            fwd_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+            fwd_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+            host = fwd_host or request.headers.get("host") or request.url.netloc
+            scheme = fwd_proto or request.url.scheme or "http"
+            if host:
+                return f"{scheme}://{host}/api/auth/google/callback"
+        else:
+            # Without trusted proxy, only use direct request info
+            host = request.headers.get("host") or request.url.netloc
+            scheme = request.url.scheme or "http"
+            if host:
+                return f"{scheme}://{host}/api/auth/google/callback"
+    return "http://127.0.0.1:8000/api/auth/google/callback"
 
 def _b64url_encode(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
@@ -424,14 +727,32 @@ def _b64url_decode(data: str) -> bytes:
     padding = "=" * (-len(data) % 4)
     return base64.urlsafe_b64decode(data + padding)
 
-def _user_has_local_password(user_dict: dict) -> bool:
-    stored_pass = (user_dict.get("password") or "").strip()
-    return bool(stored_pass) and not stored_pass.startswith("!google_oauth") and stored_pass != "google_oauth_verified"
+def _issue_google_oauth_state(role: str, redirect_uri: str, nonce: str, client_state: str = "") -> str:
+    payload = {
+        "role": role,
+        "redirect_uri": redirect_uri,
+        "nonce": nonce,
+        "client_state": (client_state or "")[:128],
+        "exp": int(time.time()) + 600,
+    }
+    raw = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    sig = hmac.new(get_or_create_auth_secret().encode("utf-8"), raw.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{raw}.{sig}"
 
-def _hash_verification_code(challenge_id: str, code: str) -> str:
-    secret = get_or_create_auth_secret().encode("utf-8")
-    msg = f"{challenge_id}:{code.strip()}".encode("utf-8")
-    return hmac.new(secret, msg, hashlib.sha256).hexdigest()
+def _verify_google_oauth_state(state_token: str) -> dict:
+    if not state_token or "." not in state_token:
+        raise HTTPException(status_code=400, detail="Invalid or missing Google OAuth state.")
+    raw, sig = state_token.split(".", 1)
+    expected_sig = hmac.new(get_or_create_auth_secret().encode("utf-8"), raw.encode("utf-8"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected_sig):
+        raise HTTPException(status_code=400, detail="Invalid Google OAuth state signature.")
+    try:
+        payload = json.loads(_b64url_decode(raw).decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Corrupted Google OAuth state payload.")
+    if int(payload.get("exp", 0)) <= int(time.time()):
+        raise HTTPException(status_code=400, detail="Google sign-in session expired. Please try again.")
+    return payload
 
 def _issue_google_signup_token(email: str, role: str, google_sub: str = "") -> str:
     payload = {
@@ -478,6 +799,65 @@ def _fetch_google_tokeninfo(id_token: str) -> dict:
     except Exception:
         raise HTTPException(status_code=503, detail="Unable to reach Google token verification service.")
 
+def _exchange_google_auth_code(code: str, redirect_uri: str) -> dict:
+    """Exchange Google OAuth 2.0 authorization code for tokens."""
+    client_id = get_google_client_id()
+    client_secret = get_google_client_secret()
+    if not client_id or not client_secret:
+        raise HTTPException(
+            status_code=503,
+            detail="Google OAuth 2.0 is not configured on this server (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)."
+        )
+    form_data = urllib.parse.urlencode({
+        "code": code,
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code",
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://oauth2.googleapis.com/token",
+        data=form_data,
+        headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_detail = "Google authorization code exchange failed."
+        try:
+            body = json.loads(exc.read().decode("utf-8"))
+            if body.get("error_description") or body.get("error"):
+                err_detail = f"Google OAuth error: {body.get('error_description') or body.get('error')}"
+        except Exception:
+            pass
+        raise HTTPException(status_code=401, detail=err_detail)
+    except Exception:
+        raise HTTPException(status_code=503, detail="Unable to reach Google OAuth token endpoint.")
+
+def _fetch_google_userinfo(access_token: str) -> dict:
+    """Fetch verified Google OpenID Connect userinfo profile."""
+    req = urllib.request.Request(
+        "https://openidconnect.googleapis.com/v1/userinfo",
+        headers={"Authorization": f"Bearer {access_token}", "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=401, detail="Failed to retrieve verified Google profile.")
+    email = (info.get("email") or "").strip().lower()
+    sub = (info.get("sub") or "").strip()
+    if not info.get("email_verified") or not email or not sub:
+        raise HTTPException(status_code=401, detail="Google account email is not verified.")
+    return {
+        "email": email,
+        "name": (info.get("name") or email.split("@")[0]).strip(),
+        "google_id": sub,
+        "avatar_url": info.get("picture"),
+    }
+
 def verify_google_id_token(id_token: str) -> dict:
     """Verifies a Google Identity Services JWT credential against configured GOOGLE_CLIENT_ID."""
     client_id = get_google_client_id()
@@ -514,255 +894,18 @@ def verify_google_id_token(id_token: str) -> dict:
         "avatar_url": info.get("picture")
     }
 
-def _is_loopback_request(request: Optional[Request]) -> bool:
-    if request is None or request.client is None:
-        return True
-    return request.client.host in ("127.0.0.1", "::1", "localhost", "testclient")
-
-def _deliver_google_verification_code(email_clean: str, code: str) -> str:
-    """Sends a 6-digit verification code via SMTP if configured, otherwise returns local sandbox delivery mode."""
-    smtp_host = os.environ.get("SMTP_HOST", "").strip()
-    if smtp_host:
-        smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-        smtp_user = os.environ.get("SMTP_USER", "").strip()
-        smtp_pass = os.environ.get("SMTP_PASSWORD", "").strip()
-        smtp_from = os.environ.get("SMTP_FROM", smtp_user or "noreply@klsvdit.edu.in").strip()
-
-        msg = EmailMessage()
-        msg["Subject"] = "KLS VDIT Campus Events — Verification Code"
-        msg["From"] = smtp_from
-        msg["To"] = email_clean
-        msg.set_content(f"Your verification code for Google Sign-In is: {code}\n\nThis code expires in 5 minutes.")
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=8) as server:
-            server.starttls()
-            if smtp_user and smtp_pass:
-                server.login(smtp_user, smtp_pass)
-            server.send_message(msg)
-        return "smtp_email"
-    return "local_sandbox"
-
-def _verify_and_consume_google_challenge(email_clean: str, role_req: str, challenge_id: str, code: str):
-    if not challenge_id or not code or not code.strip():
-        raise HTTPException(
-            status_code=401,
-            detail="Email verification required. Request a verification code and enter the 6-digit code."
-        )
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM google_verifications WHERE challenge_id = ?", (challenge_id.strip(),))
-    row = cursor.fetchone()
-    if not row:
-        conn.close()
-        raise HTTPException(status_code=401, detail="Verification challenge not found. Request a new code.")
-
-    record = dict(row)
-    if record["verified"]:
-        conn.close()
-        raise HTTPException(status_code=401, detail="Verification code already used. Request a new code.")
-    if record["email"] != email_clean or record["role"] != role_req:
-        conn.close()
-        raise HTTPException(status_code=403, detail="Verification code does not match the submitted email or portal.")
-    if datetime.fromisoformat(record["expires_at"]) <= datetime.now():
-        conn.close()
-        raise HTTPException(status_code=401, detail="Verification code expired. Request a new code.")
-    if record["attempts"] >= record["max_attempts"]:
-        conn.close()
-        raise HTTPException(status_code=429, detail="Too many incorrect verification attempts. Request a new code.")
-
-    candidate_hash = _hash_verification_code(record["challenge_id"], code)
-    if not hmac.compare_digest(candidate_hash, record["code_hash"]):
-        cursor.execute("UPDATE google_verifications SET attempts = attempts + 1 WHERE challenge_id = ?", (record["challenge_id"],))
-        conn.commit()
-        remaining = max(0, record["max_attempts"] - (record["attempts"] + 1))
-        conn.close()
-        raise HTTPException(
-            status_code=401,
-            detail=f"Invalid verification code. {remaining} attempt(s) remaining."
-        )
-
-    cursor.execute("UPDATE google_verifications SET verified = 1 WHERE challenge_id = ?", (record["challenge_id"],))
-    conn.commit()
-    conn.close()
-
-@app.get("/api/auth/google/config")
-def google_auth_config():
-    """Exposes whether Google Identity Services OAuth Client ID is configured."""
-    client_id = get_google_client_id()
-    return {
-        "oauth_enabled": bool(client_id),
-        "client_id": client_id,
-        "mode": "google_oauth" if client_id else "local_verification"
-    }
-
-@app.post("/api/auth/google/inspect")
-def inspect_google_account(body: GoogleInspectSchema):
-    """Checks Participant Google eligibility, account existence, and verification method."""
-    email_clean = body.email.strip().lower()
-    role_req = (body.role or "participant").strip().lower()
-    if role_req != "participant":
-        raise HTTPException(
-            status_code=403,
-            detail="Google Sign-In is disabled for Student and Faculty portals. Please sign in with campus credentials."
-        )
-
-    valid, domain_msg = validate_email_domain_for_role(email_clean, role_req)
-    if not valid:
-        return {
-            "allowed": False,
-            "exists": False,
-            "reason": "INVALID_DOMAIN",
-            "verification_method": None,
-            "requires_signup_details": False,
-            "message": domain_msg
-        }
-
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT usn, name, email, department, year, role, password, auth_provider FROM users WHERE LOWER(email) = ?", (email_clean,))
-    row = cursor.fetchone()
-    conn.close()
-
-    oauth_enabled = bool(get_google_client_id())
-
-    if not row:
-        return {
-            "allowed": True,
-            "exists": False,
-            "reason": "NEW_USER_VERIFICATION",
-            "verification_method": "google_oauth" if oauth_enabled else "email_otp",
-            "requires_signup_details": True,
-            "message": "New Google participant account: verify ownership and confirm your profile details to create an account."
-        }
-
-    user_dict = dict(row)
-    actual_role = (user_dict.get("role") or "student").lower()
-    if actual_role != "participant":
-        return {
-            "allowed": False,
-            "exists": True,
-            "reason": "ROLE_MISMATCH",
-            "verification_method": None,
-            "requires_signup_details": False,
-            "message": f"Google Sign-In is only available for Participants. This email belongs to a '{actual_role.capitalize()}' account; use standard credentials."
-        }
-
-    has_password = _user_has_local_password(user_dict)
-    return {
-        "allowed": True,
-        "exists": True,
-        "name": user_dict["name"],
-        "role": actual_role,
-        "reason": "EXISTING_USER_VERIFICATION",
-        "verification_method": "google_oauth" if oauth_enabled else ("password" if has_password else "email_otp"),
-        "requires_signup_details": False,
-        "message": (
-            f"Verified account found for {user_dict['name']}. Enter your account password to confirm ownership."
-            if (not oauth_enabled and has_password)
-            else f"Verified account found for {user_dict['name']}. Complete verification to sign in."
-        )
-    }
-
-@app.post("/api/auth/google/challenge")
-def issue_google_verification_challenge(body: GoogleChallengeSchema, request: Request):
-    """Issues a short-lived 6-digit verification challenge for non-password Participant Google sign-in."""
-    email_clean = body.email.strip().lower()
-    role_req = (body.role or "participant").strip().lower()
-    if role_req != "participant":
-        raise HTTPException(
-            status_code=403,
-            detail="Google Sign-In is disabled for Student and Faculty portals. Please sign in with campus credentials."
-        )
-
-    valid, err_msg = validate_email_domain_for_role(email_clean, role_req)
-    if not valid:
-        raise HTTPException(status_code=400, detail=err_msg)
-
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM users WHERE LOWER(email) = ?", (email_clean,))
-    row = cursor.fetchone()
-
-    if row:
-        user_dict = dict(row)
-        actual_role = (user_dict.get("role") or "student").lower()
-        if actual_role != "participant":
-            conn.close()
-            raise HTTPException(
-                status_code=403,
-                detail=f"Google Sign-In is restricted to Participants. Account '{email_clean}' is registered as '{actual_role}'."
-            )
-        if _user_has_local_password(user_dict):
-            conn.close()
-            raise HTTPException(status_code=400, detail="This account already has a password. Verify your account password instead.")
-
-    challenge_id = f"GCHAL-{uuid.uuid4().hex[:12].upper()}"
-    code = f"{secrets.randbelow(900000) + 100000}"
-    code_hash = _hash_verification_code(challenge_id, code)
-    now = datetime.now()
-    expires = now + timedelta(minutes=5)
-
-    cursor.execute("""
-    INSERT INTO google_verifications (challenge_id, email, role, code_hash, attempts, max_attempts, verified, created_at, expires_at)
-    VALUES (?, ?, ?, ?, 0, 5, 0, ?, ?)
-    """, (challenge_id, email_clean, role_req, code_hash, now.isoformat(), expires.isoformat()))
-    conn.commit()
-    conn.close()
-
-    delivery = _deliver_google_verification_code(email_clean, code)
-    resp = {
-        "success": True,
-        "challenge_id": challenge_id,
-        "delivery": delivery,
-        "expires_in_seconds": 300,
-        "message": (
-            f"Verification code sent to {email_clean}."
-            if delivery == "smtp_email"
-            else "Local verification challenge generated. Enter the 6-digit code below to verify your email."
-        )
-    }
-    if delivery == "local_sandbox" and _is_loopback_request(request):
-        resp["dev_code"] = code
-    return resp
-
-@app.post("/api/auth/google")
-def google_auth(body: GoogleAuthSchema):
-    """Verified Google OAuth & Local Verification Sign-In (Participants only)."""
-    role_req = (body.role or "participant").strip().lower()
-    if role_req != "participant":
-        raise HTTPException(
-            status_code=403,
-            detail="Google Sign-In is disabled for Student and Faculty portals. Please sign in with campus credentials."
-        )
-
-    raw_id_token = (body.credential or body.token or "").strip()
-    signup_token = (body.signup_token or "").strip()
-    oauth_verified = False
-    google_sub = (body.google_id or "").strip()
-    verified_name = (body.name or "").strip()
-    email_clean = (body.email or "").strip().lower()
-
-    if raw_id_token:
-        claims = verify_google_id_token(raw_id_token)
-        email_clean = claims["email"]
-        verified_name = claims["name"]
-        google_sub = claims["google_id"]
-        oauth_verified = True
-    elif signup_token:
-        if not get_google_client_id():
-            raise HTTPException(status_code=400, detail="Google signup token cannot be used when GOOGLE_CLIENT_ID is disabled.")
-        claims = _verify_google_signup_token(signup_token, email_clean, role_req)
-        email_clean = claims["email"]
-        google_sub = claims.get("sub", "")
-        oauth_verified = True
-    else:
-        if get_google_client_id():
-            raise HTTPException(
-                status_code=401,
-                detail="Google verification failed: missing Google Identity credential token."
-            )
-        if not email_clean:
-            raise HTTPException(status_code=400, detail="Email address is required to verify Google Sign-In.")
-
+def _upsert_google_participant_user(
+    email_clean: str,
+    verified_name: str,
+    google_sub: str,
+    usn: Optional[str] = None,
+    department: Optional[str] = None,
+    year: Optional[int] = None,
+    interests: Optional[str] = None,
+    college: Optional[str] = None,
+) -> dict:
+    """Resolve existing Participant or auto-provision a new Participant from verified Google OAuth profile."""
+    role_req = "participant"
     valid, err_msg = validate_email_domain_for_role(email_clean, role_req)
     if not valid:
         raise HTTPException(status_code=400, detail=err_msg)
@@ -781,85 +924,234 @@ def google_auth(body: GoogleAuthSchema):
                 status_code=403,
                 detail=f"Google Sign-In is restricted to Participants. Account '{email_clean}' is '{actual_role}'; sign in with campus credentials."
             )
-
-        if not oauth_verified:
-            if _user_has_local_password(user_dict):
-                conn.close()
-                supplied_pw = (body.password or "").strip()
-                if not supplied_pw:
-                    raise HTTPException(
-                        status_code=401,
-                        detail="Verification required: please enter your account password to verify ownership."
-                    )
-                if not hmac.compare_digest(user_dict["password"], supplied_pw):
-                    raise HTTPException(status_code=401, detail="Invalid verification password. Could not verify user.")
-            else:
-                conn.close()
-                _verify_and_consume_google_challenge(
-                    email_clean, role_req, body.challenge_id or "", body.verification_code or ""
-                )
-        else:
-            conn.close()
-    else:
-
-        if oauth_verified:
-            if not body.confirm_registration:
-                conn.close()
-                return {
-                    "success": False,
-                    "requires_registration": True,
-                    "verified_email": email_clean,
-                    "verified_name": verified_name or email_clean.split("@")[0],
-                    "role": role_req,
-                    "signup_token": _issue_google_signup_token(email_clean, role_req, google_sub),
-                    "message": "Google account verified. Confirm your student/participant details to finish registration."
-                }
-        else:
-            conn.close()
-            _verify_and_consume_google_challenge(
-                email_clean, role_req, body.challenge_id or "", body.verification_code or ""
+        if not user_dict.get("uid") and google_sub:
+            cursor.execute(
+                "UPDATE users SET auth_provider = 'google', uid = ? WHERE usn = ?",
+                (google_sub, user_dict["usn"]),
             )
-            conn = get_connection()
-            cursor = conn.cursor()
-
-        final_name = (body.name or verified_name or "").strip()
-        if not final_name:
-            conn.close()
-            raise HTTPException(status_code=400, detail="Full Legal Name is required to complete Google registration.")
-
-        if body.usn and body.usn.strip():
-            usn_clean = body.usn.strip().upper()
-            cursor.execute("SELECT 1 FROM users WHERE UPPER(usn) = ?", (usn_clean,))
-            if cursor.fetchone():
-                conn.close()
-                raise HTTPException(status_code=400, detail="This USN / ID is already registered to another account.")
-        else:
-            usn_clean = f"GOOG-{uuid.uuid4().hex[:8].upper()}"
-
-        now_str = datetime.now().isoformat()
-        raw_dept = (body.department or "").strip()
-        dept = normalize_department_name(raw_dept) if raw_dept else ("AI & ML" if role_req == "student" else "External Guest")
-        year = body.year if body.year is not None else (1 if role_req == "student" else 0)
-        interests = (body.interests or "AI;Technology;Events").strip()
-        stored_pw = body.password.strip() if (body.password and body.password.strip()) else f"!google_oauth_{secrets.token_hex(16)}"
-        post_val = (body.post or "").strip()
-        dob_val = (body.dob or "").strip()
-        addr_val = (body.address or "").strip()
-        college_val = resolve_user_college(body.college, role=role_req, email=email_clean, department=dept)
-
-        cursor.execute("""
-        INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid, post, dob, address, college)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'google', ?, ?, ?, ?, ?)
-        """, (usn_clean, final_name, email_clean, stored_pw, dept, year, interests, role_req, now_str, google_sub or usn_clean, post_val, dob_val, addr_val, college_val))
-        cursor.execute("SELECT * FROM users WHERE usn = ?", (usn_clean,))
-        user_dict = dict(cursor.fetchone())
-        sync_user_to_er_entity(cursor, user_dict)
-        conn.commit()
-
-        cursor.execute("SELECT * FROM users WHERE usn = ?", (usn_clean,))
-        user_dict = dict(cursor.fetchone())
+            conn.commit()
+            user_dict["auth_provider"] = "google"
+            user_dict["uid"] = google_sub
         conn.close()
+        return user_dict
 
+    final_name = (verified_name or email_clean.split("@")[0]).strip()
+    if usn and usn.strip():
+        usn_clean = usn.strip().upper()
+        cursor.execute("SELECT 1 FROM users WHERE UPPER(usn) = ?", (usn_clean,))
+        if cursor.fetchone():
+            conn.close()
+            raise HTTPException(status_code=400, detail="This USN / ID is already registered to another account.")
+    else:
+        usn_clean = f"GOOG-{uuid.uuid4().hex[:8].upper()}"
+
+    now_str = datetime.now().isoformat()
+    raw_dept = (department or "").strip()
+    dept = normalize_department_name(raw_dept) if raw_dept else "External Guest"
+    year_val = year if year is not None else 0
+    interests_val = (interests or "AI;Technology;Events").strip()
+    stored_pw = f"!google_oauth_{secrets.token_hex(16)}"
+    college_val = resolve_user_college(college, role=role_req, email=email_clean, department=dept)
+
+    cursor.execute("""
+    INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid, post, dob, address, college)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'google', ?, '', '', '', ?)
+    """, (usn_clean, final_name, email_clean, stored_pw, dept, year_val, interests_val, role_req, now_str, google_sub or usn_clean, college_val))
+    cursor.execute("SELECT * FROM users WHERE usn = ?", (usn_clean,))
+    user_dict = dict(cursor.fetchone())
+    sync_user_to_er_entity(cursor, user_dict)
+    conn.commit()
+    cursor.execute("SELECT * FROM users WHERE usn = ?", (usn_clean,))
+    user_dict = dict(cursor.fetchone())
+    conn.close()
+    return user_dict
+
+@app.get("/api/auth/google/config")
+def google_auth_config(request: Request):
+    """Exposes whether Google OAuth 2.0 credentials are configured on the server."""
+    client_id = get_google_client_id()
+    client_secret = get_google_client_secret()
+    oauth_enabled = bool(client_id and client_secret)
+    return {
+        "oauth_enabled": oauth_enabled,
+        "client_id": client_id,
+        "redirect_uri": get_google_redirect_uri(request),
+        "mode": "google_oauth" if oauth_enabled else "unconfigured",
+    }
+
+@app.get("/api/auth/google/login")
+def google_oauth_login(
+    request: Request,
+    role: str = "participant",
+    origin: Optional[str] = None,
+    state: Optional[str] = None,
+):
+    """Initiates real Google OAuth 2.0 Authorization Code flow for External Participants."""
+    role_req = (role or "participant").strip().lower()
+    if role_req != "participant":
+        raise HTTPException(
+            status_code=403,
+            detail="Google Sign-In is disabled for Student and Faculty portals. Please sign in with campus credentials."
+        )
+
+    client_id = get_google_client_id()
+    client_secret = get_google_client_secret()
+    if not client_id or not client_secret:
+        err = urllib.parse.quote("Google OAuth 2.0 is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.")
+        return RedirectResponse(url=f"/?google_auth_error={err}", status_code=302)
+
+    redirect_uri = get_google_redirect_uri(request, origin_hint=origin)
+    print(f"[GOOGLE OAUTH] Redirecting to Google with redirect_uri={redirect_uri}")
+    nonce = secrets.token_urlsafe(16)
+    oauth_state = _issue_google_oauth_state(role_req, redirect_uri, nonce, client_state=state or "")
+    auth_params = urllib.parse.urlencode({
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": oauth_state,
+        "access_type": "online",
+        "prompt": "select_account",
+    })
+    # Detect production environment for secure cookies; Lax keeps the state cookie on cross-site GET return from Google.
+    is_production = _is_production_mode()
+    resp = RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{auth_params}", status_code=302)
+    resp.set_cookie(
+        key="google_oauth_state",
+        value=nonce,
+        httponly=True,
+        samesite="lax",
+        secure=is_production,
+        max_age=600,
+    )
+    return resp
+
+@app.get("/api/auth/google/callback")
+def google_oauth_callback(
+    request: Request,
+    code: Optional[str] = None,
+    state: Optional[str] = None,
+    error: Optional[str] = None,
+):
+    """Handles Google OAuth 2.0 callback, verifies identity, issues session, and redirects back to SPA."""
+    if error:
+        msg = urllib.parse.quote(f"Google sign-in cancelled or failed ({error}).")
+        resp = RedirectResponse(url=f"/?google_auth_error={msg}", status_code=302)
+        resp.delete_cookie("google_oauth_state")
+        return resp
+
+    if not code or not state:
+        msg = urllib.parse.quote("Missing Google authorization code or state.")
+        resp = RedirectResponse(url=f"/?google_auth_error={msg}", status_code=302)
+        resp.delete_cookie("google_oauth_state")
+        return resp
+
+    try:
+        state_payload = _verify_google_oauth_state(state)
+        cookie_nonce = request.cookies.get("google_oauth_state", "")
+        if not cookie_nonce or not hmac.compare_digest(cookie_nonce, state_payload.get("nonce", "")):
+            raise HTTPException(status_code=400, detail="Google OAuth state cookie mismatch.")
+        if state_payload.get("role") != "participant":
+            raise HTTPException(status_code=403, detail="Google Sign-In is restricted to Participants.")
+
+        redirect_uri = state_payload.get("redirect_uri") or get_google_redirect_uri(request)
+        token_resp = _exchange_google_auth_code(code, redirect_uri)
+        id_token = (token_resp.get("id_token") or "").strip()
+        access_token = (token_resp.get("access_token") or "").strip()
+
+        if id_token:
+            claims = verify_google_id_token(id_token)
+        elif access_token:
+            claims = _fetch_google_userinfo(access_token)
+        else:
+            raise HTTPException(status_code=401, detail="Google OAuth response did not include an identity token.")
+
+        user_dict = _upsert_google_participant_user(
+            email_clean=claims["email"],
+            verified_name=claims["name"],
+            google_sub=claims["google_id"],
+        )
+        session_token = _issue_session(user_dict)
+        is_production = _is_production_mode()
+        client_state = str(state_payload.get("client_state") or "").strip()
+        hash_fragment = f"auth_token={urllib.parse.quote(session_token)}"
+        if client_state:
+            hash_fragment += f"&state={urllib.parse.quote(client_state)}"
+        resp = RedirectResponse(
+            url=f"/?google_auth_success=1#{hash_fragment}",
+            status_code=302,
+        )
+        resp.delete_cookie("google_oauth_state")
+        resp.set_cookie(
+            key="session_token",
+            value=session_token,
+            httponly=True,
+            samesite="lax",
+            secure=is_production,
+            max_age=86400,
+        )
+        resp.set_cookie(
+            key="csrf_token",
+            value=secrets.token_urlsafe(24),
+            httponly=False,
+            samesite="lax",
+            secure=is_production,
+            max_age=86400,
+        )
+        return resp
+    except HTTPException as exc:
+        msg = urllib.parse.quote(str(exc.detail))
+        resp = RedirectResponse(url=f"/?google_auth_error={msg}", status_code=302)
+        resp.delete_cookie("google_oauth_state")
+        return resp
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        msg = urllib.parse.quote("Google sign-in failed unexpectedly on the server. Please try again.")
+        resp = RedirectResponse(url=f"/?google_auth_error={msg}", status_code=302)
+        resp.delete_cookie("google_oauth_state")
+        return resp
+
+@app.post("/api/auth/google")
+def google_auth(body: GoogleAuthSchema):
+    """Verified Google OAuth ID-Token Sign-In (Participants only; no Local Mode fallback)."""
+    role_req = (body.role or "participant").strip().lower()
+    if role_req != "participant":
+        raise HTTPException(
+            status_code=403,
+            detail="Google Sign-In is disabled for Student and Faculty portals. Please sign in with campus credentials."
+        )
+
+    raw_id_token = (body.credential or body.token or "").strip()
+    signup_token = (body.signup_token or "").strip()
+    email_clean = (body.email or "").strip().lower()
+
+    if raw_id_token:
+        claims = verify_google_id_token(raw_id_token)
+        email_clean = claims["email"]
+        verified_name = claims["name"]
+        google_sub = claims["google_id"]
+    elif signup_token:
+        claims = _verify_google_signup_token(signup_token, email_clean, role_req)
+        email_clean = claims["email"]
+        verified_name = (body.name or email_clean.split("@")[0]).strip()
+        google_sub = claims.get("sub", "")
+    else:
+        raise HTTPException(
+            status_code=401,
+            detail="Google OAuth 2.0 verification required. Please sign in with Google."
+        )
+
+    user_dict = _upsert_google_participant_user(
+        email_clean=email_clean,
+        verified_name=body.name or verified_name,
+        google_sub=google_sub,
+        usn=body.usn,
+        department=body.department,
+        year=body.year,
+        interests=body.interests,
+        college=body.college,
+    )
     user_dict.pop("password", None)
     token = _issue_session(user_dict)
 
@@ -871,7 +1163,17 @@ def google_auth(body: GoogleAuthSchema):
     }
 
 @app.post("/api/auth/signup")
-def signup(body: SignupSchema):
+def signup(body: SignupSchema, request: Request):
+    # Rate limiting
+    client_ip = request.client.host if request.client else "unknown"
+    allowed, remaining = auth_rate_limiter.check_signup(client_ip)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many signup attempts. Please try again later.",
+            headers={"Retry-After": "3600", "X-RateLimit-Remaining": str(remaining)}
+        )
+
     role_clean = (body.role or "student").strip().lower()
     if role_clean == "admin":
         raise HTTPException(
@@ -891,6 +1193,24 @@ def signup(body: SignupSchema):
     if not body.password or not body.password.strip():
         conn.close()
         raise HTTPException(status_code=400, detail="Password is required.")
+    
+    # Strong password policy: minimum 12 characters with complexity requirements
+    pw = body.password.strip()
+    if len(pw) < 12:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Password must be at least 12 characters long.")
+    if not re.search(r'[A-Z]', pw):
+        conn.close()
+        raise HTTPException(status_code=400, detail="Password must contain at least one uppercase letter.")
+    if not re.search(r'[a-z]', pw):
+        conn.close()
+        raise HTTPException(status_code=400, detail="Password must contain at least one lowercase letter.")
+    if not re.search(r'\d', pw):
+        conn.close()
+        raise HTTPException(status_code=400, detail="Password must contain at least one digit.")
+    if not re.search(r'[!@#$%^&*()_+\-=\[\]{};:\'",.<>/?]', pw):
+        conn.close()
+        raise HTTPException(status_code=400, detail="Password must contain at least one special character.")
 
     # 1. Enforce Domain Validation for Selected Role
     valid_domain, domain_err = validate_email_domain_for_role(email_clean, role_clean)
@@ -918,12 +1238,14 @@ def signup(body: SignupSchema):
     addr_val = (body.address or "").strip()
     norm_dept = normalize_department_name(body.department) if (body.department or "").strip() else "General"
     college_val = resolve_user_college(body.college, role=role_clean, email=email_clean, department=norm_dept)
+    # Hash password with bcrypt
+    password_hash = bcrypt.hashpw(body.password.strip().encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
     cursor.execute("""
     INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid, post, dob, address, college)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'email', ?, ?, ?, ?, ?)
     """, (
         usn_clean, body.name.strip(), email_clean,
-        body.password.strip(), norm_dept, body.year, body.interests.strip(),
+        password_hash, norm_dept, body.year, body.interests.strip(),
         role_clean, now_str, usn_clean, post_val, dob_val, addr_val, college_val
     ))
     cursor.execute("SELECT * FROM users WHERE usn = ?", (usn_clean,))
@@ -1019,7 +1341,17 @@ def check_user(body: UserCheckSchema):
     }
 
 @app.post("/api/auth/login")
-def login(body: LoginSchema):
+def login(body: LoginSchema, request: Request):
+    # Rate limiting
+    client_ip = request.client.host if request.client else "unknown"
+    allowed, remaining = auth_rate_limiter.check_login(client_ip)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many login attempts. Please try again later.",
+            headers={"Retry-After": "60", "X-RateLimit-Remaining": str(remaining)}
+        )
+    
     conn = get_connection()
     cursor = conn.cursor()
     ident = body.identifier.strip().lower()
@@ -1034,19 +1366,39 @@ def login(body: LoginSchema):
     if not row:
         raise HTTPException(
             status_code=401,
-            detail="No registered account found with these credentials. Please sign up.",
-            headers={"X-User-Exists": "false"}
+            detail="No registered account found with these credentials. Please sign up."
         )
 
     user_dict = dict(row)
-    stored_pass = (user_dict.get("password") or "pass123").strip()
+    stored_pass = (user_dict.get("password") or "").strip()
+    submitted_pass = body.password.strip()
     if stored_pass.startswith("!google_oauth") or stored_pass == "google_oauth_verified":
         raise HTTPException(
             status_code=401,
             detail="This account uses Google Sign-In without a local password. Click 'Continue with Google' to verify."
         )
-    if stored_pass != body.password.strip():
+
+    password_valid = False
+    needs_bcrypt_upgrade = False
+    if stored_pass.startswith(("$2a$", "$2b$", "$2y$")):
+        try:
+            password_valid = bcrypt.checkpw(submitted_pass.encode("utf-8"), stored_pass.encode("utf-8"))
+        except ValueError:
+            password_valid = False
+    elif stored_pass:
+        password_valid = hmac.compare_digest(stored_pass, submitted_pass)
+        needs_bcrypt_upgrade = password_valid
+
+    if not password_valid:
         raise HTTPException(status_code=401, detail="Invalid password. Please verify your credentials.")
+
+    if needs_bcrypt_upgrade:
+        upgraded_hash = bcrypt.hashpw(submitted_pass.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        up_conn = get_connection()
+        up_cur = up_conn.cursor()
+        up_cur.execute("UPDATE users SET password = ? WHERE usn = ?", (upgraded_hash, user_dict["usn"]))
+        up_conn.commit()
+        up_conn.close()
 
     # Role enforcement if portal section is provided
     if body.role:
@@ -1068,6 +1420,169 @@ def login(body: LoginSchema):
         "message": f"Welcome back, {user_dict['name']}."
     }
 
+def _hash_password_reset_code(reset_id: str, code: str) -> str:
+    secret = get_or_create_auth_secret().encode("utf-8")
+    msg = f"reset:{reset_id}:{code.strip()}".encode("utf-8")
+    return hmac.new(secret, msg, hashlib.sha256).hexdigest()
+
+def _is_loopback_request(request: Optional[Request]) -> bool:
+    if request is None or request.client is None:
+        return True
+    return request.client.host in ("127.0.0.1", "::1", "localhost", "testclient")
+
+def _mask_email(email: str) -> str:
+    if "@" not in email:
+        return email
+    local, dom = email.split("@", 1)
+    prefix = local[:2] if len(local) > 2 else local[:1]
+    return f"{prefix}***@{dom}"
+
+@app.post("/api/auth/forgot-password/request")
+def request_password_reset(body: ForgotPasswordRequestSchema, request: Request):
+    """Issues a 6-digit password reset code and dispatches it via SMTP/outbox."""
+    # Rate limiting
+    client_ip = request.client.host if request.client else "unknown"
+    allowed, remaining = auth_rate_limiter.check_reset_request(client_ip)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many password reset requests. Please try again later.",
+            headers={"Retry-After": "3600", "X-RateLimit-Remaining": str(remaining)}
+        )
+
+    ident = (body.identifier or "").strip()
+    if not ident:
+        raise HTTPException(status_code=400, detail="Please enter your registered email or USN.")
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT usn, name, email, password, role FROM users WHERE LOWER(email) = ? OR UPPER(usn) = ?",
+        (ident.lower(), ident.upper()),
+    )
+    row = cursor.fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="No account found matching that email or USN.")
+
+    user_dict = dict(row)
+    stored_pw = (user_dict.get("password") or "").strip()
+    if stored_pw.startswith("!google_oauth"):
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail="This account uses Google Sign-In. Please click 'Continue with Google (Participant)' to sign in.",
+        )
+
+    reset_id = f"RST-{uuid.uuid4().hex[:12].upper()}"
+    # Use cryptographically secure random token (32 chars = ~192 bits entropy)
+    code = secrets.token_urlsafe(32)
+    code_hash = _hash_password_reset_code(reset_id, code)
+    now = datetime.now()
+    expires = now + timedelta(minutes=10)
+
+    cursor.execute(
+        """
+        INSERT INTO password_resets (reset_id, usn, email, code_hash, attempts, max_attempts, used, created_at, expires_at)
+        VALUES (?, ?, ?, ?, 0, 5, 0, ?, ?)
+        """,
+        (reset_id, user_dict["usn"], user_dict["email"], code_hash, now.isoformat(), expires.isoformat()),
+    )
+
+    email_body = (
+        f"Hello {user_dict['name']},\n\n"
+        f"Your KLS VDIT Campus Events password reset token is: {code}\n"
+        f"This token expires in 10 minutes.\n\n"
+        f"If you did not request this reset, you can ignore this message."
+    )
+    mail_result = dispatch_app_email(
+        cursor,
+        recipient_email=user_dict["email"],
+        subject="KLS VDIT Campus Events — Password Reset Code",
+        body=email_body,
+        email_type="password_reset",
+        usn=user_dict["usn"],
+    )
+    conn.commit()
+    conn.close()
+
+    delivery = mail_result.get("delivery_mode", "local_outbox")
+    resp = {
+        "success": True,
+        "reset_id": reset_id,
+        "masked_email": _mask_email(user_dict["email"]),
+        "delivery": delivery,
+        "expires_in_seconds": 600,
+        "message": (
+            f"A 6-digit password reset code has been sent to {_mask_email(user_dict['email'])}."
+            if delivery == "smtp_email"
+            else f"Password reset code generated for {_mask_email(user_dict['email'])}. Enter the 6-digit code below."
+        ),
+    }
+    return resp
+
+@app.post("/api/auth/forgot-password/reset")
+def confirm_password_reset(body: ForgotPasswordResetSchema):
+    """Verifies the 6-digit reset code, updates the account password, and revokes old sessions."""
+    new_pw = (body.new_password or "").strip()
+    # Strong password policy: minimum 12 characters with complexity requirements
+    if len(new_pw) < 12:
+        raise HTTPException(status_code=400, detail="New password must be at least 12 characters long.")
+    if not re.search(r'[A-Z]', new_pw):
+        raise HTTPException(status_code=400, detail="Password must contain at least one uppercase letter.")
+    if not re.search(r'[a-z]', new_pw):
+        raise HTTPException(status_code=400, detail="Password must contain at least one lowercase letter.")
+    if not re.search(r'\d', new_pw):
+        raise HTTPException(status_code=400, detail="Password must contain at least one digit.")
+    if not re.search(r'[!@#$%^&*()_+\-=\[\]{};:\'",.<>/?]', new_pw):
+        raise HTTPException(status_code=400, detail="Password must contain at least one special character.")
+    if not body.reset_id or not body.code or not body.code.strip():
+        raise HTTPException(status_code=400, detail="Reset ID and 6-digit verification code are required.")
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM password_resets WHERE reset_id = ?", (body.reset_id.strip(),))
+    row = cursor.fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Password reset request not found. Please request a new code.")
+
+    record = dict(row)
+    if record["used"]:
+        conn.close()
+        raise HTTPException(status_code=400, detail="This reset code has already been used. Request a new code.")
+    if datetime.fromisoformat(record["expires_at"]) <= datetime.now():
+        conn.close()
+        raise HTTPException(status_code=400, detail="Reset code expired. Please request a new code.")
+    if record["attempts"] >= record["max_attempts"]:
+        conn.close()
+        raise HTTPException(status_code=429, detail="Too many incorrect attempts. Please request a new reset code.")
+
+    candidate_hash = _hash_password_reset_code(record["reset_id"], body.code)
+    if not hmac.compare_digest(candidate_hash, record["code_hash"]):
+        cursor.execute("UPDATE password_resets SET attempts = attempts + 1 WHERE reset_id = ?", (record["reset_id"],))
+        conn.commit()
+        remaining = max(0, record["max_attempts"] - (record["attempts"] + 1))
+        conn.close()
+        raise HTTPException(status_code=401, detail=f"Invalid reset code. {remaining} attempt(s) remaining.")
+
+    cursor.execute("UPDATE password_resets SET used = 1 WHERE reset_id = ?", (record["reset_id"],))
+    # Hash new password with bcrypt
+    new_password_hash = bcrypt.hashpw(new_pw.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    cursor.execute("UPDATE users SET password = ? WHERE usn = ?", (new_password_hash, record["usn"]))
+    cursor.execute("DELETE FROM sessions WHERE usn = ?", (record["usn"],))
+    conn.commit()
+    conn.close()
+
+    for tok, sess_user in list(ACTIVE_SESSIONS.items()):
+        if sess_user.get("usn") == record["usn"]:
+            ACTIVE_SESSIONS.pop(tok, None)
+
+    return {
+        "success": True,
+        "message": "Password reset successful. Sign in with your new password.",
+    }
+
 @app.get("/api/auth/me")
 def get_me(request: Request):
     return resolve_session_user(request)
@@ -1081,17 +1596,20 @@ def logout(request: Request, response: Response):
         ACTIVE_SESSIONS.pop(token, None)
         delete_db_session(token)
 
+    cookie_token = (request.cookies.get("session_token") or "").strip()
+    if cookie_token:
+        ACTIVE_SESSIONS.pop(cookie_token, None)
+        delete_db_session(cookie_token)
+
     token_param = request.query_params.get("token")
     if token_param:
         ACTIVE_SESSIONS.pop(token_param, None)
         delete_db_session(token_param)
 
-    CURRENT_SESSION["usn"] = "GUEST"
-    CURRENT_SESSION["role"] = "guest"
-
     # Invalidate and delete any session cookies
     response.delete_cookie(key="token", path="/")
     response.delete_cookie(key="session_token", path="/")
+    response.delete_cookie(key="csrf_token", path="/")
     response.delete_cookie(key="auth_token", path="/")
 
     return {
@@ -1119,6 +1637,10 @@ def list_users(request: Request):
 
 @app.post("/api/users/switch")
 def switch_user(body: UserSwitchSchema, request: Request):
+    """
+    Admin/Faculty impersonation endpoint.
+    Issues a new session token for the target user instead of mutating global state.
+    """
     caller = resolve_session_user(request)
     check_faculty_admin_permission(caller)
     conn = get_connection()
@@ -1130,9 +1652,13 @@ def switch_user(body: UserSwitchSchema, request: Request):
         raise HTTPException(status_code=404, detail="User not found")
     target_user = dict(user)
     target_user.pop("password", None)
-    CURRENT_SESSION["usn"] = target_user["usn"]
-    CURRENT_SESSION["role"] = target_user["role"]
-    return {"message": f"Active session switched to {target_user['name']}", "user": target_user}
+    # Issue a new session token for the target user (impersonation)
+    new_token = _issue_session(target_user)
+    return {
+        "message": f"Impersonation token issued for {target_user['name']}",
+        "user": target_user,
+        "impersonation_token": new_token
+    }
 
 @app.get("/api/admin/accounts")
 def list_admin_accounts(request: Request, role: Optional[str] = None, search: Optional[str] = None):
@@ -1296,7 +1822,16 @@ def delete_admin_managed_account(account_id: str, request: Request):
     cursor.execute("DELETE FROM admins WHERE UPPER(admin_id) = ?", (exact_upper,))
     cursor.execute("DELETE FROM users WHERE UPPER(usn) = ?", (exact_upper,))
     conn.commit()
+    fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events")
+    fb_sync_query(cursor, "created_by", "event_id", "SELECT * FROM created_by")
     conn.close()
+
+    fb_delete_document("users", exact_usn)
+    fb_delete_document("admins", exact_usn)
+    fb_delete_document("staff", exact_usn)
+    fb_delete_document("students", exact_usn)
+    for col in ("joined_by", "feedback", "payments", "upi_orders", "registrations", "sus_evaluations", "notifications", "registration_slots", "id_documents"):
+        fb_delete_by_field(col, "usn", exact_usn)
 
     for fpath in doc_paths:
         try:
@@ -1311,10 +1846,6 @@ def delete_admin_managed_account(account_id: str, request: Request):
     ]
     for tok in stale_tokens:
         ACTIVE_SESSIONS.pop(tok, None)
-
-    if str(CURRENT_SESSION.get("usn") or "").strip().upper() == exact_upper:
-        CURRENT_SESSION["usn"] = "GUEST"
-        CURRENT_SESSION["role"] = "guest"
 
     return {
         "success": True,
@@ -1341,8 +1872,18 @@ def create_admin_managed_account(body: AdminAccountCreateSchema, request: Reques
     pwd_clean = (body.password or "").strip()
     if not name_clean:
         raise HTTPException(status_code=400, detail="Full Name is required.")
-    if len(pwd_clean) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters long.")
+    # Admin/faculty/staff accounts require stronger passwords (min 16 chars + complexity)
+    min_len = 16 if role_clean in ("admin", "faculty", "staff") else 12
+    if len(pwd_clean) < min_len:
+        raise HTTPException(status_code=400, detail=f"Password must be at least {min_len} characters long for {role_clean} accounts.")
+    if not re.search(r'[A-Z]', pwd_clean):
+        raise HTTPException(status_code=400, detail="Password must contain at least one uppercase letter.")
+    if not re.search(r'[a-z]', pwd_clean):
+        raise HTTPException(status_code=400, detail="Password must contain at least one lowercase letter.")
+    if not re.search(r'\d', pwd_clean):
+        raise HTTPException(status_code=400, detail="Password must contain at least one digit.")
+    if not re.search(r'[!@#$%^&*()_+\-=\[\]{};:\'",.<>/?]', pwd_clean):
+        raise HTTPException(status_code=400, detail="Password must contain at least one special character.")
 
     valid_domain, domain_err = validate_email_domain_for_role(email_clean, role_clean)
     if not valid_domain:
@@ -1370,12 +1911,14 @@ def create_admin_managed_account(body: AdminAccountCreateSchema, request: Reques
     year_val = int(body.year or (1 if role_clean == "student" else 0))
     interests_val = (body.interests or "Administration;Events").strip()
     college_val = resolve_user_college(body.college, role=role_clean, email=email_clean, department=dept_val)
+    # Hash password with bcrypt
+    pwd_hash = bcrypt.hashpw(pwd_clean.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
     cursor.execute("""
     INSERT INTO users (usn, name, email, password, department, year, interests, role, created_at, auth_provider, uid, post, dob, address, college)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'email', ?, ?, ?, ?, ?)
     """, (
-        usn_clean, name_clean, email_clean, pwd_clean, dept_val, year_val,
+        usn_clean, name_clean, email_clean, pwd_hash, dept_val, year_val,
         interests_val, role_clean, now_str, usn_clean, post_val, dob_val, addr_val, college_val
     ))
     cursor.execute("SELECT * FROM users WHERE usn = ?", (usn_clean,))
@@ -1629,13 +2172,13 @@ def create_event(data: EventCreateSchema, request: Request):
         event_id, title, category, department, venue, venue_capacity,
         date, time, day_of_week, duration_hours, fee, base_price, speaker_tier,
         tags, status, registered_count, actual_turnout, description,
-        start_date, end_date, event_duration, min_tickets_per_user, max_tickets_per_user
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?)
+        start_date, end_date, event_duration, min_tickets_per_user, max_tickets_per_user, created_by_usn
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?)
     """, (
         event_id, data.title, data.category, data.department, data.venue,
         data.venue_capacity, start_date_val, data.time, day_of_week, dur_val,
         data.fee, data.fee, data.speaker_tier, data.tags, status_clean, data.description,
-        start_date_val, end_date_val, dur_val, min_tix, max_tix
+        start_date_val, end_date_val, dur_val, min_tix, max_tix, user.get("usn") or ""
     ))
     sync_event_er_relationships(
         cursor,
@@ -1688,8 +2231,8 @@ def update_event(event_id: str, data: EventCreateSchema, request: Request):
         raise HTTPException(status_code=400, detail="Event fee cannot be negative.")
     min_tix, max_tix = _validate_event_ticket_bounds(data.venue_capacity, data.min_tickets_per_user, data.max_tickets_per_user)
 
-    if data.status and data.status.strip().title() not in ("Ongoing", "Upcoming", "Completed"):
-        raise HTTPException(status_code=400, detail="Status must be Ongoing, Upcoming, or Completed.")
+    if data.status and data.status.strip().title() not in ("Ongoing", "Upcoming", "Completed", "Cancelled"):
+        raise HTTPException(status_code=400, detail="Status must be Ongoing, Upcoming, Completed, or Cancelled.")
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -1698,6 +2241,16 @@ def update_event(event_id: str, data: EventCreateSchema, request: Request):
     if not existing:
         conn.close()
         raise HTTPException(status_code=404, detail="Event not found")
+    old_event_dict = dict(existing)
+    
+    # Optimistic locking: check version
+    client_version = getattr(data, 'version', None)
+    if client_version is not None and old_event_dict.get("version") != client_version:
+        conn.close()
+        raise HTTPException(
+            status_code=409,
+            detail=f"Event was modified by another user. Current version: {old_event_dict['version']}, provided: {client_version}"
+        )
 
     start_date_val = (data.start_date or data.date or existing["start_date"] or existing["date"] or "").strip()
     if not start_date_val:
@@ -1741,8 +2294,9 @@ def update_event(event_id: str, data: EventCreateSchema, request: Request):
         end_date = ?,
         event_duration = ?,
         min_tickets_per_user = ?,
-        max_tickets_per_user = ?
-    WHERE event_id = ?
+        max_tickets_per_user = ?,
+        version = version + 1
+    WHERE event_id = ? AND version = ?
     """, (
         data.title.strip(),
         data.category.strip(),
@@ -1764,7 +2318,8 @@ def update_event(event_id: str, data: EventCreateSchema, request: Request):
         dur_val,
         min_tix,
         max_tix,
-        event_id
+        event_id,
+        existing["version"]
     ))
     sync_event_er_relationships(
         cursor,
@@ -1778,8 +2333,55 @@ def update_event(event_id: str, data: EventCreateSchema, request: Request):
     cursor.execute("SELECT * FROM events WHERE event_id = ?", (event_id,))
     updated = _attach_realtime_schedule(dict(cursor.fetchone()))
     _attach_event_slot_metrics(updated, user_ticket_count=0)
+    change_notice = notify_registered_users_on_event_change(
+        cursor,
+        conn,
+        user,
+        old_event_dict,
+        updated,
+        cancelled=(status_clean.lower() == "cancelled"),
+    )
     conn.close()
-    return {"success": True, "message": f"Event {event_id} updated successfully", "event": updated}
+    return {
+        "success": True,
+        "message": f"Event {event_id} updated successfully",
+        "event": updated,
+        "notification_dispatch": change_notice,
+    }
+
+
+@app.post("/api/events/{event_id}/cancel")
+def cancel_event_endpoint(event_id: str, request: Request):
+    """Cancel an event and automatically alert all registered users in-app and via email."""
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT * FROM events WHERE event_id = ?", (event_id,))
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Event not found")
+        old_evt = dict(row)
+        cursor.execute(
+            "UPDATE events SET status = 'Cancelled', version = version + 1 WHERE event_id = ?",
+            (event_id,),
+        )
+        conn.commit()
+        fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events WHERE event_id = ?", (event_id,))
+        cursor.execute("SELECT * FROM events WHERE event_id = ?", (event_id,))
+        updated = dict(cursor.fetchone())
+        notice = notify_registered_users_on_event_change(cursor, conn, user, old_evt, updated, cancelled=True)
+        return {
+            "success": True,
+            "event_id": event_id,
+            "status": "Cancelled",
+            "message": f"Event '{updated.get('title')}' cancelled and registered attendees notified.",
+            "notification_dispatch": notice,
+        }
+    finally:
+        conn.close()
 
 @app.delete("/api/events/{event_id}")
 def delete_event(event_id: str, request: Request):
@@ -1803,6 +2405,11 @@ def delete_event(event_id: str, request: Request):
     cursor.execute("DELETE FROM events WHERE event_id = ?", (event_id,))
     conn.commit()
     conn.close()
+
+    fb_delete_document("events", event_id)
+    fb_delete_document("created_by", event_id)
+    for col in ("joined_by", "feedback", "registrations", "payments", "registration_slots", "upi_orders"):
+        fb_delete_by_field(col, "event_id", event_id)
     return {"success": True, "message": f"Event {event_id} deleted successfully"}
 
 # =====================================================================
@@ -1906,6 +2513,7 @@ async def upload_registration_id_document(
             (doc_id, usn, role, clean_doc_type, safe_orig_name, mime_type, dest_path, len(raw_bytes), now_str)
         )
         conn.commit()
+        fb_sync_query(cursor, "id_documents", "doc_id", "SELECT * FROM id_documents WHERE doc_id = ?", (doc_id,))
     except Exception:
         conn.close()
         try:
@@ -2074,6 +2682,11 @@ def ensure_event_open_for_registration(event_row: dict):
             status_code=400,
             detail="Registration closed: Completed events are no longer accepting registrations."
         )
+    if live_status.lower() == "cancelled":
+        raise HTTPException(
+            status_code=400,
+            detail="Registration closed: This event has been cancelled."
+        )
 
 def check_event_open_for_user(event_id: str, user: dict, require_slots: bool = False):
     """Loads an event row and verifies it exists, is not Completed, and (optionally) has open slots."""
@@ -2143,6 +2756,7 @@ def acquire_registration_slot(event_id: str, request: Request):
                 expires_dt.strftime("%Y-%m-%d %H:%M:%S")
             ))
             conn.commit()
+            fb_sync_query(cursor, "registration_slots", "slot_id", "SELECT * FROM registration_slots WHERE slot_id = ?", (slot_id,))
         finally:
             conn.close()
 
@@ -2159,82 +2773,23 @@ def acquire_registration_slot(event_id: str, request: Request):
 
 @app.post("/api/payments/upi/create-order")
 def create_upi_order_endpoint(data: UPIOrderCreateSchema, request: Request):
-    """
-    UPI Integration Handshake:
-    Enforces student/participant pacing delay & registration slot expiry before creating a 5-minute locked UPI order.
-    """
-    user = resolve_session_user(request)
-    usn = user.get("usn")
-    if not usn or usn == "GUEST":
-        raise HTTPException(status_code=401, detail="Please sign in to proceed with event booking.")
-
-    check_event_open_for_user(data.event_id, user, require_slots=True)
-    validate_registration_slot(data.slot_id, data.event_id, usn, consume=False)
-    enforce_registration_pacing(user)
-
-    try:
-        order_handshake = create_upi_payment_order(
-            event_id=data.event_id,
-            usn=usn,
-            quantity=data.quantity,
-            ticket_type=data.ticket_type,
-            booking_date=data.booking_date,
-            id_doc_id=data.id_document_id,
-            member_doc_ids=data.member_doc_ids,
-            user=user,
-            college=data.college,
-        )
-        validate_registration_slot(data.slot_id, data.event_id, usn, consume=True)
-        return order_handshake
-    except PermissionError as pe:
-        raise HTTPException(status_code=403, detail=str(pe))
-    except ValueError as ve:
-        msg = str(ve)
-        status_code = 404 if "not found" in msg.lower() else 400
-        raise HTTPException(status_code=status_code, detail=msg)
-    except HTTPException:
-        raise
-    except Exception as exc:
-        print(f"[UPI CREATE] Unexpected error: {exc}")
-        raise HTTPException(status_code=500, detail="Unable to create UPI payment order.")
+    """Retired simulated UPI order endpoint — replaced by Razorpay Standard Checkout."""
+    raise HTTPException(
+        status_code=410,
+        detail="Simulated UPI checkout has been replaced by real Razorpay Checkout (/api/payments/razorpay/create-order)."
+    )
 
 @app.post("/api/payments/upi/verify")
 def verify_upi_payment_endpoint(data: UPIVerifySchema, request: Request):
-    """
-    Verifies UPI transaction handshake within the strict 5-minute window and provisions digital ticket passes.
-    """
-    user = resolve_session_user(request)
-    usn = user.get("usn")
-    if not usn or usn == "GUEST":
-        raise HTTPException(status_code=401, detail="Authentication required to verify payment orders.")
-
-    is_admin_or_faculty = (user.get("role") or "").lower() in FACULTY_ADMIN_ROLES
-    try:
-        verification = verify_and_fulfill_upi_payment(
-            order_id=data.order_id,
-            utr_number=data.utr_number,
-            simulate_success=data.simulate_success if data.simulate_success is not None else True,
-            expected_usn=usn,
-            is_admin_or_faculty=is_admin_or_faculty
-        )
-        return verification
-    except PaymentTimeoutError as pte:
-        raise HTTPException(status_code=408, detail=str(pte))
-    except PermissionError as pe:
-        raise HTTPException(status_code=403, detail=str(pe))
-    except ValueError as ve:
-        msg = str(ve)
-        status_code = 404 if "not found" in msg.lower() else 400
-        raise HTTPException(status_code=status_code, detail=msg)
-    except Exception as exc:
-        print(f"[UPI VERIFY] Unexpected error: {exc}")
-        raise HTTPException(status_code=500, detail="Unable to verify UPI payment.")
+    """Retired simulated UPI verification endpoint — never issues tickets without gateway verification."""
+    raise HTTPException(
+        status_code=410,
+        detail="Simulated UPI verification is permanently disabled. Complete payment via Razorpay Checkout."
+    )
 
 @app.get("/api/payments/upi/order/{order_id}")
 def get_upi_order_status(order_id: str, request: Request):
-    """
-    Checks real-time UPI payment order status for the owning user or faculty/admin.
-    """
+    """Checks legacy UPI order record (read-only) for the owning user or faculty/admin."""
     user = resolve_session_user(request)
     usn = user.get("usn")
     if not usn or usn == "GUEST":
@@ -2253,6 +2808,269 @@ def get_upi_order_status(order_id: str, request: Request):
     if not is_admin_or_faculty and order_dict.get("usn") != usn:
         raise HTTPException(status_code=403, detail="Unauthorized: Cannot access another user's payment order.")
     return order_dict
+
+
+# =====================================================================
+# REAL RAZORPAY STANDARD CHECKOUT, WEBHOOKS & ADMIN PAYMENTS ENDPOINTS
+# =====================================================================
+@app.get("/api/payments/razorpay/config")
+def get_razorpay_checkout_config(request: Request):
+    """Return safe public Razorpay Checkout key_id and mode status (never exposes secrets)."""
+    user = resolve_session_user(request)
+    if not user.get("usn") or user.get("usn") == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required to initialize payment configuration.")
+    return get_public_razorpay_config()
+
+
+@app.post("/api/payments/razorpay/create-order")
+def create_razorpay_order_endpoint(data: RazorpayOrderCreateSchema, request: Request):
+    """Create a genuine Razorpay Order using server-calculated ticket fees and ID verification."""
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Please sign in to proceed with event payment.")
+
+    check_event_open_for_user(data.event_id, user, require_slots=True)
+    validate_registration_slot(data.slot_id, data.event_id, usn, consume=False)
+    enforce_registration_pacing(user)
+
+    try:
+        order_payload = create_razorpay_order(
+            event_id=data.event_id,
+            usn=usn,
+            quantity=data.quantity,
+            ticket_type=data.ticket_type,
+            booking_date=data.booking_date,
+            id_doc_id=data.id_document_id,
+            member_doc_ids=data.member_doc_ids,
+            user=user,
+            college=data.college,
+        )
+        validate_registration_slot(data.slot_id, data.event_id, usn, consume=True)
+        return order_payload
+    except PaymentConfigurationError as pce:
+        raise HTTPException(status_code=503, detail=str(pce))
+    except PaymentGatewayNetworkError as pgne:
+        raise HTTPException(status_code=502, detail=str(pgne))
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        msg = str(ve)
+        status_code = 404 if "not found" in msg.lower() else 400
+        raise HTTPException(status_code=status_code, detail=msg)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"[RAZORPAY CREATE] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to initialize payment order. Please try again.")
+
+
+@app.post("/api/payments/razorpay/verify")
+def verify_razorpay_payment_endpoint(data: RazorpayVerifySchema, request: Request):
+    """
+    Verify Razorpay HMAC-SHA256 signature and confirm live payment capture status before issuing tickets.
+    """
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required to verify payment.")
+
+    is_admin_or_faculty = (user.get("role") or "").lower() in FACULTY_ADMIN_ROLES
+    try:
+        return verify_razorpay_checkout_payment(
+            internal_order_id=data.internal_order_id,
+            razorpay_order_id=data.razorpay_order_id,
+            razorpay_payment_id=data.razorpay_payment_id,
+            razorpay_signature=data.razorpay_signature,
+            expected_usn=usn,
+            is_admin_or_faculty=is_admin_or_faculty,
+        )
+    except PaymentConfigurationError as pce:
+        raise HTTPException(status_code=503, detail=str(pce))
+    except PaymentGatewayNetworkError as pgne:
+        raise HTTPException(status_code=502, detail=str(pgne))
+    except PaymentConflictError as pconf:
+        raise HTTPException(status_code=409, detail=str(pconf))
+    except PaymentVerificationError as pve:
+        raise HTTPException(status_code=400, detail=str(pve))
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        msg = str(ve)
+        status_code = 404 if "not found" in msg.lower() else 400
+        raise HTTPException(status_code=status_code, detail=msg)
+    except Exception as exc:
+        print(f"[RAZORPAY VERIFY] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to verify payment at this moment.")
+
+
+@app.post("/api/payments/razorpay/fail")
+def mark_razorpay_payment_failed_endpoint(data: RazorpayFailSchema, request: Request):
+    """Record a failed or dismissed checkout attempt without disturbing captured orders."""
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required.")
+
+    try:
+        return mark_razorpay_order_failed(
+            internal_order_id=data.internal_order_id,
+            caller_usn=usn,
+            reason=data.reason or "Payment failed or cancelled.",
+            razorpay_payment_id=data.razorpay_payment_id or "",
+        )
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        raise HTTPException(status_code=404, detail=str(ve))
+    except Exception as exc:
+        print(f"[RAZORPAY FAIL] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to record payment failure state.")
+
+
+@app.get("/api/payments/razorpay/order/{internal_order_id}/status")
+def check_razorpay_order_status_endpoint(internal_order_id: str, request: Request):
+    """Poll/reconcile actual Razorpay order & payment status server-to-server (prevents duplicate orders)."""
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required.")
+
+    is_admin_or_faculty = (user.get("role") or "").lower() in FACULTY_ADMIN_ROLES
+    try:
+        return sync_razorpay_order_status(
+            internal_order_id=internal_order_id,
+            caller_usn=usn,
+            is_admin_or_faculty=is_admin_or_faculty,
+        )
+    except PaymentConfigurationError as pce:
+        raise HTTPException(status_code=503, detail=str(pce))
+    except PaymentGatewayNetworkError as pgne:
+        raise HTTPException(status_code=502, detail=str(pgne))
+    except PaymentConflictError as pconf:
+        raise HTTPException(status_code=409, detail=str(pconf))
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        raise HTTPException(status_code=404, detail=str(ve))
+    except Exception as exc:
+        print(f"[RAZORPAY STATUS] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to check payment status.")
+
+
+@app.get("/api/payments/razorpay/my")
+def get_my_payment_history_endpoint(request: Request):
+    """Return authenticated user's payment order & transaction history."""
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    return get_user_payment_history(usn)
+
+
+@app.post("/api/payments/razorpay/webhook")
+async def razorpay_webhook_endpoint(request: Request):
+    """
+    Secure Razorpay Webhook Handler:
+    Verifies X-Razorpay-Signature over the raw request body bytes, prevents replay/out-of-order corruption,
+    and ensures captured payments trigger ticket issuance even if Checkout closed early.
+    """
+    raw_body = await request.body()
+    sig_header = request.headers.get("X-Razorpay-Signature") or request.headers.get("x-razorpay-signature") or ""
+    event_id_header = request.headers.get("X-Razorpay-Event-Id") or request.headers.get("x-razorpay-event-id")
+
+    try:
+        return process_razorpay_webhook(
+            raw_body=raw_body,
+            signature_header=sig_header,
+            event_id_header=event_id_header,
+        )
+    except PaymentConfigurationError as pce:
+        raise HTTPException(status_code=503, detail=str(pce))
+    except PaymentVerificationError as pve:
+        raise HTTPException(status_code=400, detail=str(pve))
+    except PaymentConflictError as pconf:
+        raise HTTPException(status_code=409, detail=str(pconf))
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except Exception as exc:
+        print(f"[RAZORPAY WEBHOOK] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Webhook processing error.")
+
+
+@app.get("/api/admin/payments")
+def get_admin_payments_endpoint(
+    request: Request,
+    event_id: Optional[str] = Query(default=None),
+    status: Optional[str] = Query(default=None),
+    date_from: Optional[str] = Query(default=None),
+    date_to: Optional[str] = Query(default=None),
+    search: Optional[str] = Query(default=None),
+):
+    """Admin/Faculty Ticket Sales & Payment Transaction History with event/status/date filters."""
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    return get_admin_payment_transactions(
+        event_id=event_id,
+        status=status,
+        date_from=date_from,
+        date_to=date_to,
+        search=search,
+    )
+
+
+@app.post("/api/admin/payments/{internal_order_id}/refund")
+def refund_razorpay_payment_endpoint(
+    internal_order_id: str,
+    request: Request,
+    body: Optional[RazorpayRefundSchema] = Body(default=None),
+):
+    """Issue a genuine refund via the official Razorpay API (restricted strictly to authorized administrators)."""
+    user = resolve_session_user(request)
+    role = (user.get("role") or "").strip().lower()
+    if role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Unauthorized: Refunds are restricted strictly to authorized Administrators.",
+        )
+    admin_usn = user.get("usn") or "ADMIN"
+    reason = body.reason if body else "Admin initiated refund"
+    try:
+        return issue_razorpay_refund(
+            internal_order_id=internal_order_id,
+            admin_usn=admin_usn,
+            reason=reason,
+        )
+    except PaymentConfigurationError as pce:
+        raise HTTPException(status_code=503, detail=str(pce))
+    except PaymentGatewayNetworkError as pgne:
+        raise HTTPException(status_code=502, detail=str(pgne))
+    except ValueError as ve:
+        msg = str(ve)
+        status_code = 404 if "not found" in msg.lower() else 400
+        raise HTTPException(status_code=status_code, detail=msg)
+    except Exception as exc:
+        print(f"[RAZORPAY REFUND] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to process refund at this moment.")
+
+
+@app.post("/api/admin/payments/{internal_order_id}/reconcile")
+def reconcile_razorpay_order_endpoint(internal_order_id: str, request: Request):
+    """Admin recovery for an order captured on Razorpay whose tickets were not yet issued."""
+    user = resolve_session_user(request)
+    if (user.get("role") or "").strip().lower() != "admin":
+        raise HTTPException(status_code=403, detail="Unauthorized: Restricted to Administrators.")
+    try:
+        return reconcile_paid_order(internal_order_id)
+    except PaymentConflictError as pconf:
+        raise HTTPException(status_code=409, detail=str(pconf))
+    except ValueError as ve:
+        msg = str(ve)
+        status_code = 404 if "not found" in msg.lower() else 400
+        raise HTTPException(status_code=status_code, detail=msg)
+    except Exception as exc:
+        print(f"[RAZORPAY RECONCILE] Unexpected error: {exc}")
+        raise HTTPException(status_code=500, detail="Unable to reconcile payment order.")
 
 # =====================================================================
 # REGISTRATION & QR TICKETING
@@ -2318,7 +3136,12 @@ def register_for_event(
                 cursor.execute("UPDATE users SET college = ? WHERE UPPER(usn) = UPPER(?)", (resolved_college, usn))
 
             now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            unit_fee = round(float(event_dict.get("fee") or 0.0), 2)
+            unit_fee = round(float(event_dict.get("fee") or event_dict.get("base_price") or 0.0), 2)
+            if unit_fee > 0:
+                raise HTTPException(
+                    status_code=402,
+                    detail="Payment Required: Paid events must be registered via verified Razorpay payment checkout."
+                )
             issued_registrations = []
             for idx in range(qty):
                 ticket_doc = per_ticket_docs[idx] if idx < len(per_ticket_docs) else verified_doc
@@ -2355,21 +3178,34 @@ def register_for_event(
             if effective_slot_id:
                 cursor.execute("UPDATE registration_slots SET consumed = 1 WHERE slot_id = ?", (effective_slot_id.strip(),))
 
-            # Send confirmation email to registered email (student / admin / participant)
-            confirmation_email = send_registration_confirmation_email(
-                cursor=cursor,
-                usn=usn,
-                event_info=event_dict,
-                issued_registrations=issued_registrations,
-                total_amount=round(unit_fee * qty, 2),
-            )
+            # Commit confirmed registration durably BEFORE attempting external email delivery
+            conn.commit()
+            fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events WHERE event_id = ?", (event_id,))
+            if req_college and str(req_college).strip():
+                fb_sync_query(cursor, "users", "usn", "SELECT * FROM users WHERE UPPER(usn) = UPPER(?)", (usn,))
 
-            # Send confirmation notification
+            try:
+                confirmation_email = send_registration_confirmation_email(
+                    cursor=cursor,
+                    usn=usn,
+                    event_info=event_dict,
+                    issued_registrations=issued_registrations,
+                    total_amount=round(unit_fee * qty, 2),
+                    dedup_key=f"confirm_free:{event_id}:{usn}:{reg_id}",
+                )
+            except Exception as email_exc:
+                confirmation_email = {"status": "failed", "error_detail": str(email_exc)[:200]}
+
+            # Send live in-app confirmation notification
             send_notification(
                 cursor, conn, usn,
                 title=f"Registration Confirmed: {event['title']}",
                 message=f"You are successfully registered for {event['title']} ({qty} pass{'es' if qty > 1 else ''}, Primary Ticket ID: {reg_id}). Present your QR Pass at the venue entrance.",
-                notif_type="ticket_confirmation"
+                notif_type="ticket_confirmation",
+                sender_id="SYSTEM",
+                sender_name="Campus Events",
+                sender_role="system",
+                event_id=event_id,
             )
 
             conn.commit()
@@ -2701,6 +3537,8 @@ def mark_roster_attendance(body: RosterAttendanceMarkSchema, request: Request):
                 )
 
             conn.commit()
+            fb_sync_query(cursor, "registrations", "reg_id", "SELECT * FROM registrations WHERE event_id = ? AND UPPER(usn) = ?", (clean_eid, clean_usn))
+            fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events WHERE event_id = ?", (clean_eid,))
             updated = _build_event_roster_data(cursor, event_id=clean_eid)
             return {
                 "success": True,
@@ -2770,6 +3608,16 @@ def scan_attendance_qr(body: QRScanSchema, request: Request):
     user = resolve_session_user(request)
     check_faculty_admin_permission(user)
 
+    # Rate limit QR scans - max 30 scans per minute per IP
+    client_ip = request.client.host if request.client else "unknown"
+    allowed, remaining = auth_rate_limiter.check_qr_scan(client_ip)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many QR scan attempts. Please wait before scanning again.",
+            headers={"Retry-After": "60", "X-RateLimit-Remaining": str(remaining)}
+        )
+
     conn = get_connection()
     cursor = conn.cursor()
     result = verify_and_checkin(cursor, conn, body.qr_token)
@@ -2778,6 +3626,12 @@ def scan_attendance_qr(body: QRScanSchema, request: Request):
     if result.get("success") and "data" in result:
         student_usn = result["data"]["usn"]
         event_title = result["data"]["event_title"]
+        reg_id_val = result["data"].get("reg_id")
+        event_id_val = result["data"].get("event_id")
+        if reg_id_val:
+            fb_sync_query(cursor, "registrations", "reg_id", "SELECT * FROM registrations WHERE reg_id = ?", (reg_id_val,))
+        if event_id_val:
+            fb_sync_query(cursor, "events", "event_id", "SELECT * FROM events WHERE event_id = ?", (event_id_val,))
         send_notification(
             cursor, conn, student_usn,
             title="Attendance Marked",
@@ -2855,6 +3709,7 @@ def submit_feedback(event_id: str, body: FeedbackCreateSchema, request: Request)
         ai_eval["sentiment"], ai_eval["polarity"], ai_eval["aspect"], now_str
     ))
     conn.commit()
+    fb_sync_query(cursor, "feedback", "feedback_id", "SELECT * FROM feedback WHERE feedback_id = ?", (feedback_id,))
     conn.close()
 
     return {
@@ -2880,19 +3735,90 @@ def get_event_feedback(event_id: str):
     return feedbacks
 
 # =====================================================================
-# NOTIFICATIONS
+# REAL-TIME NOTIFICATIONS, SSE PUSH, PREFERENCES & BROADCAST ENGINE
 # =====================================================================
+BROADCAST_RATE_LOCK = threading.Lock()
+BROADCAST_RATE_WINDOW: dict = defaultdict(list)
+
+
+def _check_broadcast_rate_limit(sender_usn: str) -> None:
+    now = time.monotonic()
+    key = str(sender_usn or "").strip().upper()
+    with BROADCAST_RATE_LOCK:
+        stamps = [ts for ts in BROADCAST_RATE_WINDOW[key] if now - ts < 60.0]
+        if len(stamps) >= 12:
+            raise HTTPException(
+                status_code=429,
+                detail="Broadcast rate limit exceeded (max 12 announcements per minute).",
+            )
+        stamps.append(now)
+        BROADCAST_RATE_WINDOW[key] = stamps
+
+
+@app.get("/api/notifications/email-status")
+def get_email_service_status(request: Request):
+    """Return configured transactional email provider health (Admin / Faculty only; zero secrets)."""
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    return get_public_email_status()
+
+
+@app.get("/api/notifications/stream")
+async def stream_user_notifications(request: Request):
+    """
+    Server-Sent Events (SSE) push stream delivering real-time broadcast and event notifications
+    strictly to the authenticated Bearer token owner with zero page refresh.
+    """
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required for notification stream.")
+
+    loop = asyncio.get_running_loop()
+    broker = get_notification_broker()
+    queue = broker.subscribe(usn, loop)
+
+    async def event_generator():
+        try:
+            yield f"event: connected\ndata: {json.dumps({'usn': usn, 'status': 'connected'})}\n\n"
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=20.0)
+                    yield f"event: notification\ndata: {json.dumps(item)}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": heartbeat\n\n"
+        finally:
+            broker.unsubscribe(usn, loop, queue)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
 @app.get("/api/notifications")
-def get_notifications(request: Request):
+def get_notifications(
+    request: Request,
+    unread_only: bool = Query(default=False),
+    limit: int = Query(default=50),
+):
     user = resolve_session_user(request)
     usn = user.get("usn")
     if not usn or usn == "GUEST":
         return []
     conn = get_connection()
     cursor = conn.cursor()
-    notifs = get_student_notifications(cursor, usn)
+    notifs = get_student_notifications(cursor, usn, unread_only=unread_only, limit=limit)
     conn.close()
     return notifs
+
 
 @app.post("/api/notifications/mark-read/{notif_id}")
 def mark_notification_read(notif_id: int, request: Request):
@@ -2908,6 +3834,62 @@ def mark_notification_read(notif_id: int, request: Request):
     if not updated:
         raise HTTPException(status_code=404, detail="Notification not found for your account.")
     return {"status": "success"}
+
+
+@app.post("/api/notifications/mark-all-read")
+def mark_all_notifications_read(request: Request):
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    conn = get_connection()
+    cursor = conn.cursor()
+    updated = mark_all_as_read(cursor, conn, usn)
+    conn.close()
+    return {"success": True, "updated_count": updated}
+
+
+@app.get("/api/notifications/preferences")
+def get_my_notification_preferences(request: Request):
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT COALESCE(email_opt_in, 1) AS email_opt_in, COALESCE(in_app_opt_in, 1) AS in_app_opt_in FROM users WHERE UPPER(usn) = UPPER(?)",
+        (usn,),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return {
+        "email_opt_in": bool(row["email_opt_in"]) if row else True,
+        "in_app_opt_in": bool(row["in_app_opt_in"]) if row else True,
+    }
+
+
+@app.put("/api/notifications/preferences")
+def update_my_notification_preferences(body: NotificationPreferencesSchema, request: Request):
+    user = resolve_session_user(request)
+    usn = user.get("usn")
+    if not usn or usn == "GUEST":
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE users SET email_opt_in = ?, in_app_opt_in = ? WHERE UPPER(usn) = UPPER(?)",
+        (1 if body.email_opt_in else 0, 1 if body.in_app_opt_in else 0, usn),
+    )
+    conn.commit()
+    fb_sync_query(cursor, "users", "usn", "SELECT * FROM users WHERE UPPER(usn) = UPPER(?)", (usn,))
+    conn.close()
+    return {
+        "success": True,
+        "email_opt_in": body.email_opt_in,
+        "in_app_opt_in": body.in_app_opt_in,
+    }
+
 
 @app.get("/api/notifications/emails")
 def get_email_audit_logs(
@@ -2928,31 +3910,188 @@ def get_email_audit_logs(
     return logs
 
 
+@app.get("/api/notifications/recipients-lookup")
+def lookup_broadcast_recipients(
+    request: Request,
+    event_id: Optional[str] = Query(default=None),
+    search: Optional[str] = Query(default=None),
+):
+    """Allow authorized Admin/Faculty to list registered attendees for individual targeting."""
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    role = str(user.get("role") or "").strip().lower()
+    usn = str(user.get("usn") or "").strip().upper()
+    clean_eid = (event_id or "").strip()
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        if clean_eid and clean_eid.lower() != "all":
+            cursor.execute("SELECT created_by_admin_id, created_by_usn FROM events WHERE event_id = ?", (clean_eid,))
+            er = cursor.fetchone()
+            if not er:
+                raise HTTPException(status_code=404, detail="Event not found.")
+            if role != "admin" and usn not in (
+                str(er["created_by_usn"] or "").strip().upper(),
+                str(er["created_by_admin_id"] or "").strip().upper(),
+            ):
+                raise HTTPException(status_code=403, detail="Unauthorized: You can only list attendees for events you manage.")
+            cursor.execute(
+                """
+                SELECT DISTINCT u.usn, u.name, u.email, u.role, u.department
+                FROM registrations r
+                JOIN users u ON UPPER(r.usn) = UPPER(u.usn)
+                WHERE r.event_id = ? AND LOWER(COALESCE(r.payment_status, '')) != 'refunded'
+                ORDER BY u.name ASC
+                """,
+                (clean_eid,),
+            )
+        else:
+            if role != "admin":
+                raise HTTPException(status_code=403, detail="Faculty must select a managed event to list recipients.")
+            cursor.execute(
+                "SELECT usn, name, email, role, department FROM users ORDER BY name ASC LIMIT 200"
+            )
+        items = [dict(r) for r in cursor.fetchall()]
+        q = (search or "").strip().lower()
+        if q:
+            items = [
+                it for it in items
+                if q in f"{it.get('usn','')} {it.get('name','')} {it.get('email','')}".lower()
+            ]
+        return items[:100]
+    finally:
+        conn.close()
+
+
 @app.post("/api/notifications/broadcast")
 def broadcast_alert(body: BroadcastSchema, request: Request):
     user = resolve_session_user(request)
     check_faculty_admin_permission(user)
+    _check_broadcast_rate_limit(user.get("usn") or "")
 
+    msg_content = (body.content if body.content is not None else body.message) or ""
     conn = get_connection()
     cursor = conn.cursor()
-    result = broadcast_to_registered_attendees(
-        cursor, conn, body.title, body.message, body.department, event_id=body.event_id
-    )
-    conn.close()
-    emailed = result["emailed_count"]
+    try:
+        result = create_and_dispatch_broadcast(
+            cursor=cursor,
+            conn=conn,
+            sender=user,
+            title=body.title,
+            content=msg_content,
+            target_audience=body.target_audience,
+            event_id=body.event_id,
+            department=body.department,
+            target_user_ids=body.target_user_ids,
+            delivery_channel=body.delivery_channel,
+            scheduled_at=body.scheduled_at,
+        )
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    finally:
+        conn.close()
+
+    if result.get("status") == "scheduled":
+        return result
+
+    emailed = result.get("emailed_count", 0)
+    in_app = result.get("in_app_count", 0)
+    recips = result.get("recipients_count", 0)
     return {
         "success": True,
-        "sent_count": result["recipients_count"],
+        "message_id": result.get("message_id"),
+        "status": result.get("status"),
+        "sent_count": recips,
+        "in_app_count": in_app,
         "emailed_count": emailed,
-        "delivery_mode": result["delivery_mode"],
-        "recipient_emails": result["recipient_emails"],
-        "event_id": result["event_id"],
+        "email_sent_count": result.get("email_sent_count", 0),
+        "email_failed_count": result.get("email_failed_count", 0),
+        "delivery_mode": result.get("delivery_mode"),
+        "recipient_emails": result.get("recipient_emails", []),
+        "event_id": result.get("event_id"),
         "message": (
-            f"Broadcast sent to {emailed} registered student/participant email(s)"
-            if emailed > 0
-            else "No registered students or participants matched for this broadcast."
+            f"Announcement processed for {recips} recipient(s) ({in_app} live in-app, {emailed} email queued/sent)."
+            if recips > 0
+            else "No matching recipients found for the selected audience."
         ),
     }
+
+
+@app.get("/api/notifications/broadcasts")
+def list_broadcast_messages_endpoint(
+    request: Request,
+    include_archived: bool = Query(default=False),
+):
+    """Return Admin/Faculty broadcast message history & delivery counts."""
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    dispatch_due_scheduled_broadcasts()
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        return get_broadcast_history(cursor, user, include_archived=include_archived)
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    finally:
+        conn.close()
+
+
+@app.post("/api/notifications/broadcasts/{message_id}/archive")
+def archive_broadcast_endpoint(message_id: str, request: Request):
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        return update_broadcast_status(cursor, conn, user, message_id, "archive")
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        raise HTTPException(status_code=404, detail=str(ve))
+    finally:
+        conn.close()
+
+
+@app.delete("/api/notifications/broadcasts/{message_id}")
+def delete_broadcast_endpoint(message_id: str, request: Request):
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        return update_broadcast_status(cursor, conn, user, message_id, "delete")
+    except PermissionError as pe:
+        raise HTTPException(status_code=403, detail=str(pe))
+    except ValueError as ve:
+        raise HTTPException(status_code=404, detail=str(ve))
+    finally:
+        conn.close()
+
+
+def _start_realtime_notification_workers():
+    """Start Firestore real-time snapshot listener & scheduled broadcast background loop once."""
+    if os.environ.get("NOTIFICATION_WORKERS_DISABLED", "").strip().lower() in ("1", "true", "yes"):
+        return
+    try:
+        start_firestore_realtime_listener("notifications", publish_firestore_notification_snapshot)
+    except Exception:
+        pass
+
+    def _scheduler_loop():
+        while True:
+            time.sleep(15)
+            try:
+                dispatch_due_scheduled_broadcasts()
+            except Exception:
+                pass
+
+    threading.Thread(target=_scheduler_loop, daemon=True, name="broadcast-scheduler").start()
+
+
+_start_realtime_notification_workers()
 
 # =====================================================================
 # DATA VISUALIZATION & ANALYTICS
@@ -2976,8 +4115,8 @@ def get_dashboard_analytics(request: Request):
     cursor.execute("SELECT COUNT(*) FROM registrations WHERE attended = 1")
     total_attended = cursor.fetchone()[0]
 
-    cursor.execute("SELECT SUM(amount_paid) FROM registrations")
-    total_revenue = cursor.fetchone()[0] or 0.0
+    cursor.execute("SELECT SUM(CASE WHEN LOWER(COALESCE(payment_status, '')) != 'refunded' THEN amount_paid ELSE 0 END) FROM registrations")
+    total_revenue = round(float(cursor.fetchone()[0] or 0.0), 2)
 
     attendance_rate = round((total_attended / max(1, total_registrations)) * 100.0, 1)
 
@@ -3089,6 +4228,9 @@ def submit_sus_evaluation(body: SUSSchema, request: Request):
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (user.get("usn", "GUEST"), *body.answers, sus_score, now_str))
     conn.commit()
+    sus_id = cursor.lastrowid
+    if sus_id:
+        fb_sync_query(cursor, "sus_evaluations", "id", "SELECT * FROM sus_evaluations WHERE id = ?", (sus_id,))
     conn.close()
 
     return {
@@ -3156,6 +4298,26 @@ def get_er_database_summary(request: Request):
         "foreign_key_violations": fk_violations,
         "fk_integrity_ok": len(fk_violations) == 0
     }
+
+@app.get("/api/system/firebase-status")
+def firebase_database_status():
+    """Return runtime status and schema metadata for Cloud Firestore Enterprise."""
+    return get_firestore_status()
+
+@app.post("/api/admin/firebase/sync")
+def admin_trigger_firebase_sync(request: Request):
+    """Manually trigger full SQLite -> Cloud Firestore Enterprise backfill (Admin/Faculty only)."""
+    user = resolve_session_user(request)
+    check_faculty_admin_permission(user)
+    result = backfill_all_from_sqlite(get_connection)
+    if not result.get("connected"):
+        raise HTTPException(
+            status_code=503,
+            detail=result.get("error") or "Cloud Firestore is not configured. Set FIREBASE_PROJECT_ID and FIREBASE_SERVICE_ACCOUNT_PATH in .env.",
+        )
+    if not result.get("success"):
+        raise HTTPException(status_code=500, detail=result.get("error") or "Firebase backfill failed.")
+    return result
 
 # =====================================================================
 # STATIC ASSETS & SPA ROUTING

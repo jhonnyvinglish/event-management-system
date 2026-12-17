@@ -4,7 +4,7 @@
 - **Primary Docs Created:**
   - `.planning/PROJECT.md`
   - `.planning/codebase/ARCHITECTURE.md`
-- **Verification Command:** `python tests/verify_app.py` (all `40` checks run against FastAPI `TestClient` + SQLite DB)
+- **Verification Command:** `python tests/verify_app.py` (all `41` checks run against FastAPI `TestClient` + SQLite DB + Firestore dual-write mock)
 - **Syntax & UI Audits:**
   - `node --check static/js/app.js`
   - `python -m py_compile backend/database.py backend/pricing_engine.py backend/upi_service.py backend/export_service.py backend/app.py tests/verify_app.py`

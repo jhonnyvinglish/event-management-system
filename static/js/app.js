@@ -11,7 +11,6 @@ let activeBookingIdDocId = null;
 let activeBookingIdDocType = null;
 let activeBookingMemberDocs = [];
 let bookingIdUploadInFlight = false;
-let currentUPIEventId = null;
 let html5QrScanner = null;
 let typingDebounceTimer = null;
 let charts = {};
@@ -147,7 +146,9 @@ function initModalKeyboardClose() {
       ["auth-modal", closeAuthModal],
       ["ticket-modal", closeTicketModal],
       ["booking-modal", closeBookingModal],
-      ["upi-payment-modal", closeUPIModal],
+      ["payment-status-modal", closePaymentStatusModal],
+      ["refund-confirm-modal", closeRefundModal],
+      ["notifications-history-modal", closeNotificationsHistoryModal],
       ["timeout-popup-modal", closeTimeoutPopupModal],
       ["feedback-modal", closeFeedbackModal],
       ["create-event-modal", closeCreateEventModal],
@@ -161,8 +162,23 @@ function initModalKeyboardClose() {
       const el = document.getElementById(id);
       if (el && !el.classList.contains("hidden") && typeof fn === "function") {
         fn();
-        break;
+        return;
       }
+    }
+    closeMobileSidebar();
+    const dd = document.getElementById("notif-dropdown");
+    const nb = document.getElementById("notif-bell-btn");
+    if (dd && !dd.classList.contains("hidden")) {
+      dd.classList.add("hidden");
+      if (nb) nb.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const dd = document.getElementById("notif-dropdown");
+    const nb = document.getElementById("notif-bell-btn");
+    if (dd && !dd.classList.contains("hidden") && nb && !dd.contains(e.target) && !nb.contains(e.target)) {
+      dd.classList.add("hidden");
+      nb.setAttribute("aria-expanded", "false");
     }
   });
 }
@@ -181,12 +197,25 @@ const SUS_QUESTIONS = [
   "10. I needed to learn a lot of things before I could get going with this system."
 ];
 
+function getCookieValue(name) {
+  const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "=([^;]*)"));
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
 // Token & Session Helper
+// Priority: HttpOnly cookie (set by backend) > localStorage (legacy)
 function getAuthHeaders() {
-  const token = localStorage.getItem("token");
   const headers = { "Content-Type": "application/json" };
+  // Backend sets HttpOnly session_token cookie automatically
+  // localStorage token is fallback for legacy compatibility
+  const token = localStorage.getItem("token");
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
+  }
+  // Add CSRF token for state-changing operations
+  const csrfToken = localStorage.getItem("csrf_token") || getCookieValue("csrf_token");
+  if (csrfToken) {
+    headers["X-CSRF-Token"] = csrfToken;
   }
   return headers;
 }
@@ -228,11 +257,12 @@ async function loadPublicSchedulePreview() {
       if (metaEl) metaEl.textContent = venueLine || `${featured.venue || "Main Hall"} · Scheduled`;
       if (eventIdEl) eventIdEl.textContent = featured.event_id || "EVT-001";
       if (regNoEl) {
-        const statusUpper = String(featured.status || "Upcoming").toUpperCase();
-        regNoEl.textContent = `STATUS · ${statusUpper}`;
+        const rawStatus = String(featured.status || "Upcoming").trim();
+        const statusTitle = rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase();
+        regNoEl.textContent = `Status · ${statusTitle}`;
       }
       if (passQrCodeEl) {
-        passQrCodeEl.textContent = Number(featured.fee || 0) > 0 ? `FEE · ₹${Number(featured.fee)}` : "FREE PASS";
+        passQrCodeEl.textContent = Number(featured.fee || 0) > 0 ? `Fee · ₹${Number(featured.fee)}` : "Free Pass";
       }
       if (capEl) {
         capEl.textContent = capacity > 0 ? `${registered} / ${capacity} seats` : `${registered} registered`;
@@ -245,8 +275,12 @@ async function loadPublicSchedulePreview() {
     const sessions = Array.isArray(data.upcoming_sessions) ? data.upcoming_sessions : [];
     const countEl = document.getElementById("landing-schedule-count");
     if (countEl) {
-      const totalActive = Number(data.active_events ?? sessions.length);
-      countEl.textContent = `${totalActive} live session${totalActive === 1 ? "" : "s"}`;
+      const totalActive = Number(data.active_events ?? 0);
+      if (totalActive > 0) {
+        countEl.textContent = `${totalActive} active session${totalActive === 1 ? "" : "s"}`;
+      } else {
+        countEl.textContent = `${sessions.length} recent session${sessions.length === 1 ? "" : "s"}`;
+      }
     }
 
     if (sessions.length > 0) {
@@ -279,13 +313,51 @@ document.addEventListener("DOMContentLoaded", async () => {
   initRealtimeAuthSync();
   initModalKeyboardClose();
   initSUSForm();
+
+  // Handle Google OAuth 2.0 callback fragment & query messages
+  const urlParams = new URLSearchParams(window.location.search);
+  const googleAuthErr = urlParams.get("google_auth_error");
+  const googleAuthOk = urlParams.get("google_auth_success");
+  const hashStr = window.location.hash || "";
+  let oauthTokenFromHash = null;
+  
+  // Validate OAuth state from sessionStorage before accepting token from hash fragment
+  const storedState = sessionStorage.getItem("google_oauth_state");
+  if (hashStr.includes("auth_token=")) {
+    const hashParams = new URLSearchParams(hashStr.replace(/^#/, ""));
+    const stateFromHash = hashParams.get("state");
+    oauthTokenFromHash = hashParams.get("auth_token");
+    
+    // Only accept token if state matches (prevents token injection)
+    if (storedState && stateFromHash && stateFromHash === storedState) {
+      sessionStorage.removeItem("google_oauth_state");
+    } else {
+      console.warn("[OAUTH] Ignoring token from hash fragment: missing or invalid state parameter");
+      oauthTokenFromHash = null;
+    }
+  }
+  if (oauthTokenFromHash) {
+    localStorage.setItem("token", oauthTokenFromHash);
+  }
+  if (oauthTokenFromHash || googleAuthErr || googleAuthOk) {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+
   const authed = await loadCurrentUser();
   if (authed) {
+    if ((oauthTokenFromHash || googleAuthOk) && currentUser) {
+      broadcastAuthChange("AUTH_LOGIN", currentUser);
+      showToast("Signed in with Google", `Welcome, ${currentUser.name}`, "success");
+    }
     await loadEvents();
     await loadNotifications();
     switchTab(isFacultyRole() ? "dashboard" : "explore");
   } else {
     loadPublicSchedulePreview();
+    if (googleAuthErr) {
+      openAuthModal("participant", "login");
+      showAuthAlert(googleAuthErr, "error");
+    }
   }
 });
 
@@ -360,16 +432,22 @@ let rosterSearchTimer = null;
 let rosterLiveInterval = null;
 
 function initRealtimeAuthSync() {
+  // Generate session nonce for BroadcastChannel message validation
+  const sessionNonce = crypto.randomUUID();
+  sessionStorage.setItem("auth_session_nonce", sessionNonce);
+
   if (authChannel) {
     authChannel.onmessage = async (event) => {
-      if (event.data) {
-        if (event.data.type === "AUTH_LOGIN") {
-          closeAuthModal();
-          await completeAuthenticatedLanding();
-        } else if (event.data.type === "AUTH_LOGOUT") {
-          // Synchronized session destruction triggered from another tab
-          await handleLogout({ showNotification: true, openLoginModal: false, broadcast: false });
-        }
+      if (!event.data || event.data.nonce !== sessionNonce) {
+        // Ignore messages without valid nonce (prevents spoofing)
+        return;
+      }
+      if (event.data.type === "AUTH_LOGIN") {
+        closeAuthModal();
+        await completeAuthenticatedLanding();
+      } else if (event.data.type === "AUTH_LOGOUT") {
+        // Synchronized session destruction triggered from another tab
+        await handleLogout({ showNotification: true, openLoginModal: false, broadcast: false });
       }
     };
   }
@@ -400,7 +478,8 @@ function initRealtimeAuthSync() {
 
 function broadcastAuthChange(type, payload = {}) {
   if (authChannel) {
-    authChannel.postMessage({ type, payload, timestamp: Date.now() });
+    const nonce = sessionStorage.getItem("auth_session_nonce") || crypto.randomUUID();
+    authChannel.postMessage({ type, payload, timestamp: Date.now(), nonce });
   }
 }
 
@@ -413,16 +492,80 @@ function broadcastRosterUpdate(reason = "update", eventId = null) {
 // =====================================================================
 // AUTHENTICATION & USER MANAGEMENT (RBAC)
 // =====================================================================
-const FACULTY_ONLY_TABS = new Set(["dashboard", "admin", "registrations", "analytics"]);
+const FACULTY_ONLY_TABS = new Set(["dashboard", "admin", "registrations", "analytics", "broadcasts"]);
 
 function isFacultyRole(user = currentUser) {
   return Boolean(user && (user.role === "faculty" || user.role === "admin"));
+}
+
+function applySidebarCollapsedState(collapsed) {
+  const sidebar = document.getElementById("main-nav-bar");
+  const mainContent = document.getElementById("main-content");
+  const collapseBtn = document.getElementById("sidebar-collapse-btn");
+  if (sidebar) sidebar.classList.toggle("sidebar-collapsed", collapsed);
+  if (mainContent) {
+    mainContent.classList.toggle("lg:pl-[72px]", collapsed);
+    mainContent.classList.toggle("lg:pl-64", !collapsed);
+  }
+  if (collapseBtn) {
+    collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    collapseBtn.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  }
+}
+
+function toggleDesktopSidebar() {
+  const sidebar = document.getElementById("main-nav-bar");
+  if (!sidebar) return;
+  const nextCollapsed = !sidebar.classList.contains("sidebar-collapsed");
+  applySidebarCollapsedState(nextCollapsed);
+  try {
+    localStorage.setItem("sidebarCollapsed", nextCollapsed ? "1" : "0");
+  } catch (e) {}
+  setTimeout(() => {
+    window.dispatchEvent(new Event("resize"));
+  }, 220);
+}
+
+function openMobileSidebar() {
+  const sidebar = document.getElementById("main-nav-bar");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  const toggleBtn = document.getElementById("mobile-sidebar-toggle");
+  if (sidebar) {
+    sidebar.classList.remove("-translate-x-full");
+    sidebar.classList.add("translate-x-0");
+  }
+  if (backdrop) backdrop.classList.remove("hidden");
+  if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
+}
+
+function closeMobileSidebar() {
+  const sidebar = document.getElementById("main-nav-bar");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  const toggleBtn = document.getElementById("mobile-sidebar-toggle");
+  if (sidebar) {
+    sidebar.classList.add("-translate-x-full");
+    sidebar.classList.remove("translate-x-0");
+  }
+  if (backdrop) backdrop.classList.add("hidden");
+  if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
+}
+
+function toggleMobileSidebar() {
+  const sidebar = document.getElementById("main-nav-bar");
+  if (!sidebar) return;
+  if (sidebar.classList.contains("-translate-x-full")) {
+    openMobileSidebar();
+  } else {
+    closeMobileSidebar();
+  }
 }
 
 function applyAuthLayoutState(user) {
   const loggedInHeader = document.getElementById("auth-header-logged-in");
   const loggedOutHeader = document.getElementById("auth-header-logged-out");
   const headerAuthedTools = document.getElementById("header-authed-tools");
+  const headerInner = document.getElementById("header-inner");
+  const mobileSidebarToggle = document.getElementById("mobile-sidebar-toggle");
   const notifDropdown = document.getElementById("notif-dropdown");
   const mainNavBar = document.getElementById("main-nav-bar");
   const mainContent = document.getElementById("main-content");
@@ -433,7 +576,8 @@ function applyAuthLayoutState(user) {
     document.getElementById("tab-btn-dashboard"),
     document.getElementById("tab-btn-admin"),
     document.getElementById("tab-btn-registrations"),
-    document.getElementById("tab-btn-analytics")
+    document.getElementById("tab-btn-analytics"),
+    document.getElementById("tab-btn-broadcasts")
   ];
 
   const isAuthenticated = Boolean(user && user.usn && user.usn !== "GUEST");
@@ -443,9 +587,21 @@ function applyAuthLayoutState(user) {
     if (loggedInHeader) loggedInHeader.classList.remove("hidden");
     if (loggedOutHeader) loggedOutHeader.classList.add("hidden");
     if (headerAuthedTools) headerAuthedTools.classList.remove("hidden");
+    if (headerInner) {
+      headerInner.classList.remove("max-w-7xl", "mx-auto");
+    }
+    if (mobileSidebarToggle) {
+      mobileSidebarToggle.classList.remove("hidden");
+      mobileSidebarToggle.classList.add("inline-flex");
+    }
     if (mainNavBar) mainNavBar.classList.remove("hidden");
     if (mainContent) mainContent.classList.remove("hidden");
     if (preauthGate) preauthGate.classList.add("hidden");
+    try {
+      applySidebarCollapsedState(localStorage.getItem("sidebarCollapsed") === "1");
+    } catch (e) {
+      applySidebarCollapsedState(false);
+    }
 
     if (nameDisplay) nameDisplay.textContent = user.name || user.usn;
     if (roleBadge) {
@@ -464,10 +620,22 @@ function applyAuthLayoutState(user) {
     restrictedTabBtns.forEach(btn => {
       if (btn) btn.classList.toggle("hidden", !isStaff);
     });
+    const adminTicketsPanel = document.getElementById("admin-tickets-panel");
+    if (adminTicketsPanel) adminTicketsPanel.classList.toggle("hidden", !isStaff);
+    startNotificationStream();
   } else {
+    stopNotificationStream();
+    closeMobileSidebar();
     if (loggedInHeader) loggedInHeader.classList.add("hidden");
     if (loggedOutHeader) loggedOutHeader.classList.remove("hidden");
     if (headerAuthedTools) headerAuthedTools.classList.add("hidden");
+    if (headerInner) {
+      headerInner.classList.add("max-w-7xl", "mx-auto");
+    }
+    if (mobileSidebarToggle) {
+      mobileSidebarToggle.classList.add("hidden");
+      mobileSidebarToggle.classList.remove("inline-flex");
+    }
     if (notifDropdown) notifDropdown.classList.add("hidden");
     if (mainNavBar) mainNavBar.classList.add("hidden");
     if (mainContent) mainContent.classList.add("hidden");
@@ -479,6 +647,8 @@ function applyAuthLayoutState(user) {
     restrictedTabBtns.forEach(btn => {
       if (btn) btn.classList.add("hidden");
     });
+    const adminTicketsPanel = document.getElementById("admin-tickets-panel");
+    if (adminTicketsPanel) adminTicketsPanel.classList.add("hidden");
     FACULTY_ONLY_TABS.forEach(t => {
       const section = document.getElementById(`tab-${t}`);
       if (section) section.classList.add("hidden");
@@ -554,7 +724,7 @@ function openAuthModal(portal = "student", mode = "login") {
     mode = portal;
     portal = "student";
   }
-  cancelGoogleVerifyFlow(false);
+  closeForgotPasswordView(false);
   setAuthPortal(portal);
   switchAuthMode(mode);
   hideAuthAlert();
@@ -568,7 +738,7 @@ function openAuthModal(portal = "student", mode = "login") {
 function closeAuthModal() {
   clearTimeout(ssoValidationTimer);
   clearTimeout(identCheckTimer);
-  cancelGoogleVerifyFlow(false);
+  closeForgotPasswordView(false);
   const modal = document.getElementById("auth-modal");
   if (modal) modal.classList.add("hidden");
   hideAuthAlert();
@@ -577,7 +747,6 @@ function closeAuthModal() {
 // Switch between the 3 dedicated user sections: Student | Faculty | Other Participants
 function setAuthPortal(portal) {
   currentAuthPortal = portal;
-  cancelGoogleVerifyFlow(false);
   hideAuthAlert();
 
   const tabStudent = document.getElementById("portal-tab-student");
@@ -667,7 +836,6 @@ function setAuthPortal(portal) {
   }
 
   updateSubmitButtonLabel();
-  renderQuickLoginButtons();
 
   // Re-trigger live domain check if an email is already typed
   if (emailInput && emailInput.value) {
@@ -683,7 +851,6 @@ function switchAuthMode(mode, preserveAlert = false) {
     mode = "login";
   }
   currentAuthMode = mode;
-  cancelGoogleVerifyFlow(false);
   if (!preserveAlert) hideAuthAlert();
 
   const btnLogin = document.getElementById("auth-tab-btn-login");
@@ -882,7 +1049,7 @@ function onAuthIdentBlur(eventOrVal) {
       "auth-close-btn",
       "auth-check-ident-btn"
     ]);
-    if (skipIds.has(related.id) || (related.closest && related.closest("#quick-login-container"))) {
+    if (skipIds.has(related.id)) {
       return;
     }
   }
@@ -961,110 +1128,43 @@ function hideDomainPill() {
 }
 
 // =====================================================================
-// GOOGLE SIGN-IN HYBRID VERIFICATION (OAuth ID Token + Local Verification)
+// GOOGLE OAUTH 2.0 SIGN-IN (External Participants Only)
 // =====================================================================
-let googleAuthConfig = { oauth_enabled: false, client_id: "", mode: "local_verification" };
+let googleAuthConfig = { oauth_enabled: false, client_id: "", redirect_uri: "", mode: "unconfigured" };
 let googleConfigLoaded = false;
-let googleGsiScriptPromise = null;
-let googleVerifyState = {
-  email: "",
-  challengeId: "",
-  signupToken: "",
-  oauthVerified: false,
-  requiresSignupDetails: false
-};
+let googleConfigError = "";
+
+function generateOAuthClientState() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return "st_" + Math.random().toString(36).slice(2) + "_" + Date.now().toString(36);
+}
 
 async function ensureGoogleAuthConfig() {
   if (googleConfigLoaded) return googleAuthConfig;
+  googleConfigError = "";
   try {
-    const res = await fetch("/api/auth/google/config");
-    if (res.ok) {
-      googleAuthConfig = await res.json();
-      googleConfigLoaded = true;
+    const res = await fetch(`/api/auth/google/config?_=${Date.now()}`, {
+      cache: "no-store",
+      headers: { "ngrok-skip-browser-warning": "true", "Accept": "application/json" }
+    });
+    const contentType = (res.headers.get("content-type") || "").toLowerCase();
+    if (!res.ok) {
+      googleConfigError = `Unable to reach Google Sign-In config endpoint (HTTP ${res.status}).`;
+      return googleAuthConfig;
     }
+    if (!contentType.includes("application/json")) {
+      googleConfigError = "Server returned a non-JSON response for Google OAuth config. Refresh the page and try again.";
+      return googleAuthConfig;
+    }
+    googleAuthConfig = await res.json();
+    googleConfigLoaded = true;
   } catch (e) {
-    console.warn("Google OAuth config unavailable; defaulting to local verification.", e);
+    console.warn("Unable to load Google OAuth 2.0 configuration:", e);
+    googleConfigError = "Network error loading Google OAuth configuration. Ensure the backend server is running.";
   }
   return googleAuthConfig;
-}
-
-function loadGoogleGsiScript() {
-  if (window.google && window.google.accounts && window.google.accounts.id) {
-    return Promise.resolve();
-  }
-  if (googleGsiScriptPromise) return googleGsiScriptPromise;
-  googleGsiScriptPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Failed to load Google Identity Services SDK."));
-    document.head.appendChild(script);
-  });
-  return googleGsiScriptPromise;
-}
-
-function updateGooglePortalPolicyHint() {
-  const hint = document.getElementById("goog-portal-policy-hint");
-  if (!hint) return;
-  hint.textContent = "Participant portal: external and personal Google emails are verified via code or password before signing in.";
-}
-
-function resetGoogleToEmailStep() {
-  hideAuthAlert();
-  googleVerifyState = {
-    email: "",
-    challengeId: "",
-    signupToken: "",
-    oauthVerified: false,
-    requiresSignupDetails: false
-  };
-  const stepEmail = document.getElementById("goog-step-email");
-  const stepPwd = document.getElementById("goog-step-password");
-  const stepChal = document.getElementById("goog-step-challenge");
-  const devBanner = document.getElementById("goog-dev-code-banner");
-  if (stepEmail) stepEmail.classList.remove("hidden");
-  if (stepPwd) stepPwd.classList.add("hidden");
-  if (stepChal) stepChal.classList.add("hidden");
-  if (devBanner) devBanner.classList.add("hidden");
-  const pwdInput = document.getElementById("goog-input-password");
-  const otpInput = document.getElementById("goog-input-otp");
-  if (pwdInput) pwdInput.value = "";
-  if (otpInput) otpInput.value = "";
-  const emailInput = document.getElementById("goog-input-email");
-  if (emailInput) emailInput.focus();
-}
-
-function cancelGoogleVerifyFlow(clearAlert = true) {
-  const panel = document.getElementById("google-verify-panel");
-  const standard = document.getElementById("standard-auth-section");
-  if (panel) panel.classList.add("hidden");
-  if (standard) standard.classList.remove("hidden");
-  if (clearAlert) hideAuthAlert();
-  googleVerifyState = {
-    email: "",
-    challengeId: "",
-    signupToken: "",
-    oauthVerified: false,
-    requiresSignupDetails: false
-  };
-  ["goog-input-email", "goog-input-password", "goog-input-otp", "goog-input-name", "goog-input-usn"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = "";
-  });
-  const devBanner = document.getElementById("goog-dev-code-banner");
-  if (devBanner) devBanner.classList.add("hidden");
-}
-
-function finishGoogleSignInSession(data) {
-  localStorage.setItem("token", data.token);
-  broadcastAuthChange("AUTH_LOGIN", data.user);
-  showAuthAlert(data.message || `Verified via Google as ${data.user.role.toUpperCase()}`, "success");
-  setTimeout(async () => {
-    closeAuthModal();
-    await completeAuthenticatedLanding();
-  }, 350);
 }
 
 async function handleGoogleSignIn() {
@@ -1079,353 +1179,26 @@ async function handleGoogleSignIn() {
   if (spinner) spinner.classList.remove("hidden");
 
   try {
+    googleConfigLoaded = false;
     const cfg = await ensureGoogleAuthConfig();
-    const panel = document.getElementById("google-verify-panel");
-    const standard = document.getElementById("standard-auth-section");
-    const oauthSlot = document.getElementById("goog-oauth-slot");
-    const stepEmail = document.getElementById("goog-step-email");
-    const stepPwd = document.getElementById("goog-step-password");
-    const stepChal = document.getElementById("goog-step-challenge");
-    const subtitle = document.getElementById("goog-mode-subtitle");
-
-    if (standard) standard.classList.add("hidden");
-    if (panel) panel.classList.remove("hidden");
-    if (stepPwd) stepPwd.classList.add("hidden");
-    if (stepChal) stepChal.classList.add("hidden");
-    updateGooglePortalPolicyHint();
-
-    if (cfg.oauth_enabled && cfg.client_id) {
-      if (subtitle) subtitle.textContent = "Sign in and verify with Google Identity Services";
-      if (oauthSlot) oauthSlot.classList.remove("hidden");
-      if (stepEmail) stepEmail.classList.add("hidden");
-
-      await loadGoogleGsiScript();
-      const renderSlot = document.getElementById("google-gsi-button-render");
-      if (renderSlot && window.google?.accounts?.id) {
-        renderSlot.innerHTML = "";
-        window.google.accounts.id.initialize({
-          client_id: cfg.client_id,
-          callback: handleGoogleGsiCredential
-        });
-        window.google.accounts.id.renderButton(renderSlot, {
-          theme: "outline",
-          size: "large",
-          width: 340,
-          text: "continue_with"
-        });
-        window.google.accounts.id.prompt();
-      }
-    } else {
-      if (subtitle) subtitle.textContent = "Identity verification required before signing in (Local Mode)";
-      if (oauthSlot) oauthSlot.classList.add("hidden");
-      if (stepEmail) stepEmail.classList.remove("hidden");
-
-      const mainEmail = (document.getElementById("auth-input-email")?.value || "").trim();
-      const googEmailInput = document.getElementById("goog-input-email");
-      if (googEmailInput) {
-        googEmailInput.value = mainEmail.includes("@") ? mainEmail : "";
-        setTimeout(() => googEmailInput.focus(), 50);
-      }
+    if (googleConfigError) {
+      showAuthAlert(googleConfigError);
+      return;
     }
+    if (!cfg.oauth_enabled) {
+      showAuthAlert(
+        "Google OAuth 2.0 is not configured on this server. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in environment variables or .env."
+      );
+      return;
+    }
+    // Generate and store OAuth state for validation on callback
+    const oauthState = generateOAuthClientState();
+    sessionStorage.setItem("google_oauth_state", oauthState);
+    window.location.href = `/api/auth/google/login?role=participant&origin=${encodeURIComponent(window.location.origin)}&state=${encodeURIComponent(oauthState)}`;
   } catch (e) {
-    showAuthAlert("Unable to initialize Google verification: " + e.message);
+    showAuthAlert("Unable to start Google Sign-In: " + e.message);
   } finally {
     if (btn) btn.disabled = false;
-    if (spinner) spinner.classList.add("hidden");
-  }
-}
-
-async function handleGoogleGsiCredential(response) {
-  hideAuthAlert();
-  if (!response || !response.credential) {
-    showAuthAlert("Google sign-in did not return a verification credential.");
-    return;
-  }
-  try {
-    const res = await fetch("/api/auth/google", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        credential: response.credential,
-        role: currentAuthPortal
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      showAuthAlert(data.detail || "Google credential verification failed.");
-      return;
-    }
-
-    if (data.requires_registration) {
-      googleVerifyState.oauthVerified = true;
-      googleVerifyState.email = data.verified_email;
-      googleVerifyState.signupToken = data.signup_token;
-      googleVerifyState.requiresSignupDetails = true;
-
-      document.getElementById("goog-oauth-slot")?.classList.add("hidden");
-      document.getElementById("goog-step-challenge")?.classList.remove("hidden");
-      document.getElementById("goog-otp-section")?.classList.add("hidden");
-      document.getElementById("goog-profile-section")?.classList.remove("hidden");
-      document.getElementById("goog-chal-heading").textContent = "Confirm Google Profile";
-      document.getElementById("goog-chal-email").textContent = data.verified_email;
-
-      const nameEl = document.getElementById("goog-input-name");
-      if (nameEl) {
-        nameEl.value = data.verified_name || "";
-        nameEl.required = true;
-      }
-      const yearRow = document.getElementById("goog-year-row");
-      if (yearRow) {
-        yearRow.classList.toggle("hidden", currentAuthPortal !== "student");
-      }
-      showAuthAlert(data.message || "Google email verified. Complete registration to sign in.", "info");
-      return;
-    }
-
-    finishGoogleSignInSession(data);
-  } catch (e) {
-    showAuthAlert("Google OAuth verification error: " + e);
-  }
-}
-
-async function inspectGoogleEmail(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  hideAuthAlert();
-
-  const email = (document.getElementById("goog-input-email")?.value || "").trim().toLowerCase();
-  if (!email || !email.includes("@")) {
-    showAuthAlert("Please enter a valid Google email address.");
-    return;
-  }
-
-  const submitBtn = document.getElementById("goog-inspect-btn");
-  const spinner = document.getElementById("goog-inspect-spinner");
-  if (submitBtn) submitBtn.disabled = true;
-  if (spinner) spinner.classList.remove("hidden");
-
-  try {
-    const res = await fetch("/api/auth/google/inspect", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, role: currentAuthPortal })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.allowed) {
-      showAuthAlert(data.message || data.detail || "Unable to verify this email for the selected portal.");
-      return;
-    }
-
-    googleVerifyState.email = email;
-    googleVerifyState.oauthVerified = false;
-    googleVerifyState.requiresSignupDetails = Boolean(data.requires_signup_details);
-
-    if (data.verification_method === "password") {
-      document.getElementById("goog-step-email")?.classList.add("hidden");
-      document.getElementById("goog-step-password")?.classList.remove("hidden");
-      document.getElementById("goog-pwd-user-name").textContent = data.name || "Registered User";
-      document.getElementById("goog-pwd-user-email").textContent = email;
-      const pwdInput = document.getElementById("goog-input-password");
-      if (pwdInput) {
-        pwdInput.value = "";
-        setTimeout(() => pwdInput.focus(), 40);
-      }
-      showAuthAlert(data.message, "info");
-    } else {
-      await requestAndShowGoogleChallenge(email, Boolean(data.requires_signup_details), data.name || "");
-    }
-  } catch (err) {
-    showAuthAlert("Verification check error: " + err);
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-    if (spinner) spinner.classList.add("hidden");
-  }
-}
-
-async function completeGoogleVerifyPassword(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  hideAuthAlert();
-
-  const pwdInput = document.getElementById("goog-input-password");
-  const password = (pwdInput?.value || "").trim();
-  if (!password) {
-    showAuthAlert("Please enter your account password to verify ownership.");
-    return;
-  }
-
-  const submitBtn = document.getElementById("goog-pwd-submit-btn");
-  const spinner = document.getElementById("goog-pwd-spinner");
-  if (submitBtn) submitBtn.disabled = true;
-  if (spinner) spinner.classList.remove("hidden");
-
-  try {
-    const res = await fetch("/api/auth/google", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: googleVerifyState.email,
-        password,
-        role: currentAuthPortal
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      showAuthAlert(data.detail || "Password verification failed.");
-      if (pwdInput) pwdInput.focus();
-      return;
-    }
-    finishGoogleSignInSession(data);
-  } catch (err) {
-    showAuthAlert("Verification error: " + err);
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-    if (spinner) spinner.classList.add("hidden");
-  }
-}
-
-async function requestAndShowGoogleChallenge(email, requiresSignupDetails, existingName = "") {
-  const res = await fetch("/api/auth/google/challenge", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, role: currentAuthPortal })
-  });
-  const cdata = await res.json();
-  if (!res.ok) {
-    showAuthAlert(cdata.detail || "Failed to generate verification challenge.");
-    return;
-  }
-
-  googleVerifyState.challengeId = cdata.challenge_id;
-  googleVerifyState.requiresSignupDetails = requiresSignupDetails;
-
-  document.getElementById("goog-step-email")?.classList.add("hidden");
-  document.getElementById("goog-step-password")?.classList.add("hidden");
-  document.getElementById("goog-step-challenge")?.classList.remove("hidden");
-  document.getElementById("goog-otp-section")?.classList.remove("hidden");
-
-  document.getElementById("goog-chal-heading").textContent = requiresSignupDetails
-    ? "Verify Email & Complete Profile"
-    : "Enter Email Verification Code";
-  document.getElementById("goog-chal-email").textContent = email;
-
-  const devBanner = document.getElementById("goog-dev-code-banner");
-  const devCodeVal = document.getElementById("goog-dev-code-value");
-  if (devBanner && devCodeVal) {
-    if (cdata.dev_code) {
-      devCodeVal.textContent = cdata.dev_code;
-      devBanner.classList.remove("hidden");
-    } else {
-      devBanner.classList.add("hidden");
-    }
-  }
-
-  const profileSec = document.getElementById("goog-profile-section");
-  const nameInput = document.getElementById("goog-input-name");
-  const yearRow = document.getElementById("goog-year-row");
-  const deptSelect = document.getElementById("goog-input-dept");
-  const usnLabel = document.getElementById("goog-label-usn");
-
-  if (profileSec) {
-    profileSec.classList.toggle("hidden", !requiresSignupDetails);
-  }
-  if (nameInput) {
-    nameInput.required = requiresSignupDetails;
-    if (existingName) nameInput.value = existingName;
-  }
-  if (yearRow) {
-    yearRow.classList.toggle("hidden", currentAuthPortal !== "student");
-  }
-  if (deptSelect && currentAuthPortal === "participant") {
-    deptSelect.value = "External";
-  }
-  if (usnLabel) {
-    usnLabel.textContent = currentAuthPortal === "participant" ? "Visitor Pass ID (Optional)" : "College USN (Optional)";
-  }
-
-  const otpInput = document.getElementById("goog-input-otp");
-  if (otpInput) {
-    otpInput.value = "";
-    setTimeout(() => otpInput.focus(), 40);
-  }
-  showAuthAlert(cdata.message, "info");
-}
-
-async function resendGoogleChallenge() {
-  hideAuthAlert();
-  if (!googleVerifyState.email) return;
-  try {
-    await requestAndShowGoogleChallenge(
-      googleVerifyState.email,
-      googleVerifyState.requiresSignupDetails,
-      document.getElementById("goog-input-name")?.value || ""
-    );
-  } catch (err) {
-    showAuthAlert("Failed to resend verification code: " + err);
-  }
-}
-
-async function submitGoogleVerifiedChallenge(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  hideAuthAlert();
-
-  const submitBtn = document.getElementById("goog-chal-submit-btn");
-  const spinner = document.getElementById("goog-chal-spinner");
-  const nameVal = (document.getElementById("goog-input-name")?.value || "").trim();
-  const usnVal = (document.getElementById("goog-input-usn")?.value || "").trim().toUpperCase();
-  const deptVal = document.getElementById("goog-input-dept")?.value || "General";
-  const yearVal = parseInt(document.getElementById("goog-input-year")?.value, 10) || 1;
-  const otpVal = (document.getElementById("goog-input-otp")?.value || "").trim();
-
-  if (!googleVerifyState.oauthVerified && otpVal.length < 6) {
-    showAuthAlert("Enter the 6-digit verification code to verify your email.");
-    return;
-  }
-  if (googleVerifyState.requiresSignupDetails && !nameVal) {
-    showAuthAlert("Please enter your Full Legal Name to complete Google registration.");
-    return;
-  }
-
-  if (submitBtn) submitBtn.disabled = true;
-  if (spinner) spinner.classList.remove("hidden");
-
-  try {
-    const payload = googleVerifyState.oauthVerified
-      ? {
-          signup_token: googleVerifyState.signupToken,
-          email: googleVerifyState.email,
-          role: currentAuthPortal,
-          confirm_registration: true,
-          name: nameVal,
-          usn: usnVal || null,
-          department: currentAuthPortal === "participant" ? "External Guest" : deptVal,
-          year: currentAuthPortal === "student" ? yearVal : 0
-        }
-      : {
-          email: googleVerifyState.email,
-          role: currentAuthPortal,
-          challenge_id: googleVerifyState.challengeId,
-          verification_code: otpVal,
-          confirm_registration: true,
-          name: nameVal,
-          usn: usnVal || null,
-          department: currentAuthPortal === "participant" ? "External Guest" : deptVal,
-          year: currentAuthPortal === "student" ? yearVal : 0
-        };
-
-    const res = await fetch("/api/auth/google", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      showAuthAlert(data.detail || "Google verification failed.");
-      return;
-    }
-    finishGoogleSignInSession(data);
-  } catch (err) {
-    showAuthAlert("Google verification error: " + err);
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
     if (spinner) spinner.classList.add("hidden");
   }
 }
@@ -1462,7 +1235,13 @@ async function handleAuthSubmit(e) {
           role: currentAuthPortal
         })
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { detail: `Server error (${res.status}). Please try again.` };
+      }
       if (!res.ok) {
         // Auto-detect new user attempting login: smoothly transition to account creation
         const userNotFound = res.status === 401 && (
@@ -1480,6 +1259,9 @@ async function handleAuthSubmit(e) {
       }
 
       localStorage.setItem("token", data.token);
+      // Generate and store CSRF token for state-changing operations
+      const csrfToken = crypto.randomUUID();
+      localStorage.setItem("csrf_token", csrfToken);
       broadcastAuthChange("AUTH_LOGIN", data.user);
       showAuthAlert(data.message, "success");
 
@@ -1522,7 +1304,13 @@ async function handleAuthSubmit(e) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { detail: `Server error (${res.status}). Please try again.` };
+      }
       if (!res.ok) {
         // Auto-detect existing user attempting duplicate signup: transition to login
         if (res.status === 400 && (data.detail && data.detail.toLowerCase().includes("already exists"))) {
@@ -1537,6 +1325,9 @@ async function handleAuthSubmit(e) {
       }
 
       localStorage.setItem("token", data.token);
+      // Generate and store CSRF token for state-changing operations
+      const csrfToken = crypto.randomUUID();
+      localStorage.setItem("csrf_token", csrfToken);
       broadcastAuthChange("AUTH_LOGIN", data.user);
       showAuthAlert(data.message, "success");
 
@@ -1594,52 +1385,160 @@ function hideAuthAlert() {
   if (alertEl) alertEl.classList.add("hidden");
 }
 
-// Quick Login Demo Credentials per Section
-function renderQuickLoginButtons() {
-  const container = document.getElementById("quick-login-container");
-  if (!container) return;
+// =====================================================================
+// FORGOT PASSWORD FLOW
+// =====================================================================
+let forgotPasswordState = { resetId: "", identifier: "" };
 
-  if (currentAuthPortal === "faculty") {
-    container.innerHTML = `
-      <button type="button" onclick="setDemoCredentials('coordinator@klsvdit.edu.in', 'faculty123')" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.12)] transition-colors flex items-center justify-center gap-1.5">
-        ${uiIcon("chalkboard", "w-3.5 h-3.5 text-[#484D58]")}
-        <span>Faculty Demo</span>
-      </button>
-      <button type="button" onclick="setDemoCredentials('ADMIN01', 'admin123')" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.12)] transition-colors flex items-center justify-center gap-1.5">
-        ${uiIcon("shield", "w-3.5 h-3.5 text-[#484D58]")}
-        <span>Admin Demo</span>
-      </button>
-    `;
-  } else if (currentAuthPortal === "participant") {
-    container.innerHTML = `
-      <button type="button" onclick="setDemoCredentials('participant@gmail.com', 'part123')" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.12)] transition-colors flex items-center justify-center gap-1.5 col-span-2">
-        ${uiIcon("users", "w-3.5 h-3.5 text-[#484D58]")}
-        <span>Guest Participant Demo (participant@gmail.com)</span>
-      </button>
-    `;
-  } else {
-    container.innerHTML = `
-      <button type="button" onclick="setDemoCredentials('2VD24CI012', 'pass123')" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.12)] transition-colors flex items-center justify-center gap-1.5">
-        ${uiIcon("graduationCap", "w-3.5 h-3.5 text-[#484D58]")}
-        <span>Student USN Demo</span>
-      </button>
-      <button type="button" onclick="setDemoCredentials('student@klsvdit.edu.in', 'pass123')" class="h-8 px-3 bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D] text-xs font-medium rounded-[8px] border border-[rgba(22,24,29,0.12)] transition-colors flex items-center justify-center gap-1.5">
-        ${uiIcon("mail", "w-3.5 h-3.5 text-[#484D58]")}
-        <span>Campus Email Demo</span>
-      </button>
-    `;
+function openForgotPasswordView() {
+  hideAuthAlert();
+  const standard = document.getElementById("standard-auth-section");
+  const panel = document.getElementById("forgot-password-panel");
+  if (standard) standard.classList.add("hidden");
+  if (panel) panel.classList.remove("hidden");
+  resetForgotPasswordStep();
+  const mainEmail = (document.getElementById("auth-input-email")?.value || "").trim();
+  const fpIdent = document.getElementById("fp-input-ident");
+  if (fpIdent) {
+    fpIdent.value = mainEmail;
+    setTimeout(() => fpIdent.focus(), 40);
   }
 }
 
-function setDemoCredentials(identifier, password) {
-  clearTimeout(ssoValidationTimer);
-  clearTimeout(identCheckTimer);
-  switchAuthMode("login");
-  const emailInput = document.getElementById("auth-input-email");
-  const pwdInput = document.getElementById("auth-input-password");
-  if (emailInput) emailInput.value = identifier;
-  if (pwdInput) pwdInput.value = password;
-  handleAuthSubmit(new Event("submit"));
+function closeForgotPasswordView(clearAlert = true) {
+  const standard = document.getElementById("standard-auth-section");
+  const panel = document.getElementById("forgot-password-panel");
+  if (panel) panel.classList.add("hidden");
+  if (standard) standard.classList.remove("hidden");
+  if (clearAlert) hideAuthAlert();
+  resetForgotPasswordStep();
+}
+
+function resetForgotPasswordStep() {
+  forgotPasswordState = { resetId: "", identifier: "" };
+  document.getElementById("fp-step-request")?.classList.remove("hidden");
+  document.getElementById("fp-step-confirm")?.classList.add("hidden");
+  document.getElementById("fp-dev-code-banner")?.classList.add("hidden");
+  ["fp-input-code", "fp-input-new-password", "fp-input-confirm-password"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+}
+
+async function requestPasswordReset(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  hideAuthAlert();
+  const ident = (document.getElementById("fp-input-ident")?.value || "").trim();
+  if (!ident) {
+    showAuthAlert("Please enter your registered email address or USN.");
+    return;
+  }
+
+  const btn = document.getElementById("fp-request-btn");
+  const spinner = document.getElementById("fp-request-spinner");
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.classList.remove("hidden");
+
+  try {
+    const res = await fetch("/api/auth/forgot-password/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: ident, role: currentAuthPortal })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showAuthAlert(data.detail || "Unable to start password reset.");
+      return;
+    }
+
+    forgotPasswordState.resetId = data.reset_id;
+    forgotPasswordState.identifier = ident;
+
+    document.getElementById("fp-step-request")?.classList.add("hidden");
+    document.getElementById("fp-step-confirm")?.classList.remove("hidden");
+    const targetEmailEl = document.getElementById("fp-target-email");
+    if (targetEmailEl) targetEmailEl.textContent = data.masked_email || ident;
+
+    const devBanner = document.getElementById("fp-dev-code-banner");
+    const devVal = document.getElementById("fp-dev-code-value");
+    if (devBanner && devVal) {
+      if (data.dev_code) {
+        devVal.textContent = data.dev_code;
+        devBanner.classList.remove("hidden");
+      } else {
+        devBanner.classList.add("hidden");
+      }
+    }
+
+    showAuthAlert(data.message || "Reset code sent.", "info");
+    setTimeout(() => document.getElementById("fp-input-code")?.focus(), 40);
+  } catch (err) {
+    showAuthAlert("Password reset request failed: " + err);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.classList.add("hidden");
+  }
+}
+
+async function submitPasswordReset(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  hideAuthAlert();
+
+  const code = (document.getElementById("fp-input-code")?.value || "").trim();
+  const newPassword = (document.getElementById("fp-input-new-password")?.value || "").trim();
+  const confirmPassword = (document.getElementById("fp-input-confirm-password")?.value || "").trim();
+
+  if (code.length < 6) {
+    showAuthAlert("Please enter the 6-digit reset code.");
+    return;
+  }
+  if (newPassword.length < 6) {
+    showAuthAlert("New password must be at least 6 characters long.");
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    showAuthAlert("Passwords do not match. Please re-enter.");
+    return;
+  }
+
+  const btn = document.getElementById("fp-confirm-btn");
+  const spinner = document.getElementById("fp-confirm-spinner");
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.classList.remove("hidden");
+
+  try {
+    const res = await fetch("/api/auth/forgot-password/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        reset_id: forgotPasswordState.resetId,
+        code,
+        new_password: newPassword
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showAuthAlert(data.detail || "Unable to reset password.");
+      return;
+    }
+
+    const savedIdent = forgotPasswordState.identifier;
+    closeForgotPasswordView(false);
+    switchAuthMode("login", true);
+    const emailInput = document.getElementById("auth-input-email");
+    const pwdInput = document.getElementById("auth-input-password");
+    if (emailInput && savedIdent) emailInput.value = savedIdent;
+    if (pwdInput) {
+      pwdInput.value = "";
+      setTimeout(() => pwdInput.focus(), 40);
+    }
+    showAuthAlert(data.message || "Password updated. Sign in with your new password.", "success");
+  } catch (err) {
+    showAuthAlert("Password reset error: " + err);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.classList.add("hidden");
+  }
 }
 
 // Fully Functional Logout Feature with Complete Session Destruction
@@ -1759,23 +1658,35 @@ function switchTab(tabId, preserveBanner = false) {
     dismissUnauthorizedBanner();
   }
 
-  const tabs = ["dashboard", "explore", "tickets", "admin", "registrations", "analytics"];
+  const tabs = ["dashboard", "explore", "tickets", "admin", "registrations", "analytics", "broadcasts"];
   tabs.forEach(t => {
     const section = document.getElementById(`tab-${t}`);
     const btn = document.getElementById(`tab-btn-${t}`);
     if (section && btn) {
       if (t === tabId) {
-        section.classList.remove("hidden");
+        section.classList.remove("hidden", "tab-panel-enter");
+        void section.offsetWidth;
+        section.classList.add("tab-panel-enter");
         btn.classList.add("active");
+        btn.setAttribute("aria-current", "page");
       } else {
         section.classList.add("hidden");
+        section.classList.remove("tab-panel-enter");
         btn.classList.remove("active");
+        btn.removeAttribute("aria-current");
       }
     }
   });
 
+  if (window.innerWidth < 1024) {
+    closeMobileSidebar();
+  }
+
   if (tabId === "dashboard") loadBentoDashboard();
-  if (tabId === "tickets") loadMyTickets();
+  if (tabId === "tickets") {
+    loadMyTickets();
+    if (isFacultyRole()) initAndLoadAdminPayments();
+  }
   if (tabId === "admin") {
     loadAttendanceLog();
     renderAdminEventsTable();
@@ -1788,6 +1699,7 @@ function switchTab(tabId, preserveBanner = false) {
     stopRosterRealtimeWatcher();
   }
   if (tabId === "analytics") loadAnalytics();
+  if (tabId === "broadcasts") initAndLoadBroadcastsTab();
 }
 
 async function loadBentoDashboard() {
@@ -1881,6 +1793,9 @@ function parseEventDateTimeWindow(evt) {
 }
 
 function getRealtimeEventStatus(evt, nowMs = Date.now()) {
+  if (evt && String(evt.status || "").trim().toLowerCase() === "cancelled") {
+    return "Cancelled";
+  }
   const win = parseEventDateTimeWindow(evt);
   if (!win) {
     return (evt && evt.status ? String(evt.status).trim() : "Upcoming") || "Upcoming";
@@ -2156,6 +2071,8 @@ async function registerForEvent(eventId) {
   }
 }
 
+let activeTicketPassData = null;
+
 async function viewMyTicket(regId) {
   try {
     const res = await fetch(`/api/tickets/${regId}`, { headers: getAuthHeaders() });
@@ -2165,6 +2082,7 @@ async function viewMyTicket(regId) {
       return;
     }
 
+    activeTicketPassData = data;
     document.getElementById("ticket-modal-title").textContent = data.event_title;
     document.getElementById("ticket-modal-date").textContent = `${data.event_date} • ${data.event_time}`;
     document.getElementById("ticket-modal-student").textContent = data.student_name;
@@ -2183,9 +2101,340 @@ function closeTicketModal() {
   document.getElementById("ticket-modal").classList.add("hidden");
 }
 
+function downloadActiveTicketPass() {
+  if (!activeTicketPassData || !activeTicketPassData.reg_id) {
+    showToast("Download Unavailable", "Please open a ticket pass first.", "error");
+    return;
+  }
+  renderAndDownloadTicketPng(activeTicketPassData);
+}
+
+async function downloadTicketById(regId) {
+  try {
+    const res = await fetch(`/api/tickets/${regId}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("Download Unavailable", data.detail || "Unable to fetch ticket pass.", "error");
+      return;
+    }
+    renderAndDownloadTicketPng(data);
+  } catch (err) {
+    showToast("Download Error", String(err), "error");
+  }
+}
+
+function renderAndDownloadTicketPng(data) {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 760;
+    canvas.height = 460;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Warm Limestone Folio background card
+    ctx.fillStyle = "#FCFBF7";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#EAE4D7";
+    ctx.fillRect(0, 0, canvas.width, 96);
+    ctx.strokeStyle = "#16181D";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+    ctx.fillStyle = "#16181D";
+    ctx.font = "600 14px sans-serif";
+    ctx.fillText("KLS VDIT CAMPUS EVENTS · VERIFIED ENTRANCE PASS", 32, 36);
+    ctx.font = "700 22px sans-serif";
+    ctx.fillText(String(data.event_title || "Campus Event").slice(0, 48), 32, 70);
+
+    ctx.fillStyle = "#1D4ED8";
+    ctx.font = "600 14px monospace";
+    ctx.fillText(`TICKET ID: ${data.reg_id || ""}`, 32, 136);
+
+    ctx.fillStyle = "#16181D";
+    ctx.font = "600 18px sans-serif";
+    ctx.fillText(String(data.student_name || data.usn || "Attendee"), 32, 174);
+
+    ctx.fillStyle = "#484D58";
+    ctx.font = "400 14px monospace";
+    ctx.fillText(`USN / ID: ${data.usn || "-"}`, 32, 202);
+    ctx.fillText(`DATE: ${data.event_date || "-"} · ${data.event_time || "-"}`, 32, 232);
+    ctx.fillText(`VENUE: ${data.event_venue || "-"}`, 32, 260);
+    const paidNum = Number(data.amount_paid || 0);
+    const payStatus = data.payment_status || (paidNum > 0 ? "Captured" : "Free");
+    ctx.fillText(`PAYMENT: ${paidNum > 0 ? `INR ${paidNum.toFixed(2)}` : "Free Pass"} (${payStatus})`, 32, 288);
+    if (data.razorpay_payment_id) {
+      ctx.fillText(`RAZORPAY TXN: ${data.razorpay_payment_id}`, 32, 316);
+    }
+
+    ctx.fillStyle = "#5D626E";
+    ctx.font = "400 11px monospace";
+    ctx.fillText(String(data.qr_token || "").slice(0, 62), 32, 416);
+
+    const finalizePng = () => {
+      const link = document.createElement("a");
+      link.download = `KLS_VDIT_Ticket_${data.reg_id || "PASS"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("Ticket Downloaded", `Saved KLS_VDIT_Ticket_${data.reg_id || "PASS"}.png`, "success");
+    };
+
+    if (data.qr_data_uri) {
+      const qrImg = new Image();
+      qrImg.onload = () => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(500, 128, 220, 220);
+        ctx.strokeStyle = "rgba(22,24,29,0.2)";
+        ctx.strokeRect(500, 128, 220, 220);
+        ctx.drawImage(qrImg, 510, 138, 200, 200);
+        finalizePng();
+      };
+      qrImg.onerror = finalizePng;
+      qrImg.src = data.qr_data_uri;
+    } else {
+      finalizePng();
+    }
+  } catch (err) {
+    showToast("Download Error", String(err), "error");
+  }
+}
+
 // =====================================================================
-// TAB 2: MY TICKETS
+// TAB 2: MY TICKETS & ADMIN PAYMENT LEDGER
 // =====================================================================
+let adminPaymentsCache = [];
+let adminPaymentSearchTimer = null;
+let pendingRefundOrder = null;
+
+function debouncedLoadAdminPayments() {
+  if (adminPaymentSearchTimer) clearTimeout(adminPaymentSearchTimer);
+  adminPaymentSearchTimer = setTimeout(() => loadAdminPayments(), 220);
+}
+
+async function initAndLoadAdminPayments() {
+  if (!isFacultyRole()) return;
+  const select = document.getElementById("admin-pay-event-filter");
+  if (select) {
+    const prev = select.value || "all";
+    let evList = currentEvents && currentEvents.length ? currentEvents : [];
+    if (!evList.length) {
+      try {
+        const res = await fetch("/api/events", { headers: getAuthHeaders() });
+        if (res.ok) evList = await res.json();
+      } catch (e) {}
+    }
+    const opts = [`<option value="all">All Events</option>`].concat(
+      evList.map(ev => `<option value="${escapeHtml(ev.event_id)}">${escapeHtml(ev.title)} (${escapeHtml(ev.event_id)})</option>`)
+    );
+    select.innerHTML = opts.join("");
+    if (Array.from(select.options).some(o => o.value === prev)) select.value = prev;
+  }
+
+  try {
+    const cfgRes = await fetch("/api/payments/razorpay/config", { headers: getAuthHeaders() });
+    if (cfgRes.ok) {
+      const cfg = await cfgRes.json();
+      const modeBadge = document.getElementById("admin-pay-mode-badge");
+      if (modeBadge) {
+        modeBadge.textContent = cfg.configured
+          ? `Razorpay ${String(cfg.mode || "test").toUpperCase()} MODE`
+          : `Razorpay Not Configured (${String(cfg.mode || "test").toUpperCase()})`;
+        modeBadge.className = cfg.mode === "live" && cfg.live_enabled
+          ? "inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#F0FDF4] text-[#15803D] border border-[#15803D]/30"
+          : "inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30";
+      }
+    }
+  } catch (e) {}
+
+  await loadAdminPayments();
+}
+
+async function loadAdminPayments() {
+  if (!isFacultyRole()) return;
+  const tbody = document.getElementById("admin-pay-table-body");
+  if (!tbody) return;
+
+  const eventId = document.getElementById("admin-pay-event-filter")?.value || "all";
+  const statusVal = document.getElementById("admin-pay-status-filter")?.value || "all";
+  const dateFrom = document.getElementById("admin-pay-date-from")?.value || "";
+  const dateTo = document.getElementById("admin-pay-date-to")?.value || "";
+  const searchVal = (document.getElementById("admin-pay-search")?.value || "").trim();
+
+  const params = new URLSearchParams();
+  if (eventId && eventId !== "all") params.set("event_id", eventId);
+  if (statusVal && statusVal !== "all") params.set("status", statusVal);
+  if (dateFrom) params.set("date_from", dateFrom);
+  if (dateTo) params.set("date_to", dateTo);
+  if (searchVal) params.set("search", searchVal);
+
+  try {
+    const res = await fetch(`/api/admin/payments?${params.toString()}`, { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const s = data.summary || {};
+    adminPaymentsCache = data.transactions || [];
+
+    const setEl = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+    setEl("admin-pay-kpi-sold", s.total_tickets_sold ?? 0);
+    setEl("admin-pay-kpi-captured", s.successful_payments ?? 0);
+    setEl("admin-pay-kpi-pending", s.pending_payments ?? 0);
+    setEl("admin-pay-kpi-failed", s.failed_payments ?? 0);
+    setEl("admin-pay-kpi-refunded", s.refunded_payments ?? 0);
+    setEl("admin-pay-collected-badge", `Collected: ₹${Number(s.total_collected_amount || 0).toFixed(2)}`);
+
+    if (!adminPaymentsCache.length) {
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-[#5D626E]">No Razorpay payment transactions match the selected filters.</td></tr>`;
+      return;
+    }
+
+    const canRefund = String(currentUser?.role || "").toLowerCase() === "admin";
+    tbody.innerHTML = adminPaymentsCache.map(tx => {
+      const statusStr = tx.payment_status || "Pending";
+      const badgeCls =
+        statusStr === "Captured" ? "bg-[#F0FDF4] text-[#15803D] border border-[#15803D]/30" :
+        statusStr === "Refunded" ? "bg-[#EFF6FF] text-[#1D4ED8] border border-[#1D4ED8]/30" :
+        statusStr === "Failed" ? "bg-[#FFF4EE] text-[#9A3412] border border-[#C2410C]/30" :
+        "bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30";
+
+      const txnId = tx.razorpay_payment_id || tx.razorpay_order_id || tx.internal_order_id;
+      const qty = Number(tx.quantity || 1);
+      const unitFee = Number(tx.unit_price || 0).toFixed(2);
+      const totalAmt = Number(tx.payment_amount || 0).toFixed(2);
+      const methodTxt = (tx.payment_method || "checkout").toUpperCase();
+      const oidEsc = escapeHtml(tx.internal_order_id);
+
+      let actionHtml = `<span class="text-xs text-[#5D626E]">—</span>`;
+      if (statusStr === "Captured") {
+        const buttons = [];
+        if (Number(tx.fulfilled || 0) !== 1) {
+          buttons.push(`<button type="button" onclick="adminReconcileOrder('${oidEsc}')" class="h-7 px-2.5 bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FCFBF7] text-xs font-medium rounded-[6px] transition-colors">Issue Ticket</button>`);
+        }
+        if (canRefund && tx.refund_status !== "Processed") {
+          buttons.push(`<button type="button" onclick="openRefundModal('${oidEsc}')" class="h-7 px-2.5 bg-[#FFF4EE] hover:bg-[#C2410C]/20 text-[#9A3412] border border-[#C2410C]/30 text-xs font-medium rounded-[6px] transition-colors">Refund</button>`);
+        }
+        actionHtml = buttons.length ? `<div class="inline-flex items-center gap-1.5">${buttons.join("")}</div>` : actionHtml;
+      } else if (statusStr === "Pending" || statusStr === "Authorized") {
+        actionHtml = `<button type="button" onclick="adminSyncOrderStatus('${oidEsc}')" class="h-7 px-2.5 bg-[#EAE4D7] hover:bg-[#E2DACB] text-[#16181D] border border-[rgba(22,24,29,0.14)] text-xs font-medium rounded-[6px] transition-colors">Recheck</button>`;
+      }
+
+      return `
+        <tr class="hover:bg-[#EAE4D7]/35 transition-colors">
+          <td class="py-2.5 px-3">
+            <div class="font-medium text-[#16181D]">${escapeHtml(tx.user_name || tx.usn)}</div>
+            <div class="text-xs text-[#5D626E] mono-font">${escapeHtml(tx.usn)} · ${escapeHtml(tx.user_email || "")}</div>
+          </td>
+          <td class="py-2.5 px-3 text-[#16181D]">${escapeHtml(tx.event_title || tx.event_id)}</td>
+          <td class="py-2.5 px-3 mono-font tabular-nums text-[#484D58]">₹${unitFee} × ${qty}</td>
+          <td class="py-2.5 px-3 mono-font tabular-nums font-medium text-[#16181D]">₹${totalAmt} ${escapeHtml(tx.currency || "INR")}</td>
+          <td class="py-2.5 px-3 mono-font text-xs text-[#484D58]">
+            <div>${escapeHtml(txnId)}</div>
+            <div class="text-[#5D626E]">${escapeHtml(tx.internal_order_id)}</div>
+            ${tx.refund_id ? `<div class="text-[#1D4ED8]">Refund: ${escapeHtml(tx.refund_id)}</div>` : ""}
+          </td>
+          <td class="py-2.5 px-3 mono-font text-[#484D58]">${escapeHtml(methodTxt)}</td>
+          <td class="py-2.5 px-3">
+            <span class="inline-flex px-2 py-0.5 rounded-[5px] text-xs font-medium ${badgeCls}">${escapeHtml(statusStr)}</span>
+          </td>
+          <td class="py-2.5 px-3 mono-font text-[#484D58]">${escapeHtml(tx.transaction_date || tx.created_at || "")}</td>
+          <td class="py-2.5 px-3 text-right">${actionHtml}</td>
+        </tr>
+      `;
+    }).join("");
+  } catch (err) {
+    console.error("Failed loading admin payments:", err);
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-[#9A3412]">Unable to load payment transactions.</td></tr>`;
+  }
+}
+
+async function adminSyncOrderStatus(internalOrderId) {
+  try {
+    const res = await fetch(`/api/payments/razorpay/order/${encodeURIComponent(internalOrderId)}/status`, {
+      headers: getAuthHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("Status Check Failed", data.detail || "Unable to sync payment status.", "error");
+      return;
+    }
+    showToast("Status Updated", data.message || `Order status: ${data.payment_status}`, data.payment_status === "Captured" ? "success" : "info");
+    await loadAdminPayments();
+    await loadEvents();
+    await loadBentoDashboard();
+  } catch (err) {
+    showToast("Status Error", String(err), "error");
+  }
+}
+
+async function adminReconcileOrder(internalOrderId) {
+  try {
+    const res = await fetch(`/api/admin/payments/${encodeURIComponent(internalOrderId)}/reconcile`, {
+      method: "POST",
+      headers: getAuthHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("Reconcile Failed", data.detail || "Unable to reconcile order.", "error");
+      return;
+    }
+    showToast("Ticket Issued", data.message || "Captured order reconciled successfully.", "success");
+    await loadAdminPayments();
+    await loadEvents();
+  } catch (err) {
+    showToast("Reconcile Error", String(err), "error");
+  }
+}
+
+function openRefundModal(internalOrderId) {
+  const tx = (adminPaymentsCache || []).find(t => t.internal_order_id === internalOrderId);
+  if (!tx) return;
+  pendingRefundOrder = tx;
+  const summaryEl = document.getElementById("refund-modal-summary");
+  if (summaryEl) {
+    summaryEl.textContent = `Refund ₹${Number(tx.payment_amount || 0).toFixed(2)} ${tx.currency || "INR"} to ${tx.user_name || tx.usn} (${tx.razorpay_payment_id || tx.internal_order_id}) via the Razorpay Refunds API? This revokes the associated ticket pass(es).`;
+  }
+  const reasonEl = document.getElementById("refund-reason-input");
+  if (reasonEl) reasonEl.value = "Requested by administrator";
+  document.getElementById("refund-confirm-modal")?.classList.remove("hidden");
+}
+
+function closeRefundModal() {
+  document.getElementById("refund-confirm-modal")?.classList.add("hidden");
+  pendingRefundOrder = null;
+}
+
+async function submitRazorpayRefund() {
+  if (!pendingRefundOrder) return;
+  const btn = document.getElementById("refund-confirm-submit-btn");
+  const reason = (document.getElementById("refund-reason-input")?.value || "").trim();
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`/api/admin/payments/${encodeURIComponent(pendingRefundOrder.internal_order_id)}/refund`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ reason: reason || "Admin initiated refund" })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("Refund Failed", data.detail || "Unable to issue refund.", "error");
+      return;
+    }
+    closeRefundModal();
+    showToast("Refund Processed", `Refund ${data.refund_id} processed for ₹${Number(data.refund_amount || 0).toFixed(2)}.`, "success");
+    await loadAdminPayments();
+    await loadEvents();
+    await loadBentoDashboard();
+    await loadMyTickets();
+  } catch (err) {
+    showToast("Refund Error", String(err), "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function loadMyTickets() {
   const container = document.getElementById("tickets-list");
   if (!currentUser || currentUser.usn === "GUEST") {
@@ -2241,6 +2490,9 @@ async function loadMyTickets() {
         </div>
 
         <div class="flex space-x-2 pt-3 border-t border-[rgba(22,24,29,0.08)]">
+          <button type="button" onclick="downloadTicketById('${escapeHtml(r.reg_id)}')" class="h-9 px-3 bg-[#15803D] hover:bg-[#166534] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center justify-center gap-1.5">
+            <span>Download</span>
+          </button>
           <button type="button" onclick="viewMyTicket('${escapeHtml(r.reg_id)}')" class="flex-1 h-9 bg-[#16181D] hover:bg-[#262932] text-[#FCFBF7] text-xs font-medium rounded-[8px] transition-colors inline-flex items-center justify-center gap-1.5">
             ${uiIcon("expand", "w-3.5 h-3.5")}
             <span>Fullscreen Pass</span>
@@ -2268,6 +2520,15 @@ async function loadMyTickets() {
 // TAB 3: ADMIN & QR SCANNER
 // =====================================================================
 function startCameraScanner() {
+  // Show consent dialog before requesting camera access
+  if (!confirm("This will access your camera to scan QR codes for attendance check-in.\n\n" +
+               "• Camera is used ONLY for QR scanning\n" +
+               "• Video stream is processed locally in the browser\n" +
+               "• No images or video are stored or transmitted\n\n" +
+               "Click OK to grant camera access.")) {
+    return;
+  }
+
   document.getElementById("start-cam-btn").classList.add("hidden");
   document.getElementById("stop-cam-btn").classList.remove("hidden");
   document.getElementById("scanner-placeholder").classList.add("hidden");
@@ -2571,10 +2832,16 @@ function onFeedbackTyping(text) {
     try {
       const res = await fetch("/api/ai/analyze-feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ text })
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { detail: `Server error (${res.status}). Please try again.` };
+      }
 
       const badge = document.getElementById("live-sentiment-badge");
       badge.textContent = `${data.sentiment} (${Math.round(data.confidence * 100)}%)`;
@@ -2666,6 +2933,10 @@ function closeSUSModal() {
 
 async function submitSUSForm(e) {
   e.preventDefault();
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  if (submitBtn && submitBtn.disabled) return; // Prevent duplicate submissions
+  if (submitBtn) submitBtn.disabled = true;
+  
   const answers = [];
   for (let i = 0; i < 10; i++) {
     const selected = document.querySelector(`input[name="sus_q_${i}"]:checked`);
@@ -2690,47 +2961,351 @@ async function submitSUSForm(e) {
 }
 
 // =====================================================================
-// NOTIFICATIONS
+// NOTIFICATIONS, REAL-TIME SSE PUSH & FULL HISTORY
 // =====================================================================
-async function loadNotifications() {
-  try {
-    const res = await fetch("/api/notifications", { headers: getAuthHeaders() });
-    const notifs = await res.json();
-    const countBadge = document.getElementById("notif-badge");
-    const countText = document.getElementById("notif-count");
-    const list = document.getElementById("notif-list");
+let cachedNotifications = [];
+let notifDropdownFilter = "all";
+let notifHistoryFilter = "all";
+let notifPrefsState = { email_opt_in: true, in_app_opt_in: true };
+let notifStreamController = null;
+let notifStreamReconnectTimer = null;
+const seenRealtimeNotifIds = new Set();
 
-    const unread = notifs.filter(n => !n.is_read).length;
-    if (unread > 0) {
+function renderNotificationBellAndDropdown() {
+  const countBadge = document.getElementById("notif-badge");
+  const countText = document.getElementById("notif-count");
+  const list = document.getElementById("notif-list");
+  const allBtn = document.getElementById("notif-filter-all-btn");
+  const unreadBtn = document.getElementById("notif-filter-unread-btn");
+
+  const unreadCount = (cachedNotifications || []).filter(n => !n.is_read).length;
+  if (countBadge) {
+    if (unreadCount > 0) {
       countBadge.classList.remove("hidden");
-      countText.textContent = `${unread} New`;
+      countBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
     } else {
       countBadge.classList.add("hidden");
-      countText.textContent = `${notifs.length}`;
+      countBadge.textContent = "0";
     }
+  }
+  if (countText) {
+    countText.textContent = unreadCount > 0 ? `${unreadCount} New` : `${(cachedNotifications || []).length}`;
+  }
+  if (allBtn && unreadBtn) {
+    allBtn.className = notifDropdownFilter === "all"
+      ? "text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#16181D] text-[#FCFBF7]"
+      : "text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)]";
+    unreadBtn.className = notifDropdownFilter === "unread"
+      ? "text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#16181D] text-[#FCFBF7]"
+      : "text-[11px] font-medium px-2 py-0.5 rounded-[4px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.12)]";
+  }
+  if (!list) return;
 
-    if (!notifs || notifs.length === 0) {
-      container.innerHTML = `<div class="p-4 text-center text-xs text-[#5D626E]">No notifications yet.</div>`;
-      return;
-    }
+  const filtered = (cachedNotifications || []).filter(n => notifDropdownFilter === "unread" ? !n.is_read : true);
+  if (!filtered.length) {
+    list.innerHTML = `<div class="p-4 text-center text-xs text-[#5D626E]">${notifDropdownFilter === "unread" ? "No unread notifications." : "No notifications yet."}</div>`;
+    return;
+  }
 
-    list.innerHTML = notifs.map(n => `
-      <div class="p-3 hover:bg-[#EAE4D7] transition-colors ${n.is_read ? 'opacity-70' : 'bg-[rgba(29,78,216,0.06)]'}">
-        <div class="flex items-center justify-between gap-2">
+  list.innerHTML = filtered.slice(0, 20).map(n => {
+    const senderLabel = n.sender_name
+      ? `${escapeHtml(n.sender_name)}${n.sender_role ? ` (${escapeHtml(n.sender_role)})` : ""}`
+      : "Campus Events";
+    const evLink = n.event_id
+      ? `<button type="button" onclick="navigateToEventFromNotification('${escapeHtml(n.event_id)}', ${Number(n.id || 0)})" class="text-[11px] font-medium text-[#1D4ED8] hover:underline">View event</button>`
+      : "";
+    const readBtn = !n.is_read && n.id
+      ? `<button type="button" onclick="markSingleNotificationRead(${Number(n.id)})" class="text-[11px] font-medium text-[#15803D] hover:underline">Mark read</button>`
+      : `<span class="text-[11px] text-[#5D626E]">Read</span>`;
+    return `
+      <div class="p-3 hover:bg-[#EAE4D7]/60 transition-colors ${n.is_read ? 'opacity-75' : 'bg-[#EFF6FF]/65'}">
+        <div class="flex items-start justify-between gap-2">
           <span class="font-semibold text-xs text-[#16181D]">${escapeHtml(n.title)}</span>
-          <span class="text-xs mono-font text-[#5D626E] shrink-0">${escapeHtml((n.created_at || "").substring(11, 16))}</span>
+          <span class="text-[11px] mono-font text-[#5D626E] shrink-0">${escapeHtml((n.created_at || "").slice(5, 16))}</span>
         </div>
-        <p class="text-xs text-[#484D58] mt-1 leading-snug">${escapeHtml(n.message)}</p>
+        <p class="text-xs text-[#484D58] mt-1 leading-snug line-clamp-3">${escapeHtml(n.message)}</p>
+        <div class="flex items-center justify-between gap-2 mt-2 text-[11px] text-[#5D626E]">
+          <span>From: ${senderLabel}</span>
+          <div class="flex items-center gap-2.5">${evLink}${readBtn}</div>
+        </div>
       </div>
-    `).join("");
+    `;
+  }).join("");
+}
+
+function setNotificationDropdownFilter(mode) {
+  notifDropdownFilter = mode === "unread" ? "unread" : "all";
+  renderNotificationBellAndDropdown();
+}
+
+async function loadNotifications() {
+  if (!currentUser || currentUser.usn === "GUEST") {
+    cachedNotifications = [];
+    renderNotificationBellAndDropdown();
+    return;
+  }
+  try {
+    const res = await fetch("/api/notifications?limit=100", { headers: getAuthHeaders() });
+    if (!res.ok) return;
+    const notifs = await res.json();
+    cachedNotifications = Array.isArray(notifs) ? notifs : [];
+    cachedNotifications.forEach(n => {
+      if (n.id) seenRealtimeNotifIds.add(String(n.id));
+    });
+    renderNotificationBellAndDropdown();
+    const histModal = document.getElementById("notifications-history-modal");
+    if (histModal && !histModal.classList.contains("hidden")) {
+      renderNotificationHistoryModal();
+    }
   } catch (e) {
     console.error("Failed to load notifications:", e);
   }
 }
 
+function handleIncomingRealtimeNotification(item) {
+  if (!item || typeof item !== "object") return;
+  const dedupId = String(item.id || item.notification_id || "");
+  if (dedupId && seenRealtimeNotifIds.has(dedupId)) {
+    return;
+  }
+  if (dedupId) seenRealtimeNotifIds.add(dedupId);
+
+  cachedNotifications = [item, ...(cachedNotifications || []).filter(n => String(n.id || "") !== dedupId)];
+  renderNotificationBellAndDropdown();
+  const histModal = document.getElementById("notifications-history-modal");
+  if (histModal && !histModal.classList.contains("hidden")) {
+    renderNotificationHistoryModal();
+  }
+
+  if (notifPrefsState.in_app_opt_in !== false) {
+    const senderInfo = item.sender_name ? ` · From ${item.sender_name}` : "";
+    const stampInfo = item.created_at ? ` (${String(item.created_at).slice(0, 16)})` : "";
+    showToast(
+      item.title || "Campus Notification",
+      `${item.message || ""}${senderInfo}${stampInfo}`,
+      item.type === "warning" ? "error" : "info"
+    );
+  }
+}
+
+async function startNotificationStream() {
+  stopNotificationStream();
+  if (!currentUser || currentUser.usn === "GUEST") return;
+  const token = localStorage.getItem("token");
+  if (!token) return;
+
+  try {
+    const prefRes = await fetch("/api/notifications/preferences", { headers: getAuthHeaders() });
+    if (prefRes.ok) notifPrefsState = await prefRes.json();
+  } catch (e) {}
+
+  notifStreamController = new AbortController();
+  const signal = notifStreamController.signal;
+  const dot = document.getElementById("notif-stream-dot");
+
+  (async () => {
+    try {
+      const res = await fetch("/api/notifications/stream", {
+        headers: { Authorization: `Bearer ${token}` },
+        signal
+      });
+      if (!res.ok || !res.body) {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-[#A16207]";
+        return;
+      }
+      if (dot) dot.className = "w-2 h-2 rounded-full bg-[#15803D]";
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop() || "";
+        for (const frame of frames) {
+          const lines = frame.split("\n");
+          let evType = "message";
+          let dataLine = "";
+          for (const line of lines) {
+            if (line.startsWith("event:")) evType = line.slice(6).trim();
+            else if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+          }
+          if (evType === "notification" && dataLine) {
+            try {
+              handleIncomingRealtimeNotification(JSON.parse(dataLine));
+            } catch (parseErr) {}
+          }
+        }
+      }
+    } catch (err) {
+      if (signal.aborted) return;
+      if (dot) dot.className = "w-2 h-2 rounded-full bg-[#A16207]";
+      notifStreamReconnectTimer = setTimeout(() => {
+        if (currentUser && currentUser.usn !== "GUEST") startNotificationStream();
+      }, 4000);
+    }
+  })();
+}
+
+function stopNotificationStream() {
+  if (notifStreamReconnectTimer) {
+    clearTimeout(notifStreamReconnectTimer);
+    notifStreamReconnectTimer = null;
+  }
+  if (notifStreamController) {
+    try { notifStreamController.abort(); } catch (e) {}
+    notifStreamController = null;
+  }
+  seenRealtimeNotifIds.clear();
+}
+
+async function markSingleNotificationRead(notifId) {
+  if (!notifId) return;
+  try {
+    const res = await fetch(`/api/notifications/mark-read/${notifId}`, {
+      method: "POST",
+      headers: getAuthHeaders()
+    });
+    if (res.ok) {
+      cachedNotifications = (cachedNotifications || []).map(n =>
+        Number(n.id) === Number(notifId) ? { ...n, is_read: 1 } : n
+      );
+      renderNotificationBellAndDropdown();
+      renderNotificationHistoryModal();
+    }
+  } catch (e) {}
+}
+
+async function markAllNotificationsAsRead() {
+  try {
+    const res = await fetch("/api/notifications/mark-all-read", {
+      method: "POST",
+      headers: getAuthHeaders()
+    });
+    if (res.ok) {
+      cachedNotifications = (cachedNotifications || []).map(n => ({ ...n, is_read: 1 }));
+      renderNotificationBellAndDropdown();
+      renderNotificationHistoryModal();
+      showToast("Notifications Updated", "All notifications marked as read.", "success");
+    }
+  } catch (e) {}
+}
+
+async function navigateToEventFromNotification(eventId, notifId = 0) {
+  if (notifId) await markSingleNotificationRead(notifId);
+  closeNotificationsHistoryModal();
+  const dd = document.getElementById("notif-dropdown");
+  const nb = document.getElementById("notif-bell-btn");
+  if (dd) dd.classList.add("hidden");
+  if (nb) nb.setAttribute("aria-expanded", "false");
+
+  switchTab("explore");
+  await loadEvents();
+  const card = document.querySelector(`[data-event-id="${CSS.escape(eventId)}"]`) || document.getElementById("events-grid");
+  if (card && typeof card.scrollIntoView === "function") {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+async function openNotificationsHistoryModal() {
+  const dd = document.getElementById("notif-dropdown");
+  const nb = document.getElementById("notif-bell-btn");
+  if (dd) dd.classList.add("hidden");
+  if (nb) nb.setAttribute("aria-expanded", "false");
+
+  document.getElementById("notifications-history-modal")?.classList.remove("hidden");
+  await loadNotifications();
+  try {
+    const prefRes = await fetch("/api/notifications/preferences", { headers: getAuthHeaders() });
+    if (prefRes.ok) {
+      notifPrefsState = await prefRes.json();
+      const emailCb = document.getElementById("pref-email-opt-in");
+      const inAppCb = document.getElementById("pref-in-app-opt-in");
+      if (emailCb) emailCb.checked = Boolean(notifPrefsState.email_opt_in);
+      if (inAppCb) inAppCb.checked = Boolean(notifPrefsState.in_app_opt_in);
+    }
+  } catch (e) {}
+  renderNotificationHistoryModal();
+}
+
+function closeNotificationsHistoryModal() {
+  document.getElementById("notifications-history-modal")?.classList.add("hidden");
+}
+
+function setNotificationHistoryFilter(mode) {
+  notifHistoryFilter = mode === "unread" ? "unread" : "all";
+  const allBtn = document.getElementById("notif-hist-filter-all");
+  const unreadBtn = document.getElementById("notif-hist-filter-unread");
+  if (allBtn && unreadBtn) {
+    allBtn.className = notifHistoryFilter === "all"
+      ? "h-8 px-3 text-xs font-medium rounded-[8px] bg-[#16181D] text-[#FCFBF7]"
+      : "h-8 px-3 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.14)]";
+    unreadBtn.className = notifHistoryFilter === "unread"
+      ? "h-8 px-3 text-xs font-medium rounded-[8px] bg-[#16181D] text-[#FCFBF7]"
+      : "h-8 px-3 text-xs font-medium rounded-[8px] bg-[#FCFBF7] text-[#484D58] border border-[rgba(22,24,29,0.14)]";
+  }
+  renderNotificationHistoryModal();
+}
+
+function renderNotificationHistoryModal() {
+  const container = document.getElementById("notif-history-list");
+  if (!container) return;
+  const rows = (cachedNotifications || []).filter(n => notifHistoryFilter === "unread" ? !n.is_read : true);
+  if (!rows.length) {
+    container.innerHTML = `<p class="text-xs text-[#5D626E] text-center py-8">${notifHistoryFilter === "unread" ? "You have no unread notifications." : "Your notification history is empty."}</p>`;
+    return;
+  }
+  container.innerHTML = rows.map(n => {
+    const senderText = n.sender_name
+      ? `${escapeHtml(n.sender_name)} (${escapeHtml(n.sender_role || "staff")})`
+      : "KLS VDIT System";
+    return `
+      <div class="p-4 rounded-[10px] border ${n.is_read ? 'bg-[#FCFBF7] border-[rgba(22,24,29,0.12)]' : 'bg-[#EFF6FF]/60 border-[#1D4ED8]/30'} space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-semibold text-[#16181D]">${escapeHtml(n.title)}</h4>
+            <p class="text-xs text-[#5D626E] mt-0.5">From: ${senderText} · <span class="mono-font">${escapeHtml(n.created_at || "")}</span></p>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-[5px] ${n.is_read ? 'bg-[#EAE4D7] text-[#484D58]' : 'bg-[#1D4ED8] text-[#FCFBF7]'}">${n.is_read ? 'Read' : 'Unread'}</span>
+        </div>
+        <p class="text-xs text-[#2E323B] leading-relaxed whitespace-pre-line">${escapeHtml(n.message)}</p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          ${n.event_id ? `<button type="button" onclick="navigateToEventFromNotification('${escapeHtml(n.event_id)}', ${Number(n.id || 0)})" class="h-7 px-2.5 text-xs font-medium rounded-[6px] bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D]">Go to Event</button>` : ""}
+          ${!n.is_read && n.id ? `<button type="button" onclick="markSingleNotificationRead(${Number(n.id)})" class="h-7 px-2.5 text-xs font-medium rounded-[6px] bg-[#15803D] hover:bg-[#166534] text-[#FCFBF7]">Mark Read</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function saveNotificationPreferences() {
+  const emailOpt = Boolean(document.getElementById("pref-email-opt-in")?.checked);
+  const inAppOpt = Boolean(document.getElementById("pref-in-app-opt-in")?.checked);
+  try {
+    const res = await fetch("/api/notifications/preferences", {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ emailOptIn: emailOpt, inAppOptIn: inAppOpt })
+    });
+    if (res.ok) {
+      notifPrefsState = { email_opt_in: emailOpt, in_app_opt_in: inAppOpt };
+      showToast("Preferences Saved", "Your email & notification preferences are updated.", "success");
+    }
+  } catch (e) {
+    showToast("Preferences Error", String(e), "error");
+  }
+}
+
 function toggleNotifications() {
   const dropdown = document.getElementById("notif-dropdown");
-  dropdown.classList.toggle("hidden");
+  const btn = document.getElementById("notif-bell-btn");
+  if (!dropdown) return;
+  const isNowHidden = dropdown.classList.toggle("hidden");
+  if (btn) btn.setAttribute("aria-expanded", isNowHidden ? "false" : "true");
+  if (!isNowHidden) loadNotifications();
 }
 
 // Admin Events Catalog Table (Edit & Delete Controls)
@@ -2765,9 +3340,11 @@ async function renderAdminEventsTable() {
     const stLower = st.toLowerCase();
     const badgeCls = stLower === "ongoing"
       ? "bg-[#F0FDF4] text-[#15803D] border border-[#15803D]/30"
-      : (stLower === "completed"
-          ? "bg-[#EAE4D7] text-[#5D626E] border border-[rgba(22,24,29,0.12)]"
-          : "bg-[#EFF6FF] text-[#1D4ED8] border border-[#1D4ED8]/28");
+      : (stLower === "cancelled"
+          ? "bg-[#FFF4EE] text-[#9A3412] border border-[#C2410C]/30"
+          : (stLower === "completed"
+              ? "bg-[#EAE4D7] text-[#5D626E] border border-[rgba(22,24,29,0.12)]"
+              : "bg-[#EFF6FF] text-[#1D4ED8] border border-[#1D4ED8]/28"));
 
     return `
       <tr class="hover:bg-[#EAE4D7]/60 transition-colors" data-admin-event-id="${escapeHtml(e.event_id)}">
@@ -2795,6 +3372,7 @@ async function renderAdminEventsTable() {
               ${uiIcon("edit", "w-3 h-3 shrink-0")}
               <span>Edit</span>
             </button>
+            ${(stLower !== "cancelled" && stLower !== "completed") ? `<button type="button" onclick="cancelAdminEvent('${escapeHtml(e.event_id)}')" class="h-7 px-2.5 bg-[#FEFCE8] hover:bg-[#B45309]/20 text-[#854D0E] border border-[#B45309]/30 rounded-[6px] text-xs font-medium inline-flex items-center transition-colors">Cancel Event</button>` : ""}
             <button type="button" onclick="openDeleteEventModal('${escapeHtml(e.event_id)}')" class="h-7 px-2.5 bg-[#FFF4EE] hover:bg-[#C2410C] text-[#9A3412] hover:text-[#FCFBF7] border border-[#C2410C]/35 rounded-[6px] text-xs font-medium inline-flex items-center gap-1 transition-colors" aria-label="Delete ${escapeHtml(e.title)}">
               ${uiIcon("trash", "w-3 h-3 shrink-0")}
               <span>Delete</span>
@@ -2858,6 +3436,7 @@ function openEditEventModal(eventId) {
   if (maxEl) maxEl.value = evt.max_tickets_per_user ?? 20;
   document.getElementById("ce-tags").value = evt.tags || "";
   document.getElementById("ce-desc").value = evt.description || "";
+  document.getElementById("ce-version").value = evt.version || 1;
   updateCreateModalRealtimeStatus();
 
   document.getElementById("create-event-modal").classList.remove("hidden");
@@ -2908,7 +3487,8 @@ async function handleCreateEvent(e) {
     fee: parseFloat(document.getElementById("ce-fee").value) || 0,
     status: computedStatus,
     tags: document.getElementById("ce-tags").value.trim(),
-    description: document.getElementById("ce-desc").value.trim()
+    description: document.getElementById("ce-desc").value.trim(),
+    version: parseInt(document.getElementById("ce-version")?.value || "1", 10)
   };
 
   try {
@@ -3217,29 +3797,41 @@ async function handleAdminCreateAccount(e) {
   }
 }
 
-function openBroadcastModal() {
-  const evtSel = document.getElementById("bc-event");
-  if (evtSel) {
-    const prev = evtSel.value || "all";
-    evtSel.innerHTML = `<option value="all">All Registered Events</option>` +
-      (currentEvents || []).map(ev => `<option value="${escapeHtml(ev.event_id)}">${escapeHtml(ev.title)} (${escapeHtml(ev.event_id)})</option>`).join("");
-    if ([...evtSel.options].some(o => o.value === prev)) {
-      evtSel.value = prev;
+async function cancelAdminEvent(eventId) {
+  try {
+    const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/cancel`, {
+      method: "POST",
+      headers: getAuthHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("Cancel Failed", data.detail || "Unable to cancel event.", "error");
+      return;
     }
+    showToast("Event Cancelled", data.message || "Event cancelled and registered attendees notified.", "success");
+    await loadEvents();
+    renderAdminEventsTable();
+  } catch (err) {
+    showToast("Cancel Error", String(err), "error");
   }
-  document.getElementById("broadcast-modal").classList.remove("hidden");
+}
+
+function openBroadcastModal() {
+  switchTab("broadcasts");
 }
 function closeBroadcastModal() {
-  document.getElementById("broadcast-modal").classList.add("hidden");
+  document.getElementById("broadcast-modal")?.classList.add("hidden");
 }
 
 async function handleBroadcast(e) {
   e.preventDefault();
   const payload = {
     title: document.getElementById("bc-title").value,
-    message: document.getElementById("bc-msg").value,
+    content: document.getElementById("bc-msg").value,
     department: document.getElementById("bc-dept").value,
-    eventId: document.getElementById("bc-event")?.value || "all"
+    eventId: document.getElementById("bc-event")?.value || "all",
+    targetAudience: (document.getElementById("bc-event")?.value || "all") === "all" ? "all_students" : "event_registered",
+    deliveryChannel: "both"
   };
 
   try {
@@ -3253,7 +3845,7 @@ async function handleBroadcast(e) {
       showToast("Broadcast Failed", result.detail || "Unable to send broadcast.", "error");
       return;
     }
-    showToast("Broadcast Dispatched", result.message || "Broadcast email & notification sent.", "success");
+    showToast("Broadcast Dispatched", result.message || "Broadcast announcement sent.", "success");
     closeBroadcastModal();
     loadNotifications();
   } catch (err) {
@@ -3262,9 +3854,242 @@ async function handleBroadcast(e) {
 }
 
 // =====================================================================
+// BROADCAST MESSAGES PANEL (Admin Full Scope / Faculty Event Scope)
+// =====================================================================
+async function initAndLoadBroadcastsTab() {
+  if (!isFacultyRole()) return;
+  const isAdmin = String(currentUser?.role || "").toLowerCase() === "admin";
+  const scopeBadge = document.getElementById("broadcast-scope-badge");
+  if (scopeBadge) {
+    scopeBadge.textContent = isAdmin ? "Admin Full Scope" : "Faculty Managed Events Scope";
+  }
+
+  const audSelect = document.getElementById("bc-panel-audience");
+  if (audSelect) {
+    Array.from(audSelect.options).forEach(opt => {
+      if (opt.dataset.adminOnly === "true") {
+        opt.hidden = !isAdmin;
+        opt.disabled = !isAdmin;
+      }
+    });
+    if (!isAdmin && ["all_students", "all_participants", "faculty", "all_users"].includes(audSelect.value)) {
+      audSelect.value = "event_registered";
+    }
+  }
+
+  const evtSelect = document.getElementById("bc-panel-event");
+  if (evtSelect) {
+    if (!currentEvents || !currentEvents.length) await loadEvents();
+    const myUsn = String(currentUser?.usn || "").toUpperCase();
+    const eligibleEvents = (currentEvents || []).filter(ev => {
+      if (isAdmin) return true;
+      return String(ev.created_by_usn || "").toUpperCase() === myUsn
+        || String(ev.created_by_admin_id || "").toUpperCase() === myUsn;
+    });
+    const prev = evtSelect.value;
+    evtSelect.innerHTML = `<option value="all">${isAdmin ? "All Events" : "Select Managed Event..."}</option>` +
+      eligibleEvents.map(ev => `<option value="${escapeHtml(ev.event_id)}">${escapeHtml(ev.title)} (${escapeHtml(ev.event_id)})</option>`).join("");
+    if (Array.from(evtSelect.options).some(o => o.value === prev)) evtSelect.value = prev;
+  }
+
+  try {
+    const emailRes = await fetch("/api/notifications/email-status", { headers: getAuthHeaders() });
+    if (emailRes.ok) {
+      const es = await emailRes.json();
+      const badge = document.getElementById("broadcast-email-status-badge");
+      if (badge) {
+        if (es.configured) {
+          badge.textContent = `Email Active: ${String(es.provider || "").toUpperCase()} (${es.from_email})`;
+          badge.className = "inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#F0FDF4] text-[#15803D] border border-[#15803D]/30";
+        } else {
+          badge.textContent = "Email Provider Unconfigured (In-App Live Active)";
+          badge.className = "inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-[6px] bg-[#FFF4EE] text-[#9A3412] border border-[#C2410C]/30";
+        }
+      }
+    }
+  } catch (e) {}
+
+  onBroadcastAudienceChange();
+  await loadBroadcastHistoryPanel();
+}
+
+function onBroadcastAudienceChange() {
+  const aud = document.getElementById("bc-panel-audience")?.value || "event_registered";
+  const wrap = document.getElementById("bc-panel-recipients-wrap");
+  if (wrap) {
+    wrap.classList.toggle("hidden", aud !== "individual_users");
+    if (aud === "individual_users") loadBroadcastIndividualRecipients();
+  }
+}
+
+async function loadBroadcastIndividualRecipients() {
+  const aud = document.getElementById("bc-panel-audience")?.value || "";
+  if (aud !== "individual_users") return;
+  const listEl = document.getElementById("bc-panel-recipients-list");
+  if (!listEl) return;
+
+  const eid = document.getElementById("bc-panel-event")?.value || "all";
+  const search = (document.getElementById("bc-panel-recipient-search")?.value || "").trim();
+  const params = new URLSearchParams();
+  if (eid && eid !== "all") params.set("event_id", eid);
+  if (search) params.set("search", search);
+
+  try {
+    const res = await fetch(`/api/notifications/recipients-lookup?${params.toString()}`, { headers: getAuthHeaders() });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      listEl.innerHTML = `<p class="text-[#9A3412]">${escapeHtml(err.detail || "Select a managed event first.")}</p>`;
+      return;
+    }
+    const users = await res.json();
+    if (!users.length) {
+      listEl.innerHTML = `<p class="text-[#5D626E]">No matching recipients found.</p>`;
+      return;
+    }
+    listEl.innerHTML = users.map(u => `
+      <label class="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#FCFBF7] cursor-pointer">
+        <input type="checkbox" class="bc-recipient-checkbox rounded border-[rgba(22,24,29,0.2)]" value="${escapeHtml(u.usn)}">
+        <span class="font-medium text-[#16181D]">${escapeHtml(u.name || u.usn)}</span>
+        <span class="text-[#5D626E] mono-font truncate">(${escapeHtml(u.usn)} · ${escapeHtml(u.email || "")})</span>
+      </label>
+    `).join("");
+  } catch (e) {
+    listEl.innerHTML = `<p class="text-[#9A3412]">Unable to load recipients.</p>`;
+  }
+}
+
+async function handleBroadcastComposerSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById("bc-panel-submit-btn");
+  const audience = document.getElementById("bc-panel-audience")?.value || "event_registered";
+  const selectedIds = audience === "individual_users"
+    ? Array.from(document.querySelectorAll(".bc-recipient-checkbox:checked")).map(el => el.value)
+    : undefined;
+  const scheduledVal = (document.getElementById("bc-panel-schedule")?.value || "").trim();
+
+  const payload = {
+    title: (document.getElementById("bc-panel-title")?.value || "").trim(),
+    content: (document.getElementById("bc-panel-content")?.value || "").trim(),
+    targetAudience: audience,
+    eventId: document.getElementById("bc-panel-event")?.value || "all",
+    department: document.getElementById("bc-panel-dept")?.value || "All",
+    deliveryChannel: document.getElementById("bc-panel-channel")?.value || "both",
+    targetUserIds: selectedIds,
+    scheduledAt: scheduledVal || undefined
+  };
+
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch("/api/notifications/broadcast", {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("Broadcast Error", data.detail || "Unable to send announcement.", "error");
+      return;
+    }
+    showToast("Announcement Dispatched", data.message || "Broadcast saved and delivered.", "success");
+    document.getElementById("bc-panel-title").value = "";
+    document.getElementById("bc-panel-content").value = "";
+    document.getElementById("bc-panel-schedule").value = "";
+    await loadBroadcastHistoryPanel();
+    await loadNotifications();
+  } catch (err) {
+    showToast("Broadcast Error", String(err), "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function loadBroadcastHistoryPanel() {
+  if (!isFacultyRole()) return;
+  const tbody = document.getElementById("broadcast-history-table-body");
+  if (!tbody) return;
+  const showArch = Boolean(document.getElementById("bc-show-archived")?.checked);
+  try {
+    const res = await fetch(`/api/notifications/broadcasts?include_archived=${showArch ? "true" : "false"}`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const items = await res.json();
+    if (!items.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-[#5D626E]">No broadcast messages sent yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = items.map(m => {
+      const st = m.status || "sent";
+      const badgeCls =
+        st === "sent" ? "bg-[#F0FDF4] text-[#15803D] border border-[#15803D]/30" :
+        st === "scheduled" ? "bg-[#EFF6FF] text-[#1D4ED8] border border-[#1D4ED8]/30" :
+        st === "partial" ? "bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30" :
+        st === "archived" ? "bg-[#EAE4D7] text-[#484D58] border border-[rgba(22,24,29,0.12)]" :
+        "bg-[#FFF4EE] text-[#9A3412] border border-[#C2410C]/30";
+      const midEsc = escapeHtml(m.message_id);
+      return `
+        <tr class="hover:bg-[#EAE4D7]/35 transition-colors">
+          <td class="py-2.5 px-3">
+            <div class="font-medium text-[#16181D]">${escapeHtml(m.title)}</div>
+            <div class="text-xs text-[#484D58] line-clamp-2 mt-0.5">${escapeHtml(m.content)}</div>
+            <div class="text-[11px] mono-font text-[#5D626E] mt-0.5">${midEsc} · ${escapeHtml(m.sent_at || m.scheduled_at || m.created_at || "")}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="mono-font text-xs text-[#16181D]">${escapeHtml(m.target_audience)}</div>
+            <div class="text-xs text-[#5D626E]">${escapeHtml(m.event_id || "All Events")}</div>
+          </td>
+          <td class="py-2.5 px-3 mono-font text-xs uppercase text-[#484D58]">${escapeHtml(m.delivery_channel || "both")}</td>
+          <td class="py-2.5 px-3 text-xs mono-font tabular-nums">
+            <div>Users: ${Number(m.recipients_count || 0)}</div>
+            <div class="text-[#5D626E]">In-App: ${Number(m.in_app_count || 0)} · Email: ${Number(m.email_sent_count || 0)}/${Number(m.email_failed_count || 0)}f</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="inline-flex px-2 py-0.5 rounded-[5px] text-xs font-medium ${badgeCls}">${escapeHtml(st)}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              ${st !== "archived" ? `<button type="button" onclick="archiveBroadcastMessage('${midEsc}')" class="h-7 px-2 bg-[#EAE4D7] hover:bg-[#D6CEBD] text-[#16181D] text-xs rounded-[6px]">Archive</button>` : ""}
+              <button type="button" onclick="deleteBroadcastMessage('${midEsc}')" class="h-7 px-2 bg-[#FFF4EE] hover:bg-[#C2410C]/20 text-[#9A3412] text-xs rounded-[6px]">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-[#9A3412]">Unable to load broadcast history.</td></tr>`;
+  }
+}
+
+async function archiveBroadcastMessage(messageId) {
+  try {
+    const res = await fetch(`/api/notifications/broadcasts/${encodeURIComponent(messageId)}/archive`, {
+      method: "POST",
+      headers: getAuthHeaders()
+    });
+    if (res.ok) {
+      showToast("Broadcast Archived", "Announcement moved to archive.", "success");
+      await loadBroadcastHistoryPanel();
+    }
+  } catch (e) {}
+}
+
+async function deleteBroadcastMessage(messageId) {
+  try {
+    const res = await fetch(`/api/notifications/broadcasts/${encodeURIComponent(messageId)}`, {
+      method: "DELETE",
+      headers: getAuthHeaders()
+    });
+    if (res.ok) {
+      showToast("Broadcast Deleted", "Announcement removed.", "success");
+      await loadBroadcastHistoryPanel();
+    }
+  } catch (e) {}
+}
+
 // =====================================================================
 // =====================================================================
-// STANDARD PASS BOOKING, QUEUE PACING & 5-MIN UPI PAYMENT TIMEOUT
+// =====================================================================
+// STANDARD PASS BOOKING, QUEUE PACING & REAL RAZORPAY CHECKOUT
 // =====================================================================
 
 let activeBookingEvent = null;
@@ -3276,8 +4101,10 @@ let bookingQueueRemaining = 0;
 let bookingQueueInterval = null;
 let bookingWindowRemaining = 300;
 let bookingWindowInterval = null;
-let currentUPIOrderId = null;
-let upiTimerInterval = null;
+let activeRazorpayOrder = null;
+let latestConfirmedResult = null;
+let paymentWindowTimerInterval = null;
+let paymentStatusPollTimer = null;
 
 function formatTimerMMSS(totalSeconds) {
   const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
@@ -3295,15 +4122,18 @@ function triggerTimeLimitExceededPopup(contextType = "payment", customMessage = 
     clearInterval(bookingWindowInterval);
     bookingWindowInterval = null;
   }
-  if (upiTimerInterval) {
-    clearInterval(upiTimerInterval);
-    upiTimerInterval = null;
+  if (paymentWindowTimerInterval) {
+    clearInterval(paymentWindowTimerInterval);
+    paymentWindowTimerInterval = null;
+  }
+  if (paymentStatusPollTimer) {
+    clearTimeout(paymentStatusPollTimer);
+    paymentStatusPollTimer = null;
   }
   document.getElementById("booking-modal")?.classList.add("hidden");
-  document.getElementById("upi-payment-modal")?.classList.add("hidden");
+  document.getElementById("payment-status-modal")?.classList.add("hidden");
   activeBookingEvent = null;
   activeBookingSlotId = null;
-  currentUPIOrderId = null;
 
   const titleEl = document.getElementById("timeout-popup-title");
   const msgEl = document.getElementById("timeout-popup-message");
@@ -3311,7 +4141,7 @@ function triggerTimeLimitExceededPopup(contextType = "payment", customMessage = 
   if (msgEl) {
     msgEl.textContent = customMessage || (
       contextType === "payment"
-        ? "Time Limit Exceeded: You did not complete your UPI payment within 5 minutes. Please start a new booking if seats remain."
+        ? "Time Limit Exceeded: The 5-minute payment checkout window expired before completion. Please start a new booking if seats remain."
         : "Time Limit Exceeded: Your 5-minute registration time window has expired. Please reopen the event to book again."
     );
   }
@@ -3340,9 +4170,9 @@ function updateBookingSubmitButtonState() {
   if (activeBookingPricing && (activeBookingPricing.is_free || activeBookingPricing.total_amount === 0)) {
     submitBtnText.textContent = "Confirm Free Event Pass";
   } else if (activeBookingPricing) {
-    submitBtnText.textContent = `Proceed to UPI Payment (₹${activeBookingPricing.total_amount.toFixed(2)})`;
+    submitBtnText.textContent = `Pay ₹${activeBookingPricing.total_amount.toFixed(2)} with Razorpay`;
   } else {
-    submitBtnText.textContent = "Proceed to UPI Payment";
+    submitBtnText.textContent = "Pay with Razorpay";
   }
 }
 
@@ -3541,7 +4371,7 @@ async function recalculatePrice() {
   try {
     const res = await fetch("/api/pricing/calculate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         eventId: activeBookingEvent.event_id,
         quantity: activeBookingQuantity,
@@ -3572,7 +4402,7 @@ async function recalculatePrice() {
   }
 }
 
-async function proceedToUPIPayment() {
+async function proceedToPayment() {
   if (!activeBookingEvent || !activeBookingPricing || bookingQueueRemaining > 0) return;
 
   const userRole = String(currentUser?.role || "").toLowerCase();
@@ -3615,7 +4445,7 @@ async function proceedToUPIPayment() {
   if (spinner) spinner.classList.remove("hidden");
 
   try {
-    // If free event, fulfill immediately via registration
+    // Free events bypass payment gateway and confirm registration immediately
     const collegeVal = (document.getElementById("booking-college-input")?.value || "").trim();
     if (activeBookingPricing.total_amount === 0) {
       const regRes = await fetch(`/api/events/${activeBookingEvent.event_id}/register`, {
@@ -3660,8 +4490,8 @@ async function proceedToUPIPayment() {
       return;
     }
 
-    // Call UPI create order handshake API
-    const orderRes = await fetch("/api/payments/upi/create-order", {
+    // Paid events: Create real Razorpay order on server (authoritative pricing)
+    const orderRes = await fetch("/api/payments/razorpay/create-order", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({
@@ -3686,121 +4516,396 @@ async function proceedToUPIPayment() {
       return;
     }
     if (!orderRes.ok) {
-      showToast("Booking Failed", orderData.detail || "UPI Order generation failed", "error");
+      showToast("Payment Setup Unavailable", orderData.detail || "Unable to create Razorpay order.", "error");
       loadEvents();
       return;
     }
 
-    const upiEvtId = activeBookingEvent.event_id;
-    // Close booking modal and open 5-minute locked UPI Payment modal
     closeBookingModal();
-    openUPIModal(orderData, upiEvtId);
+    activeRazorpayOrder = orderData;
+    latestConfirmedResult = null;
+    showPaymentStatusModal("Pending", orderData, "Awaiting payment in Razorpay Standard Checkout.");
+    openRazorpayCheckoutModal(orderData);
   } catch (err) {
-    showToast("Payment Error", "Payment handshake initiation failed: " + String(err), "error");
+    showToast("Payment Error", "Unable to initiate Razorpay Checkout: " + String(err), "error");
   } finally {
     if (spinner) spinner.classList.add("hidden");
     updateBookingSubmitButtonState();
   }
 }
 
-function openUPIModal(orderData, eventId = null) {
-  currentUPIOrderId = orderData.order_id;
-  currentUPIEventId = eventId || orderData.event_id || null;
-  document.getElementById("upi-qr-image").src = orderData.qr_data_uri;
-  document.getElementById("upi-locked-amount").textContent = `₹${orderData.total_amount.toFixed(2)}`;
-  document.getElementById("upi-payee-vpa").textContent = orderData.merchant_vpa || orderData.payee_vpa || "klsvdit.events@upi";
-  document.getElementById("upi-order-id-display").textContent = orderData.order_id;
-  document.getElementById("upi-app-link").href = orderData.upi_intent_uri;
+function showPaymentStatusModal(state, orderData, customMessage = "", extra = {}) {
+  const modal = document.getElementById("payment-status-modal");
+  if (!modal) return;
+  const badge = document.getElementById("payment-status-badge");
+  const title = document.getElementById("payment-status-title");
+  const msg = document.getElementById("pay-modal-message");
+  const amountEl = document.getElementById("pay-modal-amount");
+  const timerLabel = document.getElementById("pay-modal-timer-label");
+  const timerEl = document.getElementById("pay-modal-timer");
+  const pendingActions = document.getElementById("pay-modal-pending-actions");
+  const successActions = document.getElementById("pay-modal-success-actions");
+  const failedActions = document.getElementById("pay-modal-failed-actions");
+  const pidRow = document.getElementById("pay-modal-payment-id-row");
+  const methodRow = document.getElementById("pay-modal-method-row");
 
-  // Strict 5-minute payment countdown timer (300 seconds)
-  let remainingSeconds = Math.max(1, Number(orderData.timeout_seconds || 300));
-  const timerDisplay = document.getElementById("upi-timer");
-  if (upiTimerInterval) clearInterval(upiTimerInterval);
-  if (timerDisplay) {
-    timerDisplay.textContent = formatTimerMMSS(remainingSeconds);
-    timerDisplay.className = "text-xs mono-font font-semibold text-[#854D0E] tabular-nums";
+  const totalAmt = Number(extra.amount_paid ?? orderData?.total_amount ?? orderData?.payment_amount ?? 0);
+  if (amountEl) amountEl.textContent = `₹${totalAmt.toFixed(2)}`;
+  const evEl = document.getElementById("pay-modal-event");
+  if (evEl) evEl.textContent = extra.event_title || orderData?.event_title || "Campus Event";
+  const oidEl = document.getElementById("pay-modal-order-id");
+  if (oidEl) oidEl.textContent = extra.internal_order_id || orderData?.internal_order_id || "-";
+  const rzpOidEl = document.getElementById("pay-modal-rzp-order-id");
+  if (rzpOidEl) rzpOidEl.textContent = extra.razorpay_order_id || orderData?.razorpay_order_id || "-";
+
+  const payId = extra.razorpay_payment_id || "";
+  if (pidRow) {
+    pidRow.classList.toggle("hidden", !payId);
+    const pEl = document.getElementById("pay-modal-rzp-payment-id");
+    if (pEl) pEl.textContent = payId || "-";
+  }
+  const method = extra.payment_method || "";
+  if (methodRow) {
+    methodRow.classList.toggle("hidden", !method);
+    const mEl = document.getElementById("pay-modal-method");
+    if (mEl) mEl.textContent = method || "-";
   }
 
-  upiTimerInterval = setInterval(() => {
-    remainingSeconds--;
-    if (remainingSeconds <= 60 && timerDisplay) {
-      timerDisplay.className = "text-xs mono-font font-semibold text-[#C2410C] tabular-nums";
+  pendingActions?.classList.add("hidden");
+  successActions?.classList.add("hidden");
+  failedActions?.classList.add("hidden");
+
+  if (state === "Captured") {
+    if (paymentWindowTimerInterval) {
+      clearInterval(paymentWindowTimerInterval);
+      paymentWindowTimerInterval = null;
     }
-    if (remainingSeconds <= 0) {
-      if (timerDisplay) timerDisplay.textContent = "EXPIRED";
-      triggerTimeLimitExceededPopup(
-        "payment",
-        "Time Limit Exceeded: The 5-minute payment window has expired. Please start a new booking if seats remain."
-      );
+    if (badge) {
+      badge.textContent = "Payment Verified";
+      badge.className = "text-xs font-medium px-2 py-0.5 rounded-[4px] bg-[#F0FDF4] text-[#15803D] border border-[#15803D]/30";
+    }
+    if (title) title.textContent = "Payment Confirmed & Pass Issued";
+    if (timerLabel) timerLabel.textContent = "Status";
+    if (timerEl) {
+      timerEl.textContent = "CAPTURED";
+      timerEl.className = "text-xs mono-font font-semibold text-[#15803D]";
+    }
+    successActions?.classList.remove("hidden");
+  } else if (state === "Failed") {
+    if (paymentWindowTimerInterval) {
+      clearInterval(paymentWindowTimerInterval);
+      paymentWindowTimerInterval = null;
+    }
+    if (badge) {
+      badge.textContent = "Payment Failed";
+      badge.className = "text-xs font-medium px-2 py-0.5 rounded-[4px] bg-[#FFF4EE] text-[#9A3412] border border-[#C2410C]/30";
+    }
+    if (title) title.textContent = "Payment Could Not Be Completed";
+    if (timerLabel) timerLabel.textContent = "Status";
+    if (timerEl) {
+      timerEl.textContent = "FAILED";
+      timerEl.className = "text-xs mono-font font-semibold text-[#9A3412]";
+    }
+    failedActions?.classList.remove("hidden");
+  } else {
+    if (badge) {
+      badge.textContent = state === "Authorized" ? "Authorized · Confirming" : "Pending Verification";
+      badge.className = "text-xs font-medium px-2 py-0.5 rounded-[4px] bg-[#FEFCE8] text-[#854D0E] border border-[#B45309]/30";
+    }
+    if (title) title.textContent = "Razorpay Payment Verification";
+    if (timerLabel) timerLabel.textContent = "Order Window";
+    pendingActions?.classList.remove("hidden");
+    startPaymentWindowCountdown(Number(orderData?.timeout_seconds || 300));
+  }
+
+  if (msg && customMessage) msg.textContent = customMessage;
+  modal.classList.remove("hidden");
+}
+
+function startPaymentWindowCountdown(seconds = 300) {
+  if (paymentWindowTimerInterval) clearInterval(paymentWindowTimerInterval);
+  let remaining = Math.max(1, seconds);
+  const timerEl = document.getElementById("pay-modal-timer");
+  if (timerEl) {
+    timerEl.textContent = formatTimerMMSS(remaining);
+    timerEl.className = "text-xs mono-font font-semibold text-[#854D0E] tabular-nums";
+  }
+  paymentWindowTimerInterval = setInterval(() => {
+    remaining--;
+    if (remaining <= 60 && timerEl) {
+      timerEl.className = "text-xs mono-font font-semibold text-[#C2410C] tabular-nums";
+    }
+    if (remaining <= 0) {
+      clearInterval(paymentWindowTimerInterval);
+      paymentWindowTimerInterval = null;
+      recheckActiveRazorpayOrderStatus(false);
       return;
     }
-    if (timerDisplay) timerDisplay.textContent = formatTimerMMSS(remainingSeconds);
+    if (timerEl) timerEl.textContent = formatTimerMMSS(remaining);
   }, 1000);
-
-  document.getElementById("upi-payment-modal").classList.remove("hidden");
 }
 
-function closeUPIModal() {
-  if (upiTimerInterval) {
-    clearInterval(upiTimerInterval);
-    upiTimerInterval = null;
+function closePaymentStatusModal() {
+  if (paymentWindowTimerInterval) {
+    clearInterval(paymentWindowTimerInterval);
+    paymentWindowTimerInterval = null;
   }
-  document.getElementById("upi-payment-modal").classList.add("hidden");
-  currentUPIOrderId = null;
-  currentUPIEventId = null;
+  if (paymentStatusPollTimer) {
+    clearTimeout(paymentStatusPollTimer);
+    paymentStatusPollTimer = null;
+  }
+  document.getElementById("payment-status-modal")?.classList.add("hidden");
 }
 
-async function confirmSimulatedUPIPayment() {
-  if (!currentUPIOrderId) return;
-  const confirmBtn = document.getElementById("upi-confirm-btn");
-  const spinner = document.getElementById("upi-verify-spinner");
-  if (confirmBtn) confirmBtn.disabled = true;
-  if (spinner) spinner.classList.remove("hidden");
+function openRazorpayCheckoutModal(orderData) {
+  if (!orderData || !orderData.razorpay_order_id || !orderData.key_id) {
+    showPaymentStatusModal("Failed", orderData, "Missing Razorpay Checkout order details.");
+    return;
+  }
+  if (typeof window.Razorpay !== "function") {
+    showPaymentStatusModal(
+      "Pending",
+      orderData,
+      "Razorpay Checkout script failed to load (check internet/ad-blocker). You can retry loading or check payment status below."
+    );
+    showToast("Checkout Script Unavailable", "Unable to load Razorpay Checkout JS.", "error");
+    return;
+  }
+
+  const options = {
+    key: orderData.key_id,
+    amount: orderData.amount_paise,
+    currency: orderData.currency || "INR",
+    name: "KLS VDIT Campus Events",
+    description: `${orderData.event_title || "Event Pass"} (${orderData.quantity || 1} pass${Number(orderData.quantity) > 1 ? "es" : ""})`,
+    order_id: orderData.razorpay_order_id,
+    prefill: {
+      name: orderData.prefill?.name || currentUser?.name || "",
+      email: orderData.prefill?.email || currentUser?.email || ""
+    },
+    notes: orderData.notes || {},
+    theme: {
+      color: "#16181D"
+    },
+    // Support modern UPI Intent & QR flows alongside Cards & Netbanking; no deprecated UPI Collect
+    config: {
+      display: {
+        blocks: {
+          upi: {
+            name: "Pay via UPI (QR / App Intent)",
+            instruments: [
+              { method: "upi", flows: ["qr", "intent"] }
+            ]
+          }
+        },
+        sequence: ["block.upi"],
+        preferences: {
+          show_default_blocks: true
+        }
+      }
+    },
+    handler: async function (response) {
+      await verifyRazorpayServerSide(orderData, response);
+    },
+    modal: {
+      ondismiss: function () {
+        showPaymentStatusModal(
+          "Pending",
+          orderData,
+          "Checkout window closed. Checking with Razorpay servers in case payment was completed..."
+        );
+        recheckActiveRazorpayOrderStatus(false);
+      }
+    }
+  };
 
   try {
-    const res = await fetch("/api/payments/upi/verify", {
+    const rzp = new window.Razorpay(options);
+    rzp.on("payment.failed", async function (failureResp) {
+      const errObj = failureResp?.error || {};
+      const reason = errObj.description || errObj.reason || "Transaction was declined by bank or UPI app.";
+      const pid = errObj.metadata?.payment_id || "";
+      try {
+        await fetch("/api/payments/razorpay/fail", {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            internalOrderId: orderData.internal_order_id,
+            razorpayPaymentId: pid,
+            reason
+          })
+        });
+      } catch (e) {}
+      showPaymentStatusModal("Failed", orderData, reason, { razorpay_payment_id: pid });
+      showToast("Payment Failed", reason, "error");
+      loadEvents();
+    });
+    rzp.open();
+  } catch (err) {
+    showPaymentStatusModal("Failed", orderData, "Unable to open Razorpay Checkout: " + String(err));
+  }
+}
+
+async function verifyRazorpayServerSide(orderData, rzpResponse) {
+  showPaymentStatusModal(
+    "Pending",
+    orderData,
+    "Verifying cryptographic Razorpay signature and confirming live payment status...",
+    { razorpay_payment_id: rzpResponse?.razorpay_payment_id || "" }
+  );
+  try {
+    const res = await fetch("/api/payments/razorpay/verify", {
       method: "POST",
       headers: getAuthHeaders(),
       body: JSON.stringify({
-        orderId: currentUPIOrderId,
-        simulateSuccess: true
+        internalOrderId: orderData.internal_order_id,
+        razorpayOrderId: rzpResponse.razorpay_order_id,
+        razorpayPaymentId: rzpResponse.razorpay_payment_id,
+        razorpaySignature: rzpResponse.razorpay_signature
       })
     });
     const result = await res.json();
-    const detailLower = String(result.detail || "").toLowerCase();
-    if (res.status === 408 || detailLower.includes("time limit exceeded") || detailLower.includes("expired")) {
-      triggerTimeLimitExceededPopup("payment", result.detail);
-      return;
-    }
     if (!res.ok) {
-      showToast("Payment Failed", result.detail || "Payment verification failed", "error");
-      loadEvents();
+      showPaymentStatusModal(
+        res.status === 409 ? "Captured" : "Failed",
+        orderData,
+        result.detail || "Server verification failed. No unverified ticket was issued.",
+        { razorpay_payment_id: rzpResponse?.razorpay_payment_id || "" }
+      );
+      showToast("Payment Verification Failed", result.detail || "Verification failed.", "error");
       return;
     }
 
-    const confMail = result.confirmation_email?.sent_to;
-    closeUPIModal();
-    showToast(
-      "Payment Confirmed",
-      confMail
-        ? `UPI Payment Confirmed. Pass provisioned and confirmation email sent to ${confMail}.`
-        : "UPI Payment Handshake Confirmed. Pass provisioned.",
-      "success"
-    );
-    await loadEvents();
-    await loadNotifications();
-    if (isRosterTabActive()) await loadRegistrationRoster(true);
-    broadcastRosterUpdate("registration");
-
-    if (result.registrations && result.registrations.length > 0) {
-      viewMyTicket(result.registrations[0].reg_id);
+    if (result.payment_status === "Captured") {
+      await handleConfirmedRazorpaySuccess(orderData, result);
+    } else {
+      showPaymentStatusModal(
+        result.payment_status || "Pending",
+        orderData,
+        result.message || "Payment is awaiting capture confirmation. Rechecking automatically...",
+        result
+      );
+      schedulePendingOrderStatusPoll(orderData.internal_order_id);
     }
   } catch (err) {
-    showToast("Payment Error", "Error verifying payment: " + String(err), "error");
-  } finally {
-    if (confirmBtn) confirmBtn.disabled = false;
-    if (spinner) spinner.classList.add("hidden");
+    showPaymentStatusModal(
+      "Pending",
+      orderData,
+      "Network interruption while verifying payment. Click 'Check Actual Payment Status' to confirm safely without recharging."
+    );
   }
+}
+
+async function handleConfirmedRazorpaySuccess(orderData, result) {
+  latestConfirmedResult = result;
+  const confMail = result.confirmation_email?.sent_to;
+  const successMsg = confMail
+    ? `Payment verified via Razorpay (${String(result.payment_method || "UPI").toUpperCase()}). Your ticket pass is active and confirmation was sent to ${confMail}.`
+    : (result.message || "Payment verified and digital pass issued.");
+  showPaymentStatusModal("Captured", orderData, successMsg, result);
+  showToast("Payment Confirmed", successMsg, "success");
+
+  await loadEvents();
+  await loadNotifications();
+  if (isFacultyRole()) {
+    loadBentoDashboard();
+    loadAdminPayments();
+  }
+  if (isRosterTabActive()) await loadRegistrationRoster(true);
+  broadcastRosterUpdate("registration", orderData?.event_id || result.event_id);
+}
+
+function schedulePendingOrderStatusPoll(internalOrderId) {
+  if (paymentStatusPollTimer) clearTimeout(paymentStatusPollTimer);
+  paymentStatusPollTimer = setTimeout(() => {
+    const modal = document.getElementById("payment-status-modal");
+    if (modal && !modal.classList.contains("hidden") && activeRazorpayOrder?.internal_order_id === internalOrderId) {
+      recheckActiveRazorpayOrderStatus(false);
+    }
+  }, 4000);
+}
+
+async function recheckActiveRazorpayOrderStatus(showFeedbackToast = true) {
+  if (!activeRazorpayOrder || !activeRazorpayOrder.internal_order_id) return;
+  const btn = document.getElementById("pay-recheck-status-btn");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(
+      `/api/payments/razorpay/order/${encodeURIComponent(activeRazorpayOrder.internal_order_id)}/status`,
+      { headers: getAuthHeaders() }
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      if (showFeedbackToast) showToast("Status Check", data.detail || "Unable to verify status right now.", "error");
+      return;
+    }
+    if (data.payment_status === "Captured" && data.registrations && data.registrations.length) {
+      await handleConfirmedRazorpaySuccess(activeRazorpayOrder, data);
+      return;
+    }
+    if (data.payment_status === "Failed") {
+      showPaymentStatusModal("Failed", activeRazorpayOrder, data.message || "Payment failed or expired.", data);
+      if (data.expired) {
+        triggerTimeLimitExceededPopup("payment", data.message);
+      }
+      return;
+    }
+    showPaymentStatusModal(
+      data.payment_status || "Pending",
+      activeRazorpayOrder,
+      data.message || "Still waiting for Razorpay payment confirmation.",
+      data
+    );
+    if (showFeedbackToast) {
+      showToast("Status Checked", data.message || `Current status: ${data.payment_status}`, "info");
+    }
+  } catch (err) {
+    if (showFeedbackToast) showToast("Network Error", "Unable to reach server: " + String(err), "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function reopenActiveRazorpayCheckout() {
+  if (!activeRazorpayOrder) return;
+  openRazorpayCheckoutModal(activeRazorpayOrder);
+}
+
+async function retryFailedPaymentSafely() {
+  if (!activeRazorpayOrder) {
+    closePaymentStatusModal();
+    return;
+  }
+  // Always check server status first so we never create duplicate orders if payment actually went through
+  const res = await fetch(
+    `/api/payments/razorpay/order/${encodeURIComponent(activeRazorpayOrder.internal_order_id)}/status`,
+    { headers: getAuthHeaders() }
+  );
+  if (res.ok) {
+    const data = await res.json();
+    if (data.payment_status === "Captured") {
+      await handleConfirmedRazorpaySuccess(activeRazorpayOrder, data);
+      return;
+    }
+    if (data.payment_status === "Pending" && !data.expired) {
+      openRazorpayCheckoutModal(activeRazorpayOrder);
+      return;
+    }
+  }
+  const eid = activeRazorpayOrder.event_id;
+  closePaymentStatusModal();
+  if (eid) openBookingModal(eid);
+}
+
+function viewLatestConfirmedTicket() {
+  const regId = latestConfirmedResult?.reg_id || latestConfirmedResult?.registrations?.[0]?.reg_id;
+  closePaymentStatusModal();
+  if (regId) viewMyTicket(regId);
+}
+
+function downloadLatestConfirmedTicket() {
+  const regId = latestConfirmedResult?.reg_id || latestConfirmedResult?.registrations?.[0]?.reg_id;
+  if (regId) downloadTicketById(regId);
 }
 
 // Keep live calendar clock and auto-calculated event lifecycle synced every 30s

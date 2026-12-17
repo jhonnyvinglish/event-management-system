@@ -1530,12 +1530,12 @@ async function submitPasswordReset(e) {
   const newPassword = (document.getElementById("fp-input-new-password")?.value || "").trim();
   const confirmPassword = (document.getElementById("fp-input-confirm-password")?.value || "").trim();
 
-  if (code.length < 6) {
-    showAuthAlert("Please enter the 6-digit reset code.");
+  if (!/^\d{6}$/.test(code)) {
+    showAuthAlert("Please enter the 6-digit numeric reset code.");
     return;
   }
-  if (newPassword.length < 6) {
-    showAuthAlert("New password must be at least 6 characters long.");
+  if (newPassword.length < 12) {
+    showAuthAlert("New password must be at least 12 characters with uppercase, lowercase, a digit, and a special character.");
     return;
   }
   if (newPassword !== confirmPassword) {
@@ -5226,18 +5226,23 @@ async function uploadMemberIdDocument(idx, file) {
     formData.append("isOtherMember", "true");
     formData.append("file", file);
 
+    const uploadHeaders = {};
     const token = localStorage.getItem("token");
+    if (token) uploadHeaders["Authorization"] = `Bearer ${token}`;
+    const csrf = localStorage.getItem("csrf_token") || getCookieValue("csrf_token");
+    if (csrf) uploadHeaders["X-CSRF-Token"] = csrf;
     const res = await fetch("/api/registrations/upload-id", {
       method: "POST",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: uploadHeaders,
       body: formData
     });
     const data = await res.json();
     if (!res.ok) {
       slot.inFlight = false;
       slot.docId = null;
+      slot.previewUrl = null;
       renderBookingMemberIdInputs();
-      showToast("ID Upload Failed", data.detail || "Could not validate member ID image.", "error");
+      showToast("ID Upload Rejected", data.detail || "Uploaded image is not a valid ID document.", "error");
       return;
     }
 
@@ -5304,7 +5309,7 @@ async function uploadSelectedIdDocument(file) {
 
   if (filenameEl) filenameEl.textContent = file.name;
   if (statusEl) {
-    statusEl.textContent = "Uploading ID document...";
+    statusEl.textContent = "Verifying ID image with OCR...";
     statusEl.className = "text-xs text-[#854D0E] mono-font";
   }
   if (previewWrap) previewWrap.classList.remove("hidden");
@@ -5318,17 +5323,23 @@ async function uploadSelectedIdDocument(file) {
     formData.append("doc_type", docType);
     formData.append("file", file);
 
+    const uploadHeaders = {};
     const token = localStorage.getItem("token");
+    if (token) uploadHeaders["Authorization"] = `Bearer ${token}`;
+    const csrf = localStorage.getItem("csrf_token") || getCookieValue("csrf_token");
+    if (csrf) uploadHeaders["X-CSRF-Token"] = csrf;
     const res = await fetch("/api/registrations/upload-id", {
       method: "POST",
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: uploadHeaders,
       body: formData
     });
     const data = await res.json();
     if (!res.ok) {
       if (previewWrap) previewWrap.classList.add("hidden");
       if (uploadBtn) uploadBtn.classList.remove("hidden");
-      showToast("ID Upload Failed", data.detail || "Could not validate uploaded ID image.", "error");
+      const fileInput = document.getElementById("booking-id-file-input");
+      if (fileInput) fileInput.value = "";
+      showToast("ID Upload Rejected", data.detail || "Uploaded image is not a valid ID document.", "error");
       return;
     }
 

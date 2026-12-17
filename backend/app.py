@@ -63,6 +63,7 @@ from .database import (
     sync_registration_to_joined_by
 )
 from .export_service import generate_roster_pdf, generate_roster_docx
+from .id_verification_service import verify_uploaded_id_image
 from .ai_service import ai_service
 from .qr_service import generate_ticket_token, generate_qr_data_uri, verify_and_checkin
 from .notification_service import (
@@ -1476,8 +1477,8 @@ def request_password_reset(body: ForgotPasswordRequestSchema, request: Request):
         )
 
     reset_id = f"RST-{uuid.uuid4().hex[:12].upper()}"
-    # Use cryptographically secure random token (32 chars = ~192 bits entropy)
-    code = secrets.token_urlsafe(32)
+    # 6-digit numeric OTP (protected by 5-attempt lockout, 10-min expiry, and HMAC hash)
+    code = f"{secrets.randbelow(900000) + 100000}"
     code_hash = _hash_password_reset_code(reset_id, code)
     now = datetime.now()
     expires = now + timedelta(minutes=10)
@@ -1492,8 +1493,8 @@ def request_password_reset(body: ForgotPasswordRequestSchema, request: Request):
 
     email_body = (
         f"Hello {user_dict['name']},\n\n"
-        f"Your KLS VDIT Campus Events password reset token is: {code}\n"
-        f"This token expires in 10 minutes.\n\n"
+        f"Your KLS VDIT Campus Events 6-digit password reset code is: {code}\n"
+        f"This code expires in 10 minutes.\n\n"
         f"If you did not request this reset, you can ignore this message."
     )
     mail_result = dispatch_app_email(
@@ -1508,16 +1509,18 @@ def request_password_reset(body: ForgotPasswordRequestSchema, request: Request):
     conn.close()
 
     delivery = mail_result.get("delivery_mode", "local_outbox")
+    email_sent = mail_result.get("status") == "sent" and delivery in ("brevo_api", "resend_api", "smtp_email")
     resp = {
         "success": True,
         "reset_id": reset_id,
         "masked_email": _mask_email(user_dict["email"]),
         "delivery": delivery,
+        "email_sent": email_sent,
         "expires_in_seconds": 600,
         "message": (
             f"A 6-digit password reset code has been sent to {_mask_email(user_dict['email'])}."
-            if delivery == "smtp_email"
-            else f"Password reset code generated for {_mask_email(user_dict['email'])}. Enter the 6-digit code below."
+            if email_sent
+            else f"Password reset requested for {_mask_email(user_dict['email'])}, but email delivery is currently retrying. Check your inbox shortly or contact support."
         ),
     }
     return resp
@@ -1537,8 +1540,8 @@ def confirm_password_reset(body: ForgotPasswordResetSchema):
         raise HTTPException(status_code=400, detail="Password must contain at least one digit.")
     if not re.search(r'[!@#$%^&*()_+\-=\[\]{};:\'",.<>/?]', new_pw):
         raise HTTPException(status_code=400, detail="Password must contain at least one special character.")
-    if not body.reset_id or not body.code or not body.code.strip():
-        raise HTTPException(status_code=400, detail="Reset ID and 6-digit verification code are required.")
+    if not body.reset_id or not body.code or not re.fullmatch(r"\d{6}", body.code.strip()):
+        raise HTTPException(status_code=400, detail="Valid Reset ID and 6-digit verification code are required.")
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -2494,6 +2497,11 @@ async def upload_registration_id_document(
         )
     ext, mime_type = detected
 
+    try:
+        verification = await asyncio.to_thread(verify_uploaded_id_image, raw_bytes, clean_doc_type)
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+
     os.makedirs(ID_UPLOAD_DIR, exist_ok=True)
     doc_id = f"DOC-{uuid.uuid4().hex[:12].upper()}"
     safe_orig_name = os.path.basename((file.filename or f"{clean_doc_type}{ext}").strip())[:120] or f"{clean_doc_type}{ext}"
@@ -2533,6 +2541,7 @@ async def upload_registration_id_document(
         "original_filename": safe_orig_name,
         "mime_type": mime_type,
         "file_size": len(raw_bytes),
+        "verification": verification,
         "preview_url": f"/api/registrations/id-document/{doc_id}"
     }
 

@@ -50,14 +50,29 @@ LIVE_KEY_ID = "rzp_live_unit_999999"
 LIVE_KEY_SECRET = "rzp_live_secret_999999"
 
 
-def _make_png_bytes() -> bytes:
-    def _chunk(tag: bytes, payload: bytes) -> bytes:
-        crc = zlib.crc32(tag + payload) & 0xFFFFFFFF
-        return struct.pack("!I", len(payload)) + tag + payload + struct.pack("!I", crc)
-
-    ihdr = struct.pack("!IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
-    idat = zlib.compress(b"\x00\x30\x90\xff")
-    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
+def _make_png_bytes(doc_type: str = "college_id") -> bytes:
+    import io
+    from PIL import Image, ImageDraw, ImageFont
+    img = Image.new("RGB", (760, 460), (245, 245, 240))
+    draw = ImageDraw.Draw(img)
+    try:
+        f_lg = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 26)
+        f_sm = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 22)
+    except Exception:
+        f_lg = f_sm = ImageFont.load_default()
+    if doc_type == "aadhaar":
+        draw.text((40, 30), "GOVERNMENT OF INDIA", font=f_lg, fill=(0, 0, 0))
+        draw.text((40, 80), "Unique Identification Authority of India", font=f_sm, fill=(180, 40, 20))
+        draw.text((40, 150), "DOB: 12/05/2004  Male", font=f_sm, fill=(0, 0, 0))
+        draw.text((40, 230), "4321 8765 1098", font=f_lg, fill=(0, 0, 0))
+    else:
+        draw.text((30, 30), "KLS VDIT HALIYAL", font=f_lg, fill=(20, 30, 80))
+        draw.text((30, 80), "STUDENT IDENTITY CARD", font=f_lg, fill=(160, 20, 20))
+        draw.text((30, 150), "Name: Test Student", font=f_sm, fill=(0, 0, 0))
+        draw.text((30, 200), "USN: 2VD24CI059  Department: AI & ML", font=f_sm, fill=(0, 0, 0))
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
 
 
 PNG_BYTES = _make_png_bytes()
@@ -152,7 +167,7 @@ def _upload_id(client: TestClient, headers: dict, doc_type: str = "college_id", 
     res = client.post(
         "/api/registrations/upload-id",
         data=data,
-        files={"file": ("id.png", PNG_BYTES, "image/png")},
+        files={"file": ("id.png", _make_png_bytes(doc_type), "image/png")},
         headers=headers,
     )
     assert res.status_code == 200, res.text

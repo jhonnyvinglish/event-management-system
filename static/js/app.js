@@ -761,7 +761,6 @@ function setAuthPortal(portal) {
   const toggleRow = document.getElementById("auth-toggle-row");
   const googleSection = document.getElementById("google-auth-section");
   const googleLabel = document.getElementById("google-auth-btn-label");
-  const domainNotice = document.getElementById("portal-domain-notice-text");
   const submitLabel = document.getElementById("auth-submit-label");
   const emailInput = document.getElementById("auth-input-email");
   const usnLabel = document.getElementById("auth-label-usn");
@@ -794,8 +793,6 @@ function setAuthPortal(portal) {
     }
     if (domainHint) domainHint.textContent = "@klsvdit.edu.in";
     if (title) title.textContent = "Admin & Faculty Access";
-    if (domainNotice) domainNotice.textContent = "Admin & faculty accounts are created inside the Admin console. Sign in with existing credentials.";
-    if (emailInput) emailInput.placeholder = "e.g. coordinator@klsvdit.edu.in";
     if (usnLabel) usnLabel.textContent = "Faculty Staff ID";
     if (fieldYear) fieldYear.classList.add("hidden");
     switchAuthMode("login", true);
@@ -812,8 +809,6 @@ function setAuthPortal(portal) {
     if (domainHint) domainHint.textContent = "Public / External";
     if (title) title.textContent = "Guest & External Participant Sign-In";
     if (googleLabel) googleLabel.textContent = "Continue with Google (Participant)";
-    if (domainNotice) domainNotice.textContent = "Open access: Personal emails (@gmail.com, @yahoo.com) and external colleges accepted.";
-    if (emailInput) emailInput.placeholder = "e.g. participant@gmail.com";
     if (usnLabel) usnLabel.textContent = "Visitor Pass ID (Optional)";
     if (fieldYear) fieldYear.classList.add("hidden");
   } else {
@@ -829,12 +824,11 @@ function setAuthPortal(portal) {
     }
     if (domainHint) domainHint.textContent = "@klsvdit.edu.in";
     if (title) title.textContent = "Student Authentication & Passes";
-    if (domainNotice) domainNotice.textContent = "Requires official campus email (@klsvdit.edu.in or @student.university.edu) or USN.";
-    if (emailInput) emailInput.placeholder = "e.g. student@klsvdit.edu.in or 2VD24CI012";
     if (usnLabel) usnLabel.textContent = "College USN";
     if (fieldYear) fieldYear.classList.remove("hidden");
   }
 
+  updateAuthIdentifierFieldUI();
   updateSubmitButtonLabel();
 
   // Re-trigger live domain check if an email is already typed
@@ -876,6 +870,7 @@ function switchAuthMode(mode, preserveAlert = false) {
     if (toggleBtn) toggleBtn.textContent = "Sign In";
   }
 
+  updateAuthIdentifierFieldUI();
   updateSubmitButtonLabel();
 
   // Re-evaluate domain badge visibility when switching mode
@@ -884,6 +879,38 @@ function switchAuthMode(mode, preserveAlert = false) {
     validateDomainForAuthInput(emailVal.toLowerCase());
   } else if (lastUserCheckResult && lastUserCheckResult.exists && mode === "login") {
     hideDomainPill();
+  }
+}
+
+function updateAuthIdentifierFieldUI() {
+  const identLabel = document.getElementById("auth-label-ident");
+  const emailInput = document.getElementById("auth-input-email");
+  const domainNotice = document.getElementById("portal-domain-notice-text");
+  const isSignup = currentAuthMode === "signup" && currentAuthPortal !== "faculty";
+
+  if (identLabel) {
+    identLabel.textContent = isSignup ? "Email Address" : "Email Address or USN";
+  }
+  if (emailInput) {
+    emailInput.type = isSignup ? "email" : "text";
+    if (currentAuthPortal === "faculty") {
+      emailInput.placeholder = "e.g. coordinator@klsvdit.edu.in or FACULTY01";
+    } else if (currentAuthPortal === "participant") {
+      emailInput.placeholder = isSignup ? "e.g. participant@gmail.com" : "e.g. participant@gmail.com or Visitor ID";
+    } else {
+      emailInput.placeholder = isSignup ? "e.g. student@klsvdit.edu.in" : "e.g. student@klsvdit.edu.in or 2VD24CI012";
+    }
+  }
+  if (domainNotice) {
+    if (currentAuthPortal === "faculty") {
+      domainNotice.textContent = "Admin & faculty accounts are created inside the Admin console. Sign in with existing credentials.";
+    } else if (currentAuthPortal === "participant") {
+      domainNotice.textContent = "Open access: Personal emails (@gmail.com, @yahoo.com) and external colleges accepted.";
+    } else {
+      domainNotice.textContent = isSignup
+        ? "Requires official campus email (@klsvdit.edu.in or @student.university.edu)."
+        : "Requires official campus email (@klsvdit.edu.in or @student.university.edu) or USN.";
+    }
   }
 }
 
@@ -969,9 +996,11 @@ async function checkUserExistence(identifier, autoSwitch = true) {
       if (currentAuthMode === "login") {
         switchAuthMode("signup", true);
       }
+      const emailInput = document.getElementById("auth-input-email");
       const usnInput = document.getElementById("auth-input-usn");
       if (usnInput && !usnInput.value && !trimmed.includes("@")) {
         usnInput.value = trimmed.toUpperCase();
+        if (emailInput) emailInput.value = "";
       }
       if (data.recommended_portal === "participant" && currentAuthPortal === "student") {
         showAuthAlert(
@@ -1001,7 +1030,12 @@ async function verifyIdentifierAction() {
   const emailInput = document.getElementById("auth-input-email");
   const val = (emailInput?.value || "").trim();
   if (!val) {
-    showAuthAlert("Enter your email address or USN first to check account status.", "warning");
+    showAuthAlert(
+      currentAuthMode === "signup"
+        ? "Enter your email address first to check account status."
+        : "Enter your email address or USN first to check account status.",
+      "warning"
+    );
     if (emailInput) emailInput.focus();
     return;
   }
@@ -1260,7 +1294,7 @@ async function handleAuthSubmit(e) {
 
       localStorage.setItem("token", data.token);
       // Generate and store CSRF token for state-changing operations
-      const csrfToken = crypto.randomUUID();
+      const csrfToken = generateOAuthClientState();
       localStorage.setItem("csrf_token", csrfToken);
       broadcastAuthChange("AUTH_LOGIN", data.user);
       showAuthAlert(data.message, "success");
@@ -1275,6 +1309,14 @@ async function handleAuthSubmit(e) {
       if (currentAuthPortal === "faculty") {
         switchAuthMode("login", true);
         showAuthAlert("Admin & Faculty accounts must be created inside the Admin console.");
+        return;
+      }
+      if (!emailVal.includes("@")) {
+        showAuthAlert(
+          currentAuthPortal === "student"
+            ? "Please enter your full campus email address (e.g. 2vd24ci001@klsvdit.edu.in), not just your USN."
+            : "Please enter a valid email address."
+        );
         return;
       }
       const nameVal = document.getElementById("auth-input-name").value.trim();
@@ -1326,7 +1368,7 @@ async function handleAuthSubmit(e) {
 
       localStorage.setItem("token", data.token);
       // Generate and store CSRF token for state-changing operations
-      const csrfToken = crypto.randomUUID();
+      const csrfToken = generateOAuthClientState();
       localStorage.setItem("csrf_token", csrfToken);
       broadcastAuthChange("AUTH_LOGIN", data.user);
       showAuthAlert(data.message, "success");

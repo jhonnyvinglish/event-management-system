@@ -5,6 +5,7 @@ Event Management System powered by Neural Networks & Deep Learning
 """
 
 import os
+import re
 import json
 import uuid
 import time
@@ -260,8 +261,8 @@ class AuthRateLimiter:
         self.signup_attempts = defaultdict(list)
         self.reset_request_attempts = defaultdict(list)
         self.max_login_per_minute = 5
-        self.max_signup_per_hour = 3
-        self.max_reset_request_per_hour = 2
+        self.max_signup_per_hour = 10
+        self.max_reset_request_per_hour = 5
         self.window_seconds = 60
 
     def _clean_old(self, attempts: list, window: int):
